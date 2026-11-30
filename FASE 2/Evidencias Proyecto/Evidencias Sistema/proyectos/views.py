@@ -1,8 +1,11 @@
 import logging
 import os
+import uuid
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -11,7 +14,6 @@ from django.db.models import BooleanField, Case, Count, F, Max, OuterRef, Q, Sub
 from django.http import FileResponse, Http404, JsonResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
-from django.utils.text import slugify
 from django.views.decorators.http import require_GET, require_POST
 
 from sinergi.seguridad import ventana_interna
@@ -231,7 +233,8 @@ def asignar_cliente_solicitud(request, solicitud_id):
         solicitud.marcar_revisada(SolicitudProyecto.APROBADA, request.user)
         solicitud.save()
         RegistroActividad.anotar('APROBAR', f'{solicitud.codigo} {solicitud.empresa}', f'Cliente: {cliente.username}', request)
-        messages.success(request, f'{solicitud.codigo} aprobada: asignada al cliente "{cliente.username}".')
+        aviso = (f' Le enviamos a {cliente.email} el enlace para crear su contraseña.' if accion == 'nuevo' else '')
+        messages.success(request, f'{solicitud.codigo} aprobada: asignada al cliente "{cliente.username}".{aviso}')
         return _volver_solicitudes()
 
     return render(request, 'solicitud_asignar.html', {
@@ -761,6 +764,54 @@ def descargar_documento(request, ruta):
         archivo = documento.archivo.open('rb')
     except FileNotFoundError:
         raise Http404
-    ext = os.path.splitext(documento.archivo.name)[1].lower()
     # as_attachment: el navegador descarga, nunca interpreta el archivo dentro del sitio
-    return FileResponse(archivo, as_attachment=True, filename=f"{slugify(documento.nombre_archivo) or 'documento'}{ext}")
+    return FileResponse(archivo, as_attachment=True, filename=documento.nombre_descarga)
+
+
+# ==================== DESCARGAR TODO EN ZIP (Celery) ====================
+# 1. El panel pide `preparar_zip` (POST) y recibe la dirección de seguimiento.
+# 2. celery-worker arma el ZIP en media/descargas_zip/ (proyectos.tasks.preparar_zip) sin bloquear la página.
+# 3. El navegador consulta `descargar_zip?estado=1` cada segundo; cuando está listo, lo descarga.
+# Solo quien lo pidió puede bajarlo (la clave incluye la tabla: un cliente y un empleado pueden tener el mismo id).
+# La tarea horaria limpiar_zips borra los ZIP de más de una hora.
+
+def clave_zip(token):
+    return f'zip:{token}'
+
+
+def _dueno(usuario):
+    return f'{usuario._meta.model_name}:{usuario.pk}'
+
+
+@login_required(login_url='login')
+@require_POST
+def preparar_zip(request, proyecto_id):
+    """Mismo acceso que la descarga de cada documento: cliente dueño, empleado a cargo o admin."""
+    from .tasks import VENCE_ZIP, preparar_zip as tarea
+    proyecto = get_object_or_404(proyectos_visibles(request.user), id=proyecto_id)
+    if not proyecto.documentos.exists():
+        raise Http404
+    token = uuid.uuid4().hex
+    cache.set(clave_zip(token), {'dueno': _dueno(request.user), 'estado': 'preparando'}, VENCE_ZIP)
+    try:
+        tarea.delay(proyecto.id, token)
+    except Exception as error:  # Celery o Redis caídos: se avisa en vez de dejar la página esperando
+        log.error('ZIP: no se pudo encolar el proyecto %s (%s)', proyecto.id, error)
+        cache.delete(clave_zip(token))
+        return JsonResponse({'estado': 'error'}, status=503)
+    return JsonResponse({'estado': 'preparando', 'url': reverse('proyectos:descargar_zip', args=[token])})
+
+
+@login_required(login_url='login')
+@require_GET
+def descargar_zip(request, token):
+    datos = cache.get(clave_zip(token))
+    if not datos or datos['dueno'] != _dueno(request.user):
+        raise Http404
+    if 'estado' in request.GET or datos['estado'] != 'listo':
+        return JsonResponse({'estado': datos['estado']})
+    try:
+        archivo = open(os.path.join(settings.MEDIA_ROOT, 'descargas_zip', f'{token}.zip'), 'rb')
+    except FileNotFoundError:
+        raise Http404
+    return FileResponse(archivo, as_attachment=True, filename=datos['nombre'])

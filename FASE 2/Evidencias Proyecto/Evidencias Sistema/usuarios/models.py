@@ -72,6 +72,15 @@ class Perfil(models.Model):
         return bool(self.totp_secreto)
 
     @property
+    def pendiente_activacion(self):
+        """Cuenta nueva que aún no define su contraseña desde el enlace del correo (usuarios/activacion.py).
+        Las vistas Empleado/Cliente del SuperAdmin de demostración tampoco tienen contraseña, pero a propósito
+        (solo se entra desde la sesión SuperAdmin): no cuentan como pendientes."""
+        from .superadmin import nombres
+        vinculadas = (nombres()['EMPLEADO'], nombres()['CLIENTE'])
+        return not self.has_usable_password() and self.username not in vinculadas
+
+    @property
     def foto_url(self):
         return reverse('foto_perfil', args=[self.foto.name.rsplit('/', 1)[-1]]) if self.foto else ''
 

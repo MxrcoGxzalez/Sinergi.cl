@@ -17,6 +17,9 @@ urlpatterns = [
     path('fases/<int:fase_id>/subfases/<int:subfase_id>/editar/', views.subfase_form, name='subfase_editar'),
     path('etapa/<str:tipo>/<int:pk>/<str:accion>/', views.accion_etapa, name='etapa'),
     path('documentos/subir/', views.subir_documento, name='subir_documento'),
+    # Descargar todos los documentos de una obra en un ZIP (lo arma celery-worker)
+    path('<int:proyecto_id>/documentos/zip/', views.preparar_zip, name='preparar_zip'),
+    path('documentos/zip/<str:token>/', views.descargar_zip, name='descargar_zip'),
     # Huellas para la actualización automática de los paneles (polling)
     path('en-vivo/', views.firmas_proyectos, name='firmas'),
     # Archivar / restaurar / eliminar definitivamente (proyectos y solicitudes)

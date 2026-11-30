@@ -12,6 +12,7 @@ from django.db.models import Count, ProtectedError, Q
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from proyectos import notificaciones
 from proyectos.models import Proyecto, Documento, RegistroActividad, SolicitudProyecto
 from proyectos.forms import DocumentoClienteForm
 from proyectos.views import _bandeja, _proyectos_editables
@@ -114,6 +115,22 @@ def vista_2fa(request):
 
     return render(request, 'login_2fa.html', {'error': error})
 
+def _resumen_obras(proyectos):
+    """Cuadro 2x2 de la pestaña Inicio. Las 3 categorías suman el total:
+    completados = Finalizado · en curso = En Curso con avance > 0 % · pendientes = sin iniciar (En Curso con
+    0 %) o Pausado."""
+    completados = en_curso = pendientes = 0
+    for p in proyectos:
+        if p.estado == 'Finalizado':
+            completados += 1
+        elif p.estado == 'En Curso' and p.porcentaje_avance > 0:
+            en_curso += 1
+        else:
+            pendientes += 1
+    return {'total': completados + en_curso + pendientes, 'completados': completados,
+            'en_curso': en_curso, 'pendientes': pendientes}
+
+
 @login_required(login_url='login')
 def dashboard(request):
     # 1. CLIENTE
@@ -152,6 +169,7 @@ def dashboard(request):
                             .select_related('proyecto')),
             'peticiones': peticiones,
             'peticiones_no_leidas': sum(p.no_leida for p in peticiones),
+            'resumen': _resumen_obras(proyectos_del_cliente),
         }
         return render(request, 'usuario_cliente.html', contexto)
 
@@ -161,7 +179,7 @@ def dashboard(request):
                                   .select_related('cliente', 'empresa', 'empleado_encargado')
                                   .prefetch_related('documentos__subido_por', 'actualizaciones', 'fases__subfases'))
         peticiones = _bandeja(request.user)
-        contexto = {'proyectos': proyectos_del_empleado,
+        contexto = {'proyectos': proyectos_del_empleado, 'resumen': _resumen_obras(proyectos_del_empleado),
                     'peticiones': peticiones, 'peticiones_no_leidas': sum(p.no_leida for p in peticiones)}
         return render(request, 'usuario_empresa.html', contexto)
 
@@ -177,6 +195,7 @@ def dashboard(request):
             'proyectos_activos': proyectos_todos.filter(estado='En Curso').count(),
             'total_clientes': Cliente.objects.filter(is_active=True).count(),
             'proyectos': proyectos_todos,
+            'resumen': _resumen_obras(proyectos_todos),
             'administradores': _usuarios_gestionables(request.user).filter(role='ADMIN').order_by('username'),
             'empleados': _usuarios_gestionables(request.user).filter(role='EMPLEADO').order_by('username'),
             'clientes': _usuarios_gestionables(request.user, 'cliente').select_related('empresa'),
@@ -267,9 +286,10 @@ def crear_usuario(request, tipo):
     _usuarios_gestionables(request.user, tipo)
     form = FORMS_CREAR[tipo](request.POST or None, initial={'role': request.GET.get('rol')})  # ?rol= preselecciona
     if request.method == 'POST' and form.is_valid():
-        usuario = form.save()
+        usuario = form.save()  # sin contraseña: el correo de cuenta creada lleva el enlace de activación
         RegistroActividad.anotar('CREAR', f'Usuario {usuario.username}', usuario.get_role_display(), request)
-        messages.success(request, f'Usuario "{usuario.username}" creado como {usuario.get_role_display()}.')
+        messages.success(request, f'Usuario "{usuario.username}" creado como {usuario.get_role_display()}. '
+                                  f'Le enviamos a {usuario.email} el enlace para crear su contraseña (vale 48 horas).')
         return _volver_usuarios()
     return render(request, 'panel_form.html', {
         'form': form,
@@ -298,6 +318,25 @@ def editar_usuario(request, tipo, user_id):
         'titulo': f'Editar {"Cliente" if tipo == "cliente" else "Personal"}: {usuario.username}',
         'boton': 'Guardar Cambios',
     })
+
+
+@login_required(login_url='login')
+@require_POST
+def reenviar_activacion(request, tipo, user_id):
+    """Nuevo enlace de activación (el anterior venció, se perdió o se corrigió el correo). Regenerar la
+    contraseña inutilizable invalida cualquier enlace enviado antes: solo vale el último."""
+    usuario = get_object_or_404(_usuarios_gestionables(request.user, tipo), pk=user_id)
+    if not usuario.pendiente_activacion:
+        messages.error(request, f'"{usuario.username}" ya activó su cuenta.')
+    elif not usuario.email or not usuario.is_active:
+        messages.error(request, f'"{usuario.username}" necesita un correo y la cuenta activa para recibir el enlace. Edítala primero.')
+    else:
+        usuario.set_unusable_password()
+        usuario.save(update_fields=['password'])
+        notificaciones.avisar_cuenta(usuario)
+        RegistroActividad.anotar('EDITAR', f'Usuario {usuario.username}', 'Enlace de activación reenviado', request)
+        messages.success(request, f'Enviamos un nuevo enlace de activación a {usuario.email}. El anterior ya no sirve.')
+    return _volver_usuarios()
 
 
 @login_required(login_url='login')

@@ -1,7 +1,7 @@
 <!-- ======================================================== -->
 <!-- INICIO DEL PORTAL (cliente, empleado y admin)             -->
 <!-- ======================================================== -->
-<!-- Requiere `proyectos` y `peticiones_no_leidas`. `pestana`: pestaña donde se ven los proyectos
+<!-- Requiere `proyectos`, `resumen` (cuadro 2x2) y `peticiones_no_leidas`. `pestana`: pestaña donde se ven los proyectos
      ('proyectos' o 'supervision-hitos'). Los accesos rápidos se arman solos desde el menú lateral
      (#portal-menu nav): si se agrega o quita una opción del menú, aparece o desaparece aquí también. -->
 <section id="view-inicio" class="tab-content block space-y-6">
@@ -75,21 +75,30 @@
       </div>
     </div>
 
-    <!-- Resumen por estado -->
+    <!-- Resumen 2x2 de las obras (usuarios.views._resumen_obras): completados + en curso + pendientes = total -->
     <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200">
-        <h2 class="text-sm font-bold text-slate-900">Resumen</h2>
+        <h2 class="text-sm font-bold text-slate-900">Resumen de obras</h2>
       </div>
-      <div data-vivo="inicio-resumen" class="p-5 space-y-3 text-sm">
-        {% regroup proyectos|dictsort:"estado" by estado as por_estado %}
-        {% for grupo in por_estado %}
-        <div class="flex items-center justify-between gap-2">
-          <span class="estado" data-estado="{{ grupo.grouper }}">{{ grupo.grouper }}</span>
-          <span class="font-mono font-bold text-slate-900">{{ grupo.list|length }}</span>
+      <div data-vivo="inicio-resumen" class="p-5 space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Total</div>
+            <div class="text-3xl font-black text-slate-900 mt-1">{{ resumen.total }}</div>
+          </div>
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-700">Completados</div>
+            <div class="text-3xl font-black text-emerald-800 mt-1">{{ resumen.completados }}</div>
+          </div>
+          <div class="rounded-lg border border-sky-200 bg-sky-50 p-3">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-sky-700">En curso</div>
+            <div class="text-3xl font-black text-sky-800 mt-1">{{ resumen.en_curso }}</div>
+          </div>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3" title="Sin iniciar (0 % de avance) o pausados">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-amber-700">Pendientes</div>
+            <div class="text-3xl font-black text-amber-800 mt-1">{{ resumen.pendientes }}</div>
+          </div>
         </div>
-        {% empty %}
-        <p class="text-xs text-slate-500 italic">Sin obras para resumir.</p>
-        {% endfor %}
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <span class="text-slate-600">Mensajes sin leer</span>
           <span class="font-mono font-bold {% if peticiones_no_leidas %}text-sinergi-red{% else %}text-slate-900{% endif %}">{{ peticiones_no_leidas }}</span>

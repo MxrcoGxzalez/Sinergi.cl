@@ -46,7 +46,7 @@ class SeparacionAdminTests(TestCase):
     def test_admin_web_gestiona_usuarios_pero_no_superusuarios(self):
         self.client.force_login(self.admin)
         r = self.client.post(reverse('crear_usuario', args=['personal']), {
-            'username': 'nuevo', 'role': 'EMPLEADO', 'password1': 'Clave-segura-123', 'password2': 'Clave-segura-123',
+            'username': 'nuevo', 'role': 'EMPLEADO', 'email': 'nuevo@sinergi.cl',
         })
         self.assertEqual(r.status_code, 302)
         self.assertFalse(CustomUser.objects.get(username='nuevo').is_staff)
@@ -122,7 +122,7 @@ class EmpresaTests(TestCase):
         self.assertEqual(Empresa.objects.count(), 1)
 
     def test_cliente_con_empresa_nueva_o_existente(self):
-        datos = {'password1': 'Clave-segura-123', 'password2': 'Clave-segura-123'}
+        datos = {'email': 'contacto@empresa.cl'}  # sin contraseña: se activa por correo
         url_cliente, url_personal = reverse('crear_usuario', args=['cliente']), reverse('crear_usuario', args=['personal'])
         self.client.post(url_cliente, {**datos, 'username': 'a', 'nueva_empresa': 'Bodegas SpA'})
         self.client.post(url_cliente, {**datos, 'username': 'b', 'nueva_empresa': 'BODEGAS spa'})
@@ -173,7 +173,7 @@ class SeparacionClientesPersonalTests(TestCase):
     def test_nombre_de_usuario_unico_entre_tablas(self):
         admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN')
         self.client.force_login(admin)
-        datos = {'password1': 'Clave-segura-123', 'password2': 'Clave-segura-123'}
+        datos = {'email': 'contacto@empresa.cl'}
         r = self.client.post(reverse('crear_usuario', args=['cliente']), {**datos, 'username': 'ING', 'nueva_empresa': 'X'})
         self.assertContains(r, 'Ya existe una cuenta')
         r = self.client.post(reverse('crear_usuario', args=['personal']), {**datos, 'username': 'cli', 'role': 'EMPLEADO'})

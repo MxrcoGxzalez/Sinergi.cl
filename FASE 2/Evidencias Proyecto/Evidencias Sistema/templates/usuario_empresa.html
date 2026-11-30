@@ -264,9 +264,11 @@
 
           <div class="p-5 space-y-3">
             <div data-vivo="docs-{{ proyecto.id }}" class="divide-y divide-slate-100 border border-slate-200 rounded-md overflow-hidden bg-white">
+              {% if proyecto.documentos.all %}{% include '_descargas.html' %}{% endif %}
               {% for doc in proyecto.documentos.all %}
               <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
                 <div class="flex items-start gap-3 min-w-0">
+                  <input type="checkbox" data-descarga="{{ doc.archivo.url }}" data-proyecto="{{ proyecto.id }}" aria-label="Seleccionar {{ doc.nombre_archivo }}" class="mt-2.5 h-4 w-4 shrink-0 accent-[#C52222] cursor-pointer">
                   <div class="shrink-0 p-2 bg-slate-100 text-slate-700 rounded text-xs font-bold font-mono">{{ doc.archivo.name|slice:"-4:"|cut:"."|upper }}</div>
                   <div class="min-w-0">
                     <div class="text-sm font-semibold text-slate-800 break-words">{{ doc.nombre_archivo }}</div>

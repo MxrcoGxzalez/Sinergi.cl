@@ -7,7 +7,8 @@ de Celery lo envía. Si el SMTP falla, la tarea reintenta sola (ver tasks.py).
 
 | Evento                                              | Destinatario                                   |
 |-----------------------------------------------------|------------------------------------------------|
-| Cuenta creada (cliente o personal)                  | la persona de la cuenta                        |
+| Cuenta creada (cliente o personal): enlace para     | la persona de la cuenta                        |
+| crear su contraseña (usuarios/activacion.py)        |                                                |
 | Petición nueva abierta por el cliente               | ingeniero a cargo de la obra (si no hay, admins)|
 | Petición nueva abierta por el equipo Sinergi        | el cliente                                     |
 | Respuesta del equipo con "Enviar por correo         | el cliente (el mensaje completo)               |
@@ -73,10 +74,24 @@ def enviar(destinatarios, asunto, titulo, parrafos, boton=None, detalle=None):
 # ==================== Contenido de cada aviso (lo ejecutan las tareas de Celery) ====================
 
 def aviso_cuenta(modelo, pk):
-    """Bienvenida al crear una cuenta. La contraseña la entrega el administrador por otro medio."""
+    """Cuenta creada. Si está pendiente de activación (alta desde el panel, sin contraseña), lleva el enlace
+    para que la persona cree su contraseña (usuarios/activacion.py). Si ya tiene contraseña (alta desde Django
+    Admin), es una bienvenida: la contraseña nunca va por correo."""
+    from usuarios import activacion  # aquí y no arriba: usuarios.activacion importa proyectos.models
     cuenta = {'cliente': Cliente, 'customuser': CustomUser}[modelo].objects.filter(pk=pk, is_active=True).first()
     if cuenta is None or not cuenta.email:
         return 0
+    if cuenta.pendiente_activacion:
+        parrafos = [
+            f'Hola {_nombre(cuenta)}:',
+            f'El equipo Sinergi creó tu cuenta en la plataforma ({cuenta.get_role_display()}). '
+            f'Tu nombre de usuario es: {cuenta.username}',
+            'Para empezar, crea tu propia contraseña con el botón de abajo. El enlace es personal, sirve una sola '
+            'vez y vence en 48 horas. Si vence, pide uno nuevo al administrador de Sinergi.',
+            'Si no esperabas este correo, ignóralo: sin activar, la cuenta no se puede usar.',
+        ]
+        return enviar([cuenta.email], 'Activa tu cuenta', 'Activa tu cuenta en Sinergi', parrafos,
+                      boton=('Crear mi contraseña', activacion.enlace(cuenta)))
     parrafos = [
         f'Hola {_nombre(cuenta)}:',
         f'El equipo Sinergi creó tu cuenta en la plataforma ({cuenta.get_role_display()}). '
@@ -183,6 +198,12 @@ def avisar_mensaje(mensaje):
     _encolar(aviso_mensaje, mensaje.pk)
 
 
+def avisar_cuenta(cuenta):
+    """Correo de cuenta creada (o enlace de activación reenviado por el admin)."""
+    from .tasks import aviso_cuenta
+    _encolar(aviso_cuenta, cuenta._meta.model_name, cuenta.pk)
+
+
 def clave_avance(proyecto_id):
     return f'avisos:avance:{proyecto_id}'
 
@@ -191,8 +212,7 @@ def clave_avance(proyecto_id):
 @receiver(post_save, sender=CustomUser, dispatch_uid='avisos_cuenta_personal')
 def _cuenta_creada(sender, instance, created, raw=False, **kwargs):
     if created and not raw and not instance.is_superuser and instance.email:
-        from .tasks import aviso_cuenta
-        _encolar(aviso_cuenta, instance._meta.model_name, instance.pk)
+        avisar_cuenta(instance)
 
 
 @receiver(post_save, sender=Peticion, dispatch_uid='avisos_peticion')

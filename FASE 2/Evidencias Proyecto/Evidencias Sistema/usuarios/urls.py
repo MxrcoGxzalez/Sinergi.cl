@@ -1,8 +1,10 @@
 from django.urls import path, re_path
-from . import perfil, superadmin, views
+from . import activacion, perfil, superadmin, views
 
 urlpatterns = [
     path('login/', views.vista_login, name='login'),
+    # Enlace del correo de cuenta nueva: la persona crea su contraseña (sin sesión; el enlace firmado es la prueba)
+    path('activar/<str:tabla>/<str:uid>/<str:token>/', activacion.activar_cuenta, name='activar_cuenta'),
     path('login/2fa/', views.vista_2fa, name='login_2fa'),
     path('logout/', views.vista_logout, name='logout'),
     path('vista/<str:rol>/', superadmin.cambiar_vista, name='cambiar_vista'),  # solo sesión SuperAdmin
@@ -18,6 +20,7 @@ urlpatterns = [
     path('gestion/<str:tipo>/nuevo/', views.crear_usuario, name='crear_usuario'),
     path('gestion/<str:tipo>/<int:user_id>/editar/', views.editar_usuario, name='editar_usuario'),
     path('gestion/<str:tipo>/<int:user_id>/eliminar/', views.eliminar_usuario, name='eliminar_usuario'),
+    path('gestion/<str:tipo>/<int:user_id>/reenviar-activacion/', views.reenviar_activacion, name='reenviar_activacion'),
     path('empresas/nueva/', views.gestionar_empresa, name='crear_empresa'),
     path('empresas/<int:empresa_id>/editar/', views.gestionar_empresa, name='editar_empresa'),
 ]

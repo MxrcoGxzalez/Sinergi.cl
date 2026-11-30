@@ -1,3 +1,4 @@
+import tempfile
 import time
 from datetime import timedelta
 from unittest import mock
@@ -68,7 +69,6 @@ class SolicitudesTests(TestCase):
         r = self.client.post(reverse('proyectos:asignar_solicitud', args=[sol.id]), {
             'accion': 'nuevo', 'username': 'rsalas', 'first_name': 'Roberto', 'last_name': 'Salas',
             'email': 'rsalas@bodegas.cl', 'nueva_empresa': 'Bodegas SpA',
-            'password1': 'Clave-segura-123', 'password2': 'Clave-segura-123',
         })
         self.assertEqual(r.status_code, 302)
         sol.refresh_from_db()
@@ -906,7 +906,8 @@ class PortafolioTests(TestCase):
         self.assertEqual(Proyecto.portafolio_publico().count(), 0)
 
 
-@override_settings(CLAMAV_HOST='clamav')
+# MEDIA_ROOT temporal: el archivo limpio se guarda de verdad y no debe quedar en la carpeta media/ real
+@override_settings(CLAMAV_HOST='clamav', MEDIA_ROOT=tempfile.mkdtemp())
 class AntivirusTests(TestCase):
     """Cada documento subido pasa por ClamAV antes de guardarse (aquí se simula su respuesta)."""
 

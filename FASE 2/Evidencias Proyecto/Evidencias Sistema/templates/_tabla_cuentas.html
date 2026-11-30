@@ -30,7 +30,9 @@
             <span class="{% if u.role == 'CLIENTE' %}bg-sky-100 text-sky-800{% elif u.role == 'ADMIN' %}bg-red-100 text-sinergi-red{% else %}bg-slate-200 text-slate-800{% endif %} font-semibold px-2 py-0.5 rounded font-mono text-[10px]">{{ u.role }}</span>
           </td>
           <td class="p-3.5">
-            {% if u.is_active %}
+            {% if u.is_active and u.pendiente_activacion %}
+            <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded" title="Aún no crea su contraseña desde el enlace del correo">Pendiente de activación</span>
+            {% elif u.is_active %}
             <span class="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded">Activo</span>
             {% else %}
             <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded">Inactivo</span>
@@ -38,6 +40,12 @@
           </td>
           <td class="p-3.5 text-right">
             <div class="flex flex-wrap items-center md:justify-end gap-1">
+            {% if u.is_active and u.pendiente_activacion %}
+            <form method="POST" action="{% url 'reenviar_activacion' tipo u.id %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" {% if not u.email %}disabled title="Agrega un correo (Editar) para enviar el enlace"{% endif %} class="text-xs text-amber-800 hover:bg-amber-50 border border-amber-300 px-2 py-1 rounded font-medium disabled:opacity-50 disabled:cursor-not-allowed">Reenviar enlace</button>
+            </form>
+            {% endif %}
             <a href="{% url 'editar_usuario' tipo u.id %}" data-ventana class="text-xs text-sinergi-blue hover:underline bg-slate-100 px-2 py-1 rounded">Editar</a>
             <form method="POST" action="{% url 'eliminar_usuario' tipo u.id %}" class="inline" onsubmit="return confirm('¿Eliminar la cuenta {{ u.username|escapejs }}? Esta acción no se puede deshacer.')">
               {% csrf_token %}

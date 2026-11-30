@@ -65,6 +65,10 @@ EMAIL_TIMEOUT = 15  # segundos: un SMTP caído no deja la página colgada
 # Gmail exige que el remitente sea la misma cuenta que inicia sesión
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='') or f'Sinergi <{EMAIL_HOST_USER or "no-responder@sinergi.cl"}>'
 
+# Enlace de activación de cuentas nuevas (usuarios/activacion.py): vence a las 48 horas. Usa el mismo
+# mecanismo firmado que el "olvidé mi contraseña" de Django (que el sitio no usa), por eso este nombre.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 48
+
 # Avisos automáticos por correo (proyectos/notificaciones.py). Los envía el worker de Celery, que no tiene
 # la petición web a mano: los enlaces de los correos se arman con SITIO_URL. Por defecto sale de DOMINIO.
 DOMINIO = env('DOMINIO', default='localhost')
@@ -96,6 +100,7 @@ SUPERADMIN_USUARIO = env('SUPERADMIN_USUARIO', default='superadmin')
 CELERY_BEAT_SCHEDULE = {
     'purgar-archivados': {'task': 'proyectos.tasks.purgar_archivados', 'schedule': crontab(hour=3, minute=30)},
     'purgar-chats': {'task': 'proyectos.tasks.purgar_chats', 'schedule': crontab(hour=3, minute=45)},
+    'limpiar-zips': {'task': 'proyectos.tasks.limpiar_zips', 'schedule': crontab(minute=20)},  # cada hora
     'actualizar-noticias': {'task': 'web.tasks.actualizar_noticias', 'schedule': crontab(hour='*/6', minute=0)},
 }
 

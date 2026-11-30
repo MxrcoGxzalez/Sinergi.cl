@@ -20,10 +20,11 @@ export PGPASSWORD="$POSTGRES_PASSWORD"
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') respaldo: $*"; }
 
+# descargas_zip/: ZIP temporales de "Descargar todo" (se borran solos cada hora), no se respaldan
 generar() {
     rm -rf "$DIR/.nuevo" && mkdir -p "$DIR/.nuevo" &&
     pg_dump -h db -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f "$DIR/.nuevo/base_datos.dump" &&
-    tar -czf "$DIR/.nuevo/documentos.tar.gz" -C /media . &&
+    tar -czf "$DIR/.nuevo/documentos.tar.gz" --exclude=./descargas_zip -C /media . &&
     date '+%Y-%m-%d %H:%M:%S' > "$DIR/.nuevo/fecha.txt"
 }
 

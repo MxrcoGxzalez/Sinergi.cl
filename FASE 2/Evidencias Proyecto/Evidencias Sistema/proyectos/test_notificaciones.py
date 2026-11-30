@@ -31,20 +31,30 @@ class AvisosCorreoTests(TestCase):
 
     # ---------- Cuenta creada ----------
 
-    def test_cuenta_nueva_recibe_bienvenida_sin_contrasena(self):
+    def test_cuenta_nueva_recibe_enlace_de_activacion(self):
         self.client.force_login(self.admin)
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse('crear_usuario', args=['cliente']), {
                 'username': 'nuevo', 'first_name': 'Nora', 'last_name': 'Paz', 'email': 'nora@acme.cl',
-                'empresa': self.cli.empresa_id, 'password1': 'Otra-clave-456', 'password2': 'Otra-clave-456'})
-        self.assertTrue(Cliente.objects.filter(username='nuevo').exists())
+                'empresa': self.cli.empresa_id})
+        nueva = Cliente.objects.get(username='nuevo')
+        self.assertTrue(nueva.pendiente_activacion)  # creada sin contraseña
         self.assertEqual(len(mail.outbox), 1)
         correo = mail.outbox[0]
         self.assertEqual(correo.to, ['nora@acme.cl'])
+        self.assertIn('Activa tu cuenta', correo.subject)
         self.assertIn('nuevo', correo.body)
-        self.assertNotIn('Otra-clave-456', correo.body)  # la contraseña jamás va por correo
-        self.assertIn('https://sinergi.test/?login=1', correo.body)
+        self.assertIn('https://sinergi.test/usuarios/activar/cliente/', correo.body)
         self.assertIn('text/html', correo.alternatives[0][1])
+
+    def test_cuenta_con_contrasena_recibe_bienvenida(self):
+        # Alta con contraseña (Django Admin): bienvenida sin enlace de activación y sin la contraseña
+        with self.captureOnCommitCallbacks(execute=True):
+            CustomUser.objects.create_user('tec', password='Otra-clave-456', role='EMPLEADO', email='tec@sinergi.cl')
+        correo = mail.outbox[0]
+        self.assertNotIn('Otra-clave-456', correo.body)  # la contraseña jamás va por correo
+        self.assertNotIn('/activar/', correo.body)
+        self.assertIn('https://sinergi.test/?login=1', correo.body)
 
     def test_sin_correo_o_superusuario_no_se_envia_nada(self):
         with self.captureOnCommitCallbacks(execute=True):

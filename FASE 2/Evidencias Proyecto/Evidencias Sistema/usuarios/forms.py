@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.password_validation import validate_password
 
 from proyectos.forms import INPUT_CSS
@@ -112,6 +111,23 @@ class NuevaPasswordMixin:
         return cuenta
 
 
+class AltaSinContrasenaMixin:
+    """Cuenta nueva SIN contraseña: queda pendiente de activación y la persona define la suya desde el enlace
+    que le llega por correo (usuarios/activacion.py). El admin nunca escribe ni conoce la contraseña.
+    Por eso el correo es obligatorio."""
+
+    def _preparar_correo(self):
+        self.fields['email'].required = True
+        self.fields['email'].help_text = 'Aquí llegará el enlace para que cree su contraseña (vale 48 horas, un solo uso).'
+
+    def save(self, commit=True):
+        cuenta = super().save(commit=False)
+        cuenta.set_unusable_password()  # aleatoria e inutilizable: nadie entra hasta activar la cuenta
+        if commit:
+            cuenta.save()
+        return cuenta
+
+
 def _campo_nueva_password():
     return forms.CharField(
         label='Nueva contraseña', required=False, strip=False,
@@ -120,32 +136,35 @@ def _campo_nueva_password():
     )
 
 
-class PersonalCrearForm(UsuarioUnicoMixin, UserCreationForm):
-    """Alta de personal Sinergi (empleado o admin de la página) desde el panel web.
-    Nunca expone is_staff / is_superuser."""
+class PersonalCrearForm(UsuarioUnicoMixin, AltaSinContrasenaMixin, forms.ModelForm):
+    """Alta de personal Sinergi (empleado o admin de la página) desde el panel web, sin contraseña
+    (activación por correo). Nunca expone is_staff / is_superuser."""
 
-    class Meta(UserCreationForm.Meta):
+    class Meta:
         model = CustomUser
         fields = CAMPOS_PERSONAL
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._preparar_correo()
         _estilizar(self)
 
 
-class ClienteCrearForm(UsuarioUnicoMixin, EmpresaClienteMixin, UserCreationForm):
-    """Alta de una cuenta de cliente (tabla Cliente) desde el panel o desde una solicitud web."""
+class ClienteCrearForm(UsuarioUnicoMixin, EmpresaClienteMixin, AltaSinContrasenaMixin, forms.ModelForm):
+    """Alta de una cuenta de cliente (tabla Cliente) desde el panel o desde una solicitud web, sin contraseña
+    (activación por correo)."""
 
     nueva_empresa = forms.CharField(label='…o registrar empresa nueva', max_length=150, required=False,
                                     help_text='Solo si no aparece en la lista anterior.')
 
-    class Meta(UserCreationForm.Meta):
+    class Meta:
         model = Cliente
         fields = CAMPOS_CLIENTE
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._preparar_empresa()
+        self._preparar_correo()
         _estilizar(self)
 
 

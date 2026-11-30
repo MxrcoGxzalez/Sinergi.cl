@@ -1,29 +1,36 @@
 # Definición Completa del Proyecto — Plataforma Web Integral Sinergi
 
-> **Propósito de este documento:** consolidar en un solo archivo toda la información funcional, técnica, arquitectónica y de gestión del proyecto, tal como quedó definida y cerrada, para que cualquier persona o IA que lo lea tenga contexto completo sin necesidad de revisar documentos separados. Es un documento de **consolidación**, no reemplaza los documentos formales del proyecto (Acta de Constitución, DAS, Casos de Uso, Product Backlog, etc.), que siguen siendo la fuente oficial para efectos de entrega académica.
+> **Propósito de este documento:** consolidar en un solo archivo toda la información funcional, técnica, arquitectónica y de gestión del proyecto, tal como está definida, para que cualquier persona o IA que lo lea tenga contexto completo sin necesidad de revisar documentos separados. Es un documento de **consolidación**, no reemplaza los documentos formales del proyecto (Acta de Constitución, DAS, Documento de Requerimientos, Product Backlog, Historias de Usuario, etc.), que siguen siendo la fuente oficial para efectos de entrega académica. Los cambios realizados durante el desarrollo se registran en la **Matriz de Control de Cambio**.
 >
-> Estado: línea base cerrada. Los pocos puntos que siguen "condicionales" están marcados explícitamente como tales, no como pendientes de decidir.
+> **Versión:** 4 — 14 de noviembre de 2026.
+>
+> Estado: línea base cerrada. Las funcionalidades que aún no están implementadas se marcan explícitamente como **pendientes de implementación** (forman parte del alcance), y las que se desarrollan solo si el tiempo lo permite, como **condicionales**.
 
 ---
 
 ## 0. Contexto general del proyecto
 
-- **Empresa:** Sinergi, empresa de ingeniería que ejecuta proyectos encargados por otras empresas (montaje e instalaciones, ingeniería eléctrica, sistemas contra incendios, climatización, obras civiles, diseño de ingeniería, especialidades sanitarias y agua potable, telecomunicaciones, entre otros).
-- **Qué se está construyendo:** migración del sitio actual de Sinergi (landing simple de presentación y contacto) hacia una **plataforma web integral** con tres tipos de usuario (cliente, empleado/empresa, admin), enfocada en dar seguimiento **casi en tiempo real** a los proyectos de los clientes.
-- **Naturaleza académica del proyecto:** es un **Proyecto de Título (ATP)**, desarrollado bajo **metodología ágil Scrum** y siguiendo el **estándar de PMO**, usando como guía las plantillas de **pmoinformatica.com** (Acta de Constitución, Matriz de Riesgos, Diccionario de Datos, Plantilla de Minuta, Plan de Capacidad y Presupuesto, Product Backlog, Historias de Usuario y Criterios de Aceptación).
-- **Equipo:** proyecto grupal de **3 integrantes**, que comparten un mismo repositorio de GitHub (`https://github.com/MxrcoGxzalez/Sinergi.cl`), trabajando dentro de la ruta `FASE 2/Evidencias Proyecto/Sinergi.cl`.
-- **Historias de usuario:** se documentan con formato de código `SNG-EPxx-xx`.
-- **Regla de diseño transversal, no negociable:** **no existe autoregistro de usuarios en ninguna parte del sistema.** El acceso siempre se origina desde un contacto real entre el cliente y Sinergi, y es el admin quien habilita la cuenta. Esta decisión es intencional y atraviesa todo el diseño de seguridad.
+- **Empresa:** Sinergi, empresa de ingeniería que ejecuta proyectos encargados por otras empresas (ingeniería eléctrica y corrientes débiles, protección contra incendios, climatización y ventilación mecánica, seguridad electrónica, sanitaria y agua potable, technical due diligence y coordinación multidisciplinaria, entre otros).
+- **Qué se está construyendo:** migración del sitio actual de Sinergi (landing simple de presentación y contacto) hacia una **plataforma web integral** con sitio público, portal de clientes y panel de administración/empresa, enfocada en dar seguimiento **casi en tiempo real** a los proyectos (obras) de los clientes.
+- **Naturaleza académica del proyecto:** es un **Proyecto de Título (APT)** de Duoc UC (Ingeniería Informática, Sede Melipilla; docente Juan Hernandez Aliaga), desarrollado bajo **metodología ágil Scrum** y siguiendo el **estándar de PMO (Project Management Office)**, usando como guía las plantillas de **pmoinformatica.com**.
+- **Equipo:** proyecto grupal de **3 integrantes** (Bruno Zuñiga, Marco Gonzalez y Simon Benavente; Marco Gonzalez cumple además los roles de Product Owner y Scrum Master), que comparten un mismo repositorio de GitHub (`https://github.com/MxrcoGxzalez/Sinergi.cl`). El sistema vive en la ruta `FASE 2/Evidencias Proyecto/Evidencias Sistema`.
+- **Duración:** 18 semanas. Fase 1 (semanas 1-4): definición del proyecto. Fase 2 (semanas 5-16): desarrollo en 6 Sprints de 2 semanas. Fase 3 (semanas 17-18): informe final y defensa.
+- **Historias de usuario:** se documentan con formato de código `SNG-EPxx-xx`; los requerimientos con `RF-xx` / `RNF-xx` y los casos de uso con `CU-xx`.
+- **Regla de diseño transversal, no negociable:** **no existe autoregistro de usuarios en ninguna parte del sistema.** El acceso siempre se origina desde un contacto real entre el cliente y Sinergi, y es el administrador quien crea la cuenta. Esta decisión es intencional y atraviesa todo el diseño de seguridad.
 
 ---
 
-## 1. Roles de usuario (son 3, cerrado)
+## 1. Roles de usuario
+
+Los usuarios se guardan en **dos tablas separadas**: la del **personal de Sinergi** (administradores y empleados, con restricción de rol en la base de datos) y la de **clientes** (sin permisos de staff, por lo que un cliente nunca puede convertirse en administrador por error). Existe un **login único** para ambas tablas y el **nombre de usuario es único entre ellas**.
 
 | Rol | Permisos |
 |---|---|
-| **Cliente** | Login (no autoregistro; contraseña definida por el propio cliente vía link de activación, ver sección 3). Crear tarjetas de proyecto, subir documentos, ver avance de sus propios proyectos (siempre separados entre sí si tiene más de uno), descargar documentos, usar canal de solicitudes/chat con la empresa, usar el chatbot del portal cliente para consultar sobre sus propios proyectos. **No requiere 2FA.** |
-| **Empleado (empresa)** | Verificar proyectos entrantes, solicitar correcciones a clientes, armar y actualizar el desglose/diagrama de hitos, marcar proyectos como finalizados, responder el canal de solicitudes. **2FA obligatorio**, por su acceso a datos de clientes. |
-| **Admin** | Todos los permisos de cliente y empleado. Además: crear y eliminar usuarios (único rol con este permiso), acceso al panel de control completo, acceso a la base de datos de usuarios, puede registrar manualmente proyectos que lleguen por canales externos, visión general de todos los proyectos y sus etapas. **2FA obligatorio.** |
+| **Visitante** (sin cuenta) | Navegar el sitio público, ver el portafolio y las noticias, enviar una solicitud de proyecto desde el formulario de contacto y usar el centro de ayuda (preguntas frecuentes). |
+| **Cliente** | Iniciar sesión (sin autoregistro). Solicitar nuevos proyectos desde su portal y ver el estado de sus solicitudes. Ver la ficha, las fases y subfases, la bitácora y el diagrama de cada uno de sus proyectos (siempre separados entre sí). Descargar los documentos de sus proyectos. Abrir y responder peticiones (chat) con Sinergi y cerrarlas. Usar el asistente IA del portal sobre sus propios proyectos. Gestionar "Mi perfil" (foto, verificación de correo, 2FA opcional); el cambio de contraseña lo solicita al administrador mediante una petición de tipo "Cuenta". **No sube documentos** (la gestión documental la realiza el personal). |
+| **Empleado** (ingeniero de Sinergi) | Registrar proyectos (queda asignado como encargado y no puede reasignarlos) y editarlos. Gestionar fases y subfases de sus obras ("Control de Obra"). Subir, observar y eliminar documentos de sus proyectos. Responder peticiones de sus obras, dejar notas internas y cambiar su estado. Marcar proyectos como finalizados y publicarlos en el portafolio. Gestionar "Mi perfil" (incluido el cambio de su propia contraseña). 2FA opcional, indicado como **muy recomendable**. |
+| **Administrador** (admin de la página) | Todas las funciones del empleado sobre **todos** los proyectos. Además: crear, editar, desactivar, reactivar y eliminar usuarios (único rol con este permiso), gestionar empresas mandantes, revisar solicitudes de proyecto (aprobar, rechazar, archivar), archivar/restaurar/eliminar definitivamente proyectos y solicitudes, consultar el Registro de Actividad y el panel con métricas generales. 2FA opcional, indicado como **muy recomendable**. **No accede a Django Admin.** |
+| **Superusuario Django** (equipo técnico) | Único con acceso a Django Admin, en una ruta configurable (`ADMIN_URL`). Es un rol técnico de mantenimiento, separado del administrador de la página. |
 
 ---
 
@@ -31,57 +38,62 @@
 
 ### 2.1 Paso a paso funcional
 
-1. **Contacto inicial:** el cliente contacta a Sinergi por canales tradicionales (teléfono, WhatsApp, correo, formulario de contacto del sitio público, redes sociales, referidos). No hay un canal único obligatorio ni un formulario de "solicitar cuenta" — el primer contacto sigue siendo humano.
+1. **Contacto inicial / solicitud de proyecto:** el cliente contacta a Sinergi por canales tradicionales (teléfono, WhatsApp, correo, redes sociales, referidos) o mediante el **formulario de contacto del sitio público**, que crea una **Solicitud de Proyecto** con origen *web* (contacto, empresa, teléfono, especialidad y descripción) en estado **Pendiente**. El formulario **nunca crea una cuenta** y está protegido por **antispam en 5 capas** (campo oculto *honeypot*, trampa de tiempo firmada de 3 s a 24 h, reglas de contenido, control de duplicados de 24 h y límite por IP de 3 envíos por hora y 10 por día).
+   - Un **cliente con cuenta** también puede solicitar nuevos proyectos desde su portal ("+ Solicitar Nuevo Proyecto"), con origen *portal*: nombre de la obra, especialidad, ubicación, sucursal, fecha tentativa y descripción; sus datos de contacto se completan desde la cuenta. Máximo 5 solicitudes pendientes por cliente.
 
-   - **Formulario de contacto / captación de leads (sitio público):** además de los canales tradicionales, el sitio público tiene un formulario simple (nombre + correo, opcionalmente teléfono/mensaje) que **crea un registro de "Lead"** — no una cuenta de usuario, no tiene login. El lead aparece en el panel de administración (ver Módulo 3), y el admin puede crear la cuenta de cliente directamente desde ese lead (pre-llenando nombre y correo) para no escribirlo dos veces. El formulario **nunca crea la cuenta directamente** — el admin siempre decide y ejecuta la creación, preservando la regla de "no autoregistro".
+2. **Revisión de la solicitud (por el administrador):** el administrador ve cada solicitud con su origen. Una solicitud *web* se aprueba **asignando un cliente** (existente o creando uno nuevo) y luego se registra el proyecto con el formulario precargado; una solicitud *portal* se aprueba **creando el proyecto directamente**. También puede **rechazarla** con una nota interna o **archivarla** (spam o duplicada).
 
-2. **Creación de cuenta (por el admin):** el admin ingresa al panel y crea manualmente la cuenta del cliente: nombre, correo de contacto, empresa/razón social. Solo el admin puede crear o eliminar usuarios.
+3. **Creación de cuenta (por el administrador):** el administrador crea la cuenta del cliente (nombre de usuario, nombre, correo y **empresa mandante**, que es obligatoria para clientes) o del personal (con el rol de administrador o empleado). Solo el administrador crea o elimina usuarios; un cliente con proyectos no se elimina, se desactiva.
 
-3. **Entrega de acceso al cliente — flujo de activación (versión final, reemplaza el envío de contraseña en texto plano):**
-   1. Se guarda el nuevo usuario en la base de datos, en estado **"pendiente de activación"** (sin contraseña utilizable todavía).
-   2. Un `django signal` detecta la creación del usuario.
-   3. El signal encola una tarea en **Celery** (con **Redis** como broker) — no se envía nada de forma síncrona, para no bloquear al admin.
-   4. El worker de Celery envía, vía **Brevo** (SMTP), un correo con un **link de activación único, de un solo uso y con vencimiento** (ej. 48 horas) — **no una contraseña**.
-   5. El cliente hace clic en el link y llega a una página donde **él mismo define su contraseña** (con reglas mínimas de seguridad). Recién ahí la cuenta pasa a **"activa"**.
-   6. Si el link vence sin usarse, el admin puede reenviar uno nuevo desde el panel (no se reutiliza el mismo token).
-   - Este mismo mecanismo (`signal → Celery → Brevo`) es el que se reutiliza para **todas** las notificaciones automáticas del sistema (ver 2.3).
+4. **Entrega de acceso — link de activación** *(pendiente de implementación)*:
+   1. El nuevo usuario se guarda en estado **"pendiente de activación"** (sin contraseña utilizable).
+   2. Un `django signal` detecta la creación y encola una tarea en **Celery** (con **Redis** como broker), sin bloquear al administrador.
+   3. El worker envía, vía **Brevo** (SMTP), un correo con un **link de activación único, de un solo uso y con vencimiento de 48 horas** — nunca una contraseña.
+   4. El usuario define su propia contraseña (mínimo 10 caracteres) y la cuenta pasa a **"activa"**. Si el link vence, el administrador reenvía uno nuevo.
+   - Mientras este flujo no esté implementado, el administrador define la contraseña inicial al crear la cuenta.
 
-4. **Configuración de 2FA (solo admin y empleado):** inmediatamente después de definir su contraseña por primera vez, si el usuario es admin o empleado, el sistema lo obliga a configurar 2FA (TOTP, `django-otp`) antes de dejarlo entrar: se muestra un código QR, el usuario lo escanea con una app (Google Authenticator, Microsoft Authenticator, Authy — todas gratuitas), confirma con el código de 6 dígitos generado, y de ahí en adelante cada login pide usuario + contraseña + código TOTP. **El cliente no pasa por este paso.**
+5. **Ingreso:** el usuario inicia sesión con su nombre de usuario y contraseña en el formulario único del portal. Si tiene **2FA activado**, la sesión no se abre hasta que ingresa el código de 6 dígitos de su app. No existe la opción "registrarse".
 
-5. **Ingreso:** el usuario inicia sesión con sus credenciales (y TOTP si es admin/empleado). No existe opción "registrarse", solo "iniciar sesión".
+6. **Registro del proyecto (por el personal):** el empleado o el administrador registra el proyecto con nombre, descripción, especialidad, ubicación, sucursal (opcional), cliente, fecha de inicio y término estimado. La **empresa mandante** se toma del cliente y queda fija en el proyecto. El empleado que lo registra queda como **encargado**. Los proyectos creados en los últimos 7 días muestran la insignia **"NUEVO"**.
 
-6. **Creación de tarjeta de proyecto:** el cliente crea una tarjeta con nombre, tipo de proyecto, descripción y datos identificatorios, y sube la documentación y planteamiento inicial (planos, especificaciones, etc.).
+7. **Desglose en fases ("Control de Obra"):** el empleado a cargo o el administrador arma las **fases** del proyecto y sus **subfases** (nombre, descripción visible para el cliente, fechas planificadas o fecha límite y estado Pendiente / En curso / Completada). Puede cargar **4 fases estándar** (Levantamiento de requerimientos; Diseño e ingeniería; Ejecución y supervisión; Cierre y entrega). Las fases quedan en el orden en que se crean.
 
-7. **Verificación:** el proyecto entra en estado **"en verificación"**. El empleado revisa que la información y documentos estén completos y correctos.
+8. **Avance automático:** el avance del proyecto **no se ingresa a mano**: es el promedio del avance de sus fases (una fase con subfases avanza según el % de subfases completadas; sin subfases, 100 % si está completada y 0 % si no). Sin fases el avance es 0 % y un proyecto Finalizado queda en 100 %. Cada cambio de fases, subfases o estado queda en la **bitácora** que ve el cliente.
 
-8. **Corrección / comunicación bidireccional:** canal tipo chat/solicitudes entre cliente y empresa, en ambos sentidos (el cliente puede apelar, la empresa puede pedir documentos faltantes). Cada nueva petición dispara notificación automática por correo.
+9. **Seguimiento del cliente:** el cliente ve, por cada proyecto y por separado, la **ficha de la obra**, sus fases y subfases con estado, avance y fechas, las últimas 5 entradas de la bitácora y el **diagrama del proyecto**, que puede imprimir o guardar como PDF.
 
-9. **Desglose del proyecto:** una vez verificado, el empleado arma un diagrama/desglose por hitos o etapas, visible para el cliente, actualizado conforme avanza el proyecto real.
+10. **Comunicación bidireccional — peticiones:** cliente y personal se comunican mediante **peticiones** (consulta, solicitud de cambio, documento, coordinación de visita, reclamo, cuenta/cambio de contraseña u otro), asociadas o no a una obra. Estados: **Abierta → En proceso → Cerrada**. Cualquiera de los lados puede cerrarlas; solo el personal las reabre. Los mensajes quedan como registro permanente, con marca de "Enviado / Leído ✓", y el personal puede dejar **notas internas** que el cliente nunca ve. Cuando el personal **observa un documento**, se crea una petición tipo documento con el nombre del documento y el motivo.
 
-10. **Avance en vivo:** el cliente ve el estado actualizado (hitos completados/pendientes) reflejado en la interfaz vía polling (ver 2.2). Cada hito completado o cambio de estado relevante dispara notificación por correo.
+11. **Gestión documental:** el personal sube los documentos del proyecto (validados y analizados con antivirus) y el cliente los **descarga**. La descarga de documentos convertidos a **PDF** y la descarga de toda la documentación en un **ZIP** generado en segundo plano están **pendientes de implementación**.
 
-11. **Finalización:** el empleado marca el proyecto como finalizado. Opcionalmente pasa a mostrarse públicamente en el portafolio (solo nombre del proyecto y empresa cliente, sin datos sensibles).
+12. **Finalización y portafolio:** el empleado a cargo o el administrador marca el proyecto como **Finalizado** y puede publicarlo en el **portafolio del sitio público**, con dos textos públicos obligatorios (**Cliente** y **Alcance**) y su especialidad. Nunca se publican documentos, contactos, ubicación ni avance.
+
+13. **Archivado:** el administrador puede **archivar** proyectos y solicitudes (dejan de verse para el cliente y el empleado), **restaurarlos** o **eliminarlos definitivamente** escribiendo su código (por ejemplo `SNG-12`). Lo archivado se elimina automáticamente a los **60 días** (valor configurable). Toda acción queda en el **Registro de Actividad**.
 
 ### Reglas transversales del flujo
 
-- **Multiproyecto por cliente:** un cliente puede tener varios proyectos, siempre mostrados separados entre sí (nunca mezclados), aunque sean de la misma empresa cliente.
-- **Descarga de documentos:** formato original (docx, xlsx, pptx, etc.) y PDF cuando aplique; hay excepciones que solo existen en su versión original.
+- **Multiproyecto por cliente:** un cliente puede tener varios proyectos, siempre mostrados separados entre sí.
+- **Aislamiento:** cada consulta se filtra por rol y dueño; un acceso indebido responde **404** (sin revelar que el recurso existe).
+- **Un encargado por proyecto** en esta versión.
+- **Estados del proyecto:** En Curso / Pausado / Finalizado. **Estados de la solicitud:** Pendiente / Aprobada / Rechazada. **Estados de la petición:** Abierta / En proceso / Cerrada. **Estados de fase y subfase:** Pendiente / En curso / Completada.
 
-### 2.2 Actualización de estado — polling (no WebSockets, frecuencias definitivas)
+### 2.2 Actualización de estado — polling (no WebSockets)
 
-No se implementa tiempo real estricto. La acción se guarda de inmediato en la base de datos; la interfaz se actualiza mediante **polling** (JavaScript vanilla + endpoints DRF, vía `fetch()` periódico):
+No se implementa tiempo real estricto. La acción se guarda de inmediato en la base de datos y la interfaz se actualiza mediante **polling** (JavaScript vanilla + endpoints Django/DRF, vía `fetch()` periódico):
 
 | Función | Frecuencia |
 |---|---|
-| Chat / canal de solicitudes cliente–empresa | ~1-3 segundos |
-| Estado de proyecto / avance de hitos (ambos portales) | ~2-3 segundos |
-| Otros paneles (dashboard, métricas) | menor frecuencia, según necesidad |
+| Conversación de una petición (chat) | cada 4 segundos, sin recargar; si el otro lado cierra o reabre, la página se recarga sola |
+| Aviso de mensajes nuevos en el menú del panel | cada 30 segundos |
+| Avance de la obra en el portal del cliente | ~2-3 segundos *(pendiente de implementación; hoy se actualiza al cargar la página)* |
 
-Valores definitivos de lanzamiento; se ajustan después según volumen real de uso (tuning operativo, no una decisión de diseño pendiente).
+Las frecuencias se ajustan según el volumen real de uso (tuning operativo, no una decisión de diseño pendiente).
 
-### 2.3 Notificaciones automáticas por correo
+### 2.3 Notificaciones automáticas por correo *(pendiente de implementación)*
 
-Todo cambio relevante en la base de datos (cambio de estado de proyecto, nueva petición en el canal de solicitudes, hito actualizado, creación de cuenta nueva) dispara, además de reflejarse en la interfaz vía polling, una notificación por correo automática, vía `django signal → tarea Celery → Brevo (SMTP)`.
+Los cambios relevantes disparan, además de reflejarse en la interfaz, un correo automático vía `django signal → tarea Celery → Brevo (SMTP)`: link de activación de cuenta nueva, cambio de estado del proyecto, fase completada, nueva petición o respuesta en una petición, y nueva solicitud de proyecto (para el administrador). El correo nunca se envía de forma síncrona.
+
+El único correo implementado hoy es el de **verificación del correo** desde "Mi perfil" (enlace con vencimiento de 48 horas), que usa el mismo SMTP configurable.
 
 ---
 
@@ -89,177 +101,177 @@ Todo cambio relevante en la base de datos (cambio de estado de proyecto, nueva p
 
 ### MÓDULO 1 — Sitio público (landing/corporativo)
 
-- Home institucional: quiénes son, misión, visión, trayectoria, ventajas competitivas.
-- Áreas de especialización: eléctrica, incendios, climatización, obras civiles, diseño de ingeniería, sanitaria, agua potable, mantención, telecomunicaciones.
-- Portafolio de proyectos finalizados (nombre + empresa cliente, sin datos sensibles).
-- Sección de contenido/noticias tipo "folleto en línea": artículos técnicos, noticias de la industria, leyes/normativas — alimentado por API/RSS externo (ej. NFPA Journal), ingerido automáticamente vía Celery Beat, no descargable en PDF, navegable en el sitio.
-- Diseño de referencia (inspiración, no copia): NFPA.org, eurocomercial.cl, fleishmann.cl, ipsanet.cl.
-- Presencia de Instagram con diseño integrado (no necesariamente feed embebido en vivo).
-- Ícono de LinkedIn en el footer, enlazando al perfil del dueño de la empresa.
-- Formulario de contacto + captación de leads (ver flujo en sección 2.1, paso 1).
-- Chatbot público (ver Módulo 4).
-- **Internacionalización (inglés):** dentro del alcance, desarrollo **condicional**, abordado al final de la fase de Diseño UI/UX, solo si el resto avanza bien. Sin proveedor de traducción definido todavía.
+- Páginas: Inicio, Quiénes Somos, Nuestros Servicios, Nuestros Clientes (portafolio), Noticias y Contacto, con los **colores corporativos del sitio original sinergi.cl**, logo real de Sinergi, diseño responsive y accesible (respeta "reducir movimiento").
+- Home institucional: quiénes son, objetivo, misión, visión, trayectoria y ventajas; áreas de especialización.
+- **Portafolio / catálogo de proyectos:** catálogo histórico de Sinergi más los proyectos finalizados publicados desde el panel (con la etiqueta "Finalizado recientemente"), con filtro por especialidad, buscador y botones **"Mostrar más" / "Mostrar menos"** (de 8 en 8).
+- **Noticias y normativa automáticas:** desde fuentes oficiales — **Ley Chile** (Biblioteca del Congreso Nacional, últimas leyes filtradas por temas que afectan a los proyectos), **SEC** (Superintendencia de Electricidad y Combustibles, por RSS) y **NFPA** (artículos de su blog y del NFPA Journal, con títulos traducidos al español por el proveedor de IA). Un **filtro automático por las especialidades de Sinergi** cumple la función de curaduría. La tarea Celery `actualizar_noticias` corre a las **00, 06, 12 y 18 horas** (Celery Beat) y guarda las noticias en caché (Redis); la portada solo lee la caché y, si las fuentes fallan, se mantiene lo último disponible. Se muestran 3 en portada y el resto con "Ver más noticias"; cada noticia enlaza a la fuente original.
+- Presencia de Instagram integrada al diseño e ícono de LinkedIn en el footer.
+- Formulario de contacto que genera una solicitud de proyecto (ver 2.1, paso 1).
+- **Centro de ayuda:** burbuja de **preguntas frecuentes sin IA**, con buscador que ignora tildes, presente en todas las páginas públicas (se descartó la IA en el sitio público por el costo de tokens).
+- **Internacionalización (inglés):** dentro del alcance, desarrollo **condicional**, solo si el resto avanza bien. Sin proveedor de traducción definido.
 
 ### MÓDULO 2 — Portal de clientes
 
-- Login únicamente (sin autoregistro).
-- Creación de tarjeta de proyecto (nombre, tipo, descripción, documentos).
-- Estado de verificación del proyecto (pendiente / en revisión / aprobado / rechazado).
-- Visualización del desglose/diagrama de hitos, actualizado vía polling.
-- Notificación por correo automática ante cambios relevantes.
+- Login único (sin autoregistro) con 2FA opcional.
+- Solicitud de nuevos proyectos y pestaña "Mis Solicitudes" con su estado y el proyecto creado.
+- "Mis Proyectos": ficha de cada obra, fases y subfases, bitácora (últimas 5 entradas) y "Ver Diagrama del Proyecto" (imprimible / guardar PDF).
 - Multiproyecto por cliente, siempre separados entre sí.
-- Descarga de documentos en formato original y/o PDF.
-- Canal de solicitudes/chat bidireccional cliente–empresa.
-- Chatbot del portal cliente, aislado por cliente (ver Módulo 4).
+- Descarga protegida de documentos en formato original (descarga en PDF y ZIP pendientes de implementación).
+- Peticiones (chat) bidireccionales con Sinergi.
+- Asistente IA del portal, aislado por cliente (ver Módulo 4).
+- "Mi perfil": foto, verificación de correo y 2FA.
+- Notificaciones por correo ante cambios relevantes (pendiente de implementación).
 
 ### MÓDULO 3 — Panel de administración / empresa
 
-- Vista de proyectos entrantes pendientes de verificación.
-- Herramienta de verificación de documentación (aprobar / solicitar corrección).
-- Constructor de diagrama de hitos/etapas.
-- Actualización de avance de hitos.
-- Marcar proyecto como finalizado (con opción de publicarlo en el portafolio).
-- Registro manual de proyectos que llegan por otros canales.
-- Dashboard con métricas generales y simples (cantidad de proyectos, tiempos promedio, clientes activos) — **sin información financiera/contable** (descartado por temas legales y de complejidad, riesgo no se justifica en un proyecto de título).
-- Gestión de usuarios (solo admin): creación y eliminación de cuentas, con activación por link (ver 2.1).
-- Panel de revisión de leads entrantes, con acción directa "crear cuenta de cliente desde este lead".
-- Gestión de contenido del sitio (curaduría del feed de noticias).
+- **Panel del empleado:** proyectos asignados, registro de proyectos, subida y observación de documentos, peticiones de sus obras y "Control de Obra" (fases, subfases, avance calculado y diagrama).
+- **Panel del administrador**, organizado en pestañas: solicitudes de proyecto, supervisión de proyectos (con acceso al Control de Obra de cualquier proyecto), auditoría documental (descargar, observar y eliminar documentos), peticiones (bandeja en tarjetas por obra, con "Consultas generales" para las que no tienen obra), gestión de usuarios (tres listas: Administradores, Empleados y Clientes), empresas, archivados y Registro de Actividad (últimos 150 eventos).
+- Finalización de proyectos y publicación en el portafolio.
+- **Panel de métricas:** hoy muestra clientes activos, proyectos activos y total histórico; el **dashboard completo** (cantidad de proyectos por estado, tiempo promedio de avance y filtro por rango de fechas, sin información financiera/contable) está **pendiente de implementación**. La información financiera/contable queda descartada por temas legales y de complejidad.
+- **Migración de datos históricos** de Sinergi (proyectos en curso y finalizados con su documentación) — **pendiente de implementación**; hoy el catálogo histórico se muestra en el sitio público.
 
-### MÓDULO 4 — Inteligencia Artificial (dos chatbots)
+### MÓDULO 4 — Inteligencia Artificial
 
-Ambos implementados vía **APIs externas de terceros**, sin infraestructura propia de IA:
-
-- **Chatbot 1 — Público:** preguntas generales sobre la empresa (a qué se dedican, cómo trabajan, cuántos proyectos llevan, cómo funciona el proceso de contacto/cuenta). Información acotada y controlada, sin exponer detalles internos ni de proyectos de clientes.
-- **Chatbot 2 — Portal de clientes:** cada cliente consulta sobre **sus propios proyectos** (estado, avance, comparación entre proyectos si tiene más de uno). **Requisito crítico no opcional:** aislamiento estricto de información por cliente — un cliente nunca debe recibir, ni por error de contexto, información de otro cliente. Requiere pruebas específicas con múltiples clientes/proyectos simultáneos antes de darse por listo.
-- **Descartado del alcance:** chatbot con base de conocimiento de normativas técnicas (NFPA, normas eléctricas chilenas, etc.).
+- **Asistente IA del portal de clientes:** burbuja de chat que responde sobre Sinergi y sobre los proyectos, solicitudes y peticiones del propio cliente. Proveedor **Groq** mediante API compatible con OpenAI (modelo por defecto `openai/gpt-oss-120b`, configurable por variables de entorno). Endpoint `POST /api/chat/cliente/` con Django REST Framework.
+  - **Requisito crítico:** aislamiento estricto por cliente — el contexto se arma en el servidor en cada pregunta, solo con los proyectos activos del cliente autenticado; nunca se envían datos de otros clientes ni notas internas.
+  - Solo rol cliente; preguntas de hasta 800 caracteres; límite de 20 mensajes cada 10 minutos; historial de los últimos 6 mensajes en la sesión del servidor; la clave del proveedor solo vive en `.env`. Si el proveedor falla, el resto del portal sigue funcionando.
+- El sitio público usa el **centro de ayuda de preguntas frecuentes, sin IA** (Módulo 1).
+- El proveedor de IA también traduce los títulos de las noticias de NFPA.
+- **Descartado del alcance:** chatbot con base de conocimiento de normativas técnicas.
 
 ### MÓDULO 5 — Datos, seguridad e infraestructura
 
-Ver secciones 4-7 de este documento para el detalle técnico completo.
+Ver secciones 4-6 de este documento para el detalle técnico completo. Incluye además la migración de datos históricos (pendiente) y los respaldos automáticos.
 
 ### MÓDULO 6 — Inventario (condicional)
 
-Dentro del alcance del proyecto de título, pero con desarrollo **condicional**: se implementa solo si sobra tiempo tras completar los módulos 1-5. Cuenta igual como parte del alcance para efectos de planificación y memoria de título. Alcance: inventario general de la empresa (materiales/insumos usados en proyectos, herramientas/maquinaria propia). Conexión con el módulo de proyectos: no se implementa inicialmente.
+Dentro del alcance del proyecto de título, con desarrollo **condicional**: se implementa solo si sobra tiempo tras completar los módulos 1-5. Alcance: inventario general de la empresa (materiales/insumos, herramientas/maquinaria), en un módulo aislado que no se conecta con el de proyectos en esta versión.
+
+### Funcionalidades futuras (fuera de esta versión)
+
+Subida de documentos por parte del cliente, adjuntos en peticiones, más de un empleado por proyecto y relación formal empresa ↔ sucursales.
 
 ---
 
 ## 4. Arquitectura del sistema
 
 ```
-┌──────────────────────────────────────────┐
-│         HOSTING/VPS DE SINERGI            │
-│                                            │
-│               Docker                      │
-│                                            │
-│   ┌───────────┐      ┌──────────────┐     │
-│   │  Django   │─────▶│ PostgreSQL   │     │
-│   └─────┬─────┘      └──────────────┘     │
-│         │                                 │
-│         ├──────────────▶ Redis            │
-│         │                                 │
-│         ├──────────────▶ Celery           │
-│         │                                 │
-│         ├──────────────▶ ClamAV           │
-│         │                                 │
-│         └──────────────▶ /media/          │
-│                          │                │
-│                          ├── PDF          │
-│                          ├── Word         │
-│                          ├── Excel        │
-│                          ├── planos       │
-│                          └── imágenes     │
-│                                            │
-└──────────────────────────────────────────┘
+                 Internet (HTTPS 443)
+                        │
+┌───────────────────────▼──────────────────────────┐
+│                 VPS  —  Docker Compose            │
+│                                                   │
+│   ┌──────────────┐                                │
+│   │    Caddy     │  reverse proxy + Let's Encrypt │
+│   └──────┬───────┘                                │
+│          ▼                                        │
+│   ┌──────────────┐      ┌──────────────┐          │
+│   │ web (Django  │─────▶│ db           │          │
+│   │ + DRF +      │      │ (PostgreSQL) │◀──┐      │
+│   │ gunicorn)    │      └──────────────┘   │      │
+│   └──┬───┬───┬───┘                         │      │
+│      │   │   └──────▶ clamav (antivirus)   │      │
+│      │   └──────────▶ redis (broker/caché) │      │
+│      ▼                    ▲                │      │
+│   /media/          celery-worker           │      │
+│   (documentos)     celery-beat             │      │
+│      ▲                                     │      │
+│      └──────────── respaldos ──────────────┘      │
+└───────────────────────────────────────────────────┘
+   Servicios externos: Groq (IA), Brevo (SMTP),
+   Ley Chile, SEC y NFPA (noticias)
 ```
 
-**Decisión de almacenamiento (cerrada):** los archivos reales (PDF, planos, Word, Excel, imágenes) se guardan **localmente en el VPS**, en una carpeta `/media/` montada como volumen de Docker. **No se usa Cloudflare R2 ni otro object storage externo**, salvo que más adelante resulte completamente necesario (decisión a revisar en el futuro, no cerrada como descartada para siempre, pero el diseño actual es 100% local). PostgreSQL guarda solo la referencia (nombre, tipo, proyecto asociado, usuario, fecha), nunca el archivo en sí.
+**Almacenamiento de archivos:** los archivos reales (PDF, planos DWG, Word, Excel, imágenes) se guardan **localmente en el VPS**, en la carpeta `/media/` montada como volumen de Docker, con **nombre aleatorio (UUID)** y permisos `0640`. `/media/` **no se sirve públicamente**: toda descarga pasa por una vista que exige sesión y permiso. PostgreSQL guarda solo la referencia (nombre, proyecto, quién lo subió y fecha).
 
-**Servicios en `docker-compose.yml`:** `web` (Django), `db` (PostgreSQL), `redis`, `celery-worker`, `celery-beat`, `clamav`, y un reverse proxy (Nginx o Caddy) para HTTPS en staging/producción.
+**Servicios de Docker Compose:** `web` (Django), `db` (PostgreSQL 16), `redis`, `celery-worker`, `celery-beat`, `clamav` (ClamAV 1.4) y `respaldos`. En producción se agrega `docker-compose.prod.yml`: `web` con **gunicorn**, **Caddy** como reverse proxy con HTTPS y el puerto de Django cerrado.
+
+**Apps de Django:** `usuarios` (cuentas, empresas, login, 2FA, perfil), `proyectos` (solicitudes, proyectos, fases, documentos, peticiones, bitácora, archivado, registro de actividad, antivirus), `web` (sitio público, portafolio, noticias) y `asistente` (asistente IA).
 
 ### Cómo funciona Docker en este proyecto (concepto clave)
 
-Docker **no es "el local" ni "el VPS"** — es la capa que hace que el mismo contenedor corra igual en cualquiera de los dos. El `Dockerfile`/`docker-compose.yml` es la "receta" idéntica en ambos entornos. Lo que cambia entre desarrollo (PC) y producción (VPS) es: dónde corre Docker, quién accede (`localhost` vs. dominio público), el valor de `DEBUG` en `.env`, si hay HTTPS obligatorio, y que los datos de producción son reales y se respaldan (a diferencia de los datos de prueba en desarrollo).
+Docker **no es "el local" ni "el VPS"** — es la capa que hace que el mismo contenedor corra igual en cualquiera de los dos. El `Dockerfile`/`docker-compose.yml` es la "receta" idéntica en ambos entornos. Lo que cambia entre desarrollo (PC) y producción (VPS) es: dónde corre Docker, quién accede (`localhost:8000` vs. dominio público), el valor de `DEBUG` en `.env`, el uso de `docker-compose.prod.yml` (gunicorn + Caddy con HTTPS) y que los datos de producción son reales y se respaldan.
 
 ---
 
 ## 5. Stack tecnológico completo
 
 ### Backend
-- **Django (Python):** lógica de negocio, autenticación, permisos por rol, panel de administración, formularios, gestión de usuarios/clientes/proyectos/documentos/blog/leads.
-- **Django REST Framework (DRF):** expone datos como API para las partes con actualización dinámica (estado de proyectos, notificaciones, dashboard, chat), consumido vía `fetch()` con polling.
+- **Django 5.2 (Python):** lógica de negocio, autenticación, permisos por rol y dueño, paneles, formularios, gestión de usuarios, empresas, solicitudes, proyectos, documentos y peticiones.
+- **Django REST Framework (DRF):** endpoints del asistente IA y de las noticias; solo acepta sesión con CSRF (sin HTTP Basic).
 
 ### Tareas en segundo plano
-- **Celery:** procesa en segundo plano lo que no debe bloquear la respuesta al usuario — envío de correos (incluida la entrega de credenciales/activación), generación de PDF a partir de documentos originales, escaneo antivirus de archivos subidos.
-- **Celery Beat:** tareas periódicas automáticas, principalmente la ingesta del feed de noticias/RSS externo.
-- **Redis:** *broker* de mensajes entre Django y Celery.
+- **Celery:** procesa lo que no debe bloquear al usuario — actualización de noticias, eliminación automática de archivados y, una vez implementados, correos, conversión a PDF y generación de ZIP.
+- **Celery Beat:** tareas programadas: noticias (00, 06, 12 y 18 h) y purga diaria de archivados (03:30).
+- **Redis:** *broker* de mensajes entre Django y Celery, caché de noticias y contadores de bloqueo.
 
 ### Base de datos
-- **PostgreSQL:** base de datos única del sistema. Almacena usuarios, clientes, proyectos, etapas/hitos, permisos, peticiones/chat, blog, leads y metadatos de documentos. Se conecta a Django vía el ORM (no SQL manual): las tablas se definen como clases Python en `models.py`, y se crean/actualizan con `makemigrations` + `migrate`. Los datos reales viven en un **volumen de Docker** (`postgres_data`), independiente del código fuente — no se sube a GitHub, y sobrevive a reconstrucciones de contenedores (solo se pierde con `docker compose down -v`). django-axes (bloqueo de fuerza bruta) y django-otp (2FA) también guardan su información en esta misma base.
+- **PostgreSQL 16:** base de datos única del sistema, conectada vía ORM (sin SQL manual), con esquema versionado mediante migraciones (`makemigrations` + `migrate`). Los datos viven en un volumen de Docker, independiente del código fuente. Contiene 12 modelos propios (empresas, personal, clientes, solicitudes, proyectos, fases, subfases, documentos, bitácora, peticiones, mensajes y registro de actividad), con relaciones `PROTECT` donde perder datos sería grave, `SET_NULL` en autores y `CASCADE` solo en lo que pertenece a una obra.
 
-### Almacenamiento de archivos
-- Carpeta `/media/` local en el VPS (ver sección 4). Validación en capas antes de guardar cualquier archivo:
-  1. **Tipo real (MIME real)** vía `python-magic` — lee el contenido, no la extensión.
-  2. **Lista negra de extensiones peligrosas** (`.sh`, `.exe`, `.bat`, `.php`, etc.), rechazadas siempre.
-  3. **Límite de tamaño máximo** por archivo.
-  4. **Escaneo antivirus con ClamAV** (open source, gratuito), contenedor adicional en Docker Compose, corrido en segundo plano vía Celery.
+### Almacenamiento y validación de archivos
+- Carpeta `/media/` local en el VPS (ver sección 4). Validación de cada archivo **antes de guardarlo**:
+  1. **Tamaño máximo:** 10 MB.
+  2. **Formato permitido:** pdf, png, jpg/jpeg, doc/docx, xls/xlsx y dwg.
+  3. **Contenido real ("magic bytes")**, que debe coincidir con la extensión (un `.exe` o `.html` renombrado a `.pdf` se rechaza).
+  4. **Antivirus ClamAV:** el archivo se envía al demonio `clamd` del contenedor `clamav` (protocolo INSTREAM). Limpio → se guarda; con amenaza → se rechaza; antivirus sin respuesta → se rechaza ("Intenta nuevamente en unos minutos"). Ningún documento sin analizar llega al cliente.
 
 ### Frontend
-- **Django Templates + HTML:** renderizado de páginas (sitio público, formularios, panel admin, portal cliente).
-- **Tailwind CSS:** estilos y diseño responsive.
-- **JavaScript (vanilla):** interactividad puntual, polling periódico hacia endpoints DRF, validaciones de formularios, gráficos del dashboard.
+- **Django Templates + HTML**, **Tailwind CSS** (versión fijada; compilarlo en la imagen en vez de cargarlo desde su CDN está **pendiente**) y **JavaScript vanilla** (polling, menú responsive, diagrama, "Mostrar más").
 
-### Notificaciones y correo
-- **Proveedor SMTP: Brevo** (cerrado, elegido sobre Resend por mayor cuota gratuita — 300/día vs 100/día — y menor fricción de integración, con plantillas visuales).
-- Casos de uso: link de activación de cuenta nueva, aviso de cambio de estado de proyecto, aviso de nueva petición/corrección, aviso de hito completado.
-- El correo nunca se envía de forma síncrona; siempre vía `django signal → Celery → Brevo`.
+### Correo
+- **SMTP configurable** por variables de entorno; proveedor de producción **Brevo** (300 correos/día gratis). Usado hoy para la verificación de correo de "Mi perfil" y, una vez implementados, para el link de activación y las notificaciones.
+
+### Inteligencia Artificial
+- **Groq** (API compatible con OpenAI), modelo `openai/gpt-oss-120b` por defecto, sin librerías adicionales.
 
 ### Infraestructura
 - **Docker + Docker Compose:** obligatorio, en desarrollo y en despliegue final.
-- **Git + GitHub:** control de versiones.
-- **VS Code:** editor de desarrollo.
+- **Caddy** + **Let's Encrypt** (HTTPS) y **gunicorn** en producción.
+- **Git + GitHub**, **VS Code**.
 
 ### Entornos
-- **3 entornos:** desarrollo, staging, producción.
-- **Staging/desarrollo:** VPS propio del equipo (Hetzner o DigitalOcean, gama económica), levantado desde ya sin esperar a Sinergi.
-- **Producción:** se asume que Sinergi tiene o comprará su propio VPS con acceso root/SSH compatible con Docker (un hosting compartido tradicional con cPanel **no es compatible** con este stack — Docker Compose, PostgreSQL, Redis y Celery requieren acceso root/SSH). El desarrollo no se detiene mientras se confirma esto con la empresa.
-- Un mismo `Dockerfile` para los tres entornos; configuración diferenciada vía `.env` / overrides de Docker Compose.
+- **3 entornos:** desarrollo, staging y producción.
+- **Staging/desarrollo:** VPS propio del equipo (gama económica).
+- **Producción:** VPS con acceso root/SSH compatible con Docker (un hosting compartido con cPanel tradicional **no es compatible**), por confirmar con Sinergi junto con el dominio.
+- Un mismo `Dockerfile` para los tres entornos; configuración diferenciada vía `.env` y `docker-compose.prod.yml`.
 - Todo entorno expuesto a internet (incluido staging) aplica las mismas medidas de seguridad que producción.
 
 ---
 
-## 6. Seguridad (cerrado)
+## 6. Seguridad
 
-Protecciones nativas de Django: CSRF, XSS en templates, SQL injection vía ORM.
+Referencias: **OWASP Top 10 (2021)** y checklist de despliegue de Django (`check --deploy`).
 
-Agregadas y cerradas:
-- **HTTPS obligatorio** vía reverse proxy (Nginx o Caddy), en todos los entornos expuestos, incluido staging.
-- **`django-axes`/`django-ratelimit`:** bloqueo de intentos de login fallidos (fuerza bruta) — relevante porque no hay autoregistro y las cuentas las crea el admin.
-- **`django-environ`:** manejo de secretos/variables de entorno fuera del código fuente.
-- **2FA (TOTP vía `django-otp`), obligatorio para admin y empleado** (no para cliente) — compatible con apps gratuitas (Google Authenticator, Microsoft Authenticator, Authy).
-- **Validación de archivos en capas + antivirus ClamAV** (ver sección 5).
-- **Activación de cuenta por link, no envío de contraseña en texto plano** (ver sección 2.1, paso 3) — reemplaza la debilidad que originalmente se había dejado como "a mejorar más adelante"; queda resuelta desde el diseño.
+- **HTTPS obligatorio** en todo entorno expuesto, con Caddy y certificado Let's Encrypt: redirección http→https, cookies `Secure` y `HttpOnly` y HSTS de 1 año con subdominios. Detrás del proxy se toma la IP real del visitante de forma segura.
+- **Contraseñas:** hash **Argon2id** para todas las cuentas (los hashes antiguos se convierten solos en el siguiente inicio de sesión); mínimo 10 caracteres, no comunes, no solo números y no parecidas al usuario. Nunca se envían por correo.
+- **Bloqueo por fuerza bruta (implementación propia):** 15 minutos tras 5 fallos por IP + usuario o 20 fallos por IP; también 5 códigos 2FA incorrectos por cuenta. El tiempo de respuesta no revela qué cuentas existen.
+- **2FA (TOTP, RFC 6238)** con `pyotp` y `qrcode`, compatible con Google Authenticator, Microsoft Authenticator, Authy u otras apps gratuitas: **opcional para todos los roles**, activado desde "Mi perfil"; para el personal se indica como **muy recomendable**. Un código ya usado no vale de nuevo.
+- **Sesiones:** expiran a las 8 horas o al cerrar el navegador; el identificador se renueva al iniciar sesión.
+- **Control de acceso** por rol y dueño en cada vista; 404 ante acceso indebido. Clientes y personal en tablas separadas; separación superusuario / administrador.
+- **Protección web:** CSRF (logout y acciones destructivas solo por POST), XSS (autoescape y `textContent` en el chat), inyección SQL (ORM), redirección abierta bloqueada tras el login.
+- **Cabeceras HTTP:** Content-Security-Policy, Permissions-Policy, X-Frame-Options DENY, nosniff y Referrer-Policy.
+- **Archivos:** validación en capas + antivirus ClamAV, nombres UUID, descarga protegida.
+- **Secretos** fuera del código (`django-environ`, `.env` fuera de GitHub); Django no arranca en producción sin una `SECRET_KEY` segura.
+- **Auditoría:** log de seguridad (logins, bloqueos, descargas denegadas, spam, virus, antivirus caído) y Registro de Actividad que sobrevive a la eliminación del objeto.
+- **Respaldos automáticos** de la base de datos y de `/media/`: diario (03:00), semanal (domingo) y semanal anterior; el respaldo nuevo solo reemplaza al anterior si sale completo. La carpeta de respaldos nunca se sube a GitHub. Se recomienda copiarla periódicamente fuera del servidor.
 
 ---
 
 ## 7. Metodología de gestión del proyecto
 
-- Proyecto de título (ATP), metodología ágil **Scrum**, con estándar de **PMO**.
-- Plantillas base usadas (de **pmoinformatica.com**):
-  - Acta de Constitución del Proyecto.
-  - Matriz de Riesgos.
-  - Diccionario de Datos (en formato **texto**, sin diagrama entidad-relación gráfico — el DER lo construye el equipo por separado).
-  - Plantilla de Minuta.
-  - Plan de Capacidad y Presupuesto.
-  - Product Backlog.
-  - Historias de Usuario y Criterios de Aceptación, identificadas con formato **SNG-EPxx-xx**.
-- Orden de prioridad de documentación: primero el **Grupo 1** (línea base inicial: Acta de Constitución, Matriz de Riesgos, Diccionario de Datos/DER, Plantilla de Minuta, Plan de Capacidad y Presupuesto), antes que los documentos base de Scrum y el resto de la documentación.
-- Regla para el Acta de Constitución: se completa **solo** con información ya existente en la definición del proyecto, sin especular ni agregar nada nuevo.
+- Proyecto de título (APT), metodología ágil **Scrum**, con estándar de **PMO**.
+- **Roles Scrum:** Product Owner y Scrum Master: Marco Gonzalez. Equipo de desarrollo: Bruno Zuñiga, Marco Gonzalez y Simon Benavente. Cliente/Sponsor: Sinergi (representada por su usuario administrador), que firma las Actas de Aceptación de cada Sprint y el Acta de Entrega Final.
+- **Sprints:** 6 Sprints de 2 semanas en la Fase 2 (semanas 5-16), con Sprint Planning, Daily Scrum, Sprint Review con demo a Sinergi y Retrospectiva.
+- **Priorización:** MoSCoW.
+- Plantillas base usadas (de **pmoinformatica.com**): Acta de Constitución, Matriz de Riesgos, Diccionario de Datos (formato texto), Plantilla de Minuta, Plan de Capacidad y Presupuesto, Product Backlog, Historias de Usuario y Criterios de Aceptación (formato **SNG-EPxx-xx**) y **Matriz de Control de Cambio**, donde se registra cada cambio aprobado durante el desarrollo.
+- Documentos técnicos: Documento de Arquitectura de Software (DAS, modelo 4+1, incluye los casos de uso), Documento de Requerimientos Funcionales y No Funcionales (con matriz de trazabilidad), Stack Tecnológico y especificaciones de 2FA y de antivirus.
+- **Pruebas automáticas:** suite de Django ejecutada en PostgreSQL dentro del contenedor (98 tests).
 
 ---
 
-## 8. Resumen del modelo de casos de uso (documento anexo: `Casos_de_Uso_Sinergi.md`)
+## 8. Resumen del modelo de casos de uso
 
-El proyecto cuenta con un documento formal de Casos de Uso (v1.0, anexo al DAS), con el siguiente modelo de actores:
+Los casos de uso se documentan en el **DAS** y en el Documento de Requerimientos. Actores:
 
 | Actor | Tipo |
 |---|---|
@@ -267,14 +279,14 @@ El proyecto cuenta con un documento formal de Casos de Uso (v1.0, anexo al DAS),
 | Cliente | Primario / Humano |
 | Empleado | Primario / Humano |
 | Administrador | Primario / Humano (hereda de Empleado) |
+| Superusuario | Primario / Humano (técnico) |
 | Planificador de Tareas (Celery Beat) | Primario / Temporal |
-| Proveedor de API de IA | Secundario / Sistema |
-| Proveedor SMTP | Secundario / Sistema (Brevo, cerrado) |
-| Fuente de Contenido Externa (RSS) | Secundario / Sistema |
+| Proveedor de API de IA (Groq) | Secundario / Sistema |
+| Proveedor SMTP (Brevo) | Secundario / Sistema |
+| Fuentes de contenido externas (Ley Chile, SEC, NFPA) | Secundario / Sistema |
+| Antivirus (ClamAV) | Secundario / Sistema |
 
-> **Nota de consistencia:** el documento de Casos de Uso original menciona "Almacenamiento de Objetos (Cloudflare R2)" como actor secundario. Esa mención está **desactualizada** respecto a la decisión final: el almacenamiento es local en `/media/` del VPS, no R2 (ver sección 4). Al actualizar el documento de Casos de Uso, ese actor debe ajustarse.
-
-Épicas y casos de uso principales: EP-01 Sitio Público (formulario de contacto/leads, portafolio, noticias), EP-02 Portal de Clientes (login, tarjeta de proyecto, subir/descargar documentos, avance de hitos, canal de solicitudes), EP-03 Panel de Administración (verificar proyectos, hitos, finalizar proyecto, registrar proyecto externo, dashboard, leads, gestión de cuentas), EP-04 Chatbot IA, EP-05 Notificaciones y validación de archivos, EP-06 Inventario (fuera de alcance de esta versión, condicional).
+Épicas: EP-01 Sitio Público, EP-02 Portal de Clientes, EP-03 Panel de Administración / Empresa, EP-04 Inteligencia Artificial, EP-05 Datos, Seguridad, Notificaciones e Infraestructura, EP-06 Inventario (condicional).
 
 ---
 
@@ -286,16 +298,16 @@ Git, Docker Desktop, Python 3.11+ (solo para autocompletado en el editor), VS Co
 ### Primera vez que se clona el repositorio
 ```powershell
 git clone https://github.com/MxrcoGxzalez/Sinergi.cl.git
-cd "Sinergi.cl\FASE 2\Evidencias Proyecto\Sinergi.cl"
+cd "Sinergi.cl\FASE 2\Evidencias Proyecto\Evidencias Sistema"
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
 docker compose up --build
 # en otra terminal:
-docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
+Las migraciones se aplican solas al arrancar el contenedor `web` (y, en desarrollo, un middleware aplica las pendientes en la primera petición).
 
 ### Rutina diaria
 ```powershell
@@ -306,21 +318,41 @@ docker compose up            # sin --build, salvo excepción (ver abajo)
 Al terminar: `Ctrl + C` (o `docker compose down` si se levantó con `-d`), luego `git add . / git commit / git push`.
 
 ### Cuándo usar `--build`
-Solo si cambió `Dockerfile`, `requirements.txt` o `docker-compose.yml`. Para cambios normales de código (modelos, vistas, templates), `docker compose up` sin `--build` basta — Django recarga solo.
+Solo si cambió `Dockerfile`, `requirements.txt` o `docker-compose.yml`. Para cambios normales de código, `docker compose up` basta — Django recarga solo (Celery no: reiniciar `celery-worker` y `celery-beat` si cambian sus tareas).
+
+### Producción
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+Requiere en `.env`: `DEBUG=False`, `SECRET_KEY` nueva de 50+ caracteres, `DOMINIO`, `ALLOWED_HOSTS`, `BEHIND_PROXY=true`, y el dominio apuntando al servidor con los puertos 80 y 443 abiertos.
+
+### Respaldos
+Ver el log: `docker compose logs respaldos` · respaldar ahora: `docker compose exec respaldos sh /scripts/respaldo.sh ahora`.
 
 ### Sobre la base de datos local
-Vive en el volumen `postgres_data`, independiente de la carpeta del proyecto. Borrar y reclonar el repo no borra la base de datos local. Solo se pierde con `docker compose down -v`. Cada integrante tiene su propia base de datos de desarrollo, separada de la de sus compañeros.
+Vive en un volumen de Docker, independiente de la carpeta del proyecto. Solo se pierde con `docker compose down -v`. Cada integrante tiene su propia base de datos de desarrollo.
 
 ### Qué se sube a GitHub y qué no
-Se sube: código de las apps, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, `.env.example` (plantilla sin secretos reales), migraciones (`migrations/*.py`).
-No se sube: `venv/`, `__pycache__/`, `*.pyc`, `.env` (con `SECRET_KEY` y credenciales reales), `db.sqlite3` (no se usa, solo por buena práctica).
+Se sube: código de las apps, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `Caddyfile`, `.env.example` (plantilla sin secretos reales), migraciones y `scripts/`.
+No se sube: `venv/`, `__pycache__/`, `.env`, `media/` (documentos reales de obras), `respaldos/`, `staticfiles/`, `celerybeat-schedule` ni `*.sqlite3`.
 
 ---
 
-## 10. Estado de las decisiones
+## 10. Estado de las decisiones y pendientes de implementación
 
-No quedan puntos abiertos pendientes de definición en la documentación base del proyecto. Los únicos elementos marcados como **condicionales** (no pendientes de decidir, sino de ejecutar si el tiempo lo permite) son:
-- Internacionalización (inglés) — condicional, al final de la fase de Diseño UI/UX.
-- Módulo 6 (Inventario) — condicional, solo si sobra tiempo tras los módulos 1-5.
+No quedan puntos abiertos pendientes de definición. Todo lo descrito forma parte del alcance; lo siguiente está **definido pero pendiente de implementación**:
 
-Cualquier cambio futuro sobre lo aquí descrito debe registrarse como una decisión nueva y explícita, no como algo "todavía por definir".
+- Link de activación de cuentas nuevas (sección 2.1, paso 4).
+- Notificaciones automáticas por correo vía Brevo (sección 2.3).
+- Descarga de documentos convertidos a PDF y descarga de toda la documentación en ZIP.
+- Actualización automática del avance de la obra en el portal del cliente por polling (~2-3 s).
+- Dashboard completo de métricas (proyectos por estado, tiempo promedio y filtro por fechas).
+- Migración de datos históricos de Sinergi.
+- Tailwind compilado dentro de la imagen (en lugar del CDN).
+- Confirmación con Sinergi del hosting de producción y del dominio.
+
+Elementos **condicionales** (se ejecutan si el tiempo lo permite):
+- Internacionalización (inglés).
+- Módulo 6 (Inventario).
+
+Cualquier cambio futuro sobre lo aquí descrito debe registrarse en la Matriz de Control de Cambio, no como algo "todavía por definir".

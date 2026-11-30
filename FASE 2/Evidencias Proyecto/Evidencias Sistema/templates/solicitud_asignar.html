@@ -24,6 +24,7 @@
       {% csrf_token %}
       <input type="hidden" name="accion" value="nuevo">
       <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">A. Crear cuenta de cliente nueva</h2>
+      <p class="text-[11px] text-slate-500">Sin contraseña: le llegará un correo con un enlace para crear la suya (vale 48 horas). Mientras tanto puedes registrar su proyecto y su empresa.</p>
       {% include '_campos_form.html' with form=form_nuevo %}
       <button type="submit" class="w-full px-5 py-2 text-xs bg-[#C52222] hover:bg-[#A71D1D] text-white font-semibold rounded shadow-sm uppercase tracking-wider">Crear Cliente y Aprobar</button>
     </form>

@@ -45,6 +45,8 @@
 
 **[Parte 14 — Avisos por correo, paneles en vivo, curaduría de noticias, fuentes HVAC/sanitaria y engranajes (16-11-2026)](#parte-14--avisos-por-correo-paneles-en-vivo-curaduría-de-noticias-fuentes-hvacsanitaria-y-engranajes)**
 
+**[Parte 15 — Activación de cuentas por enlace, descargas múltiples y en ZIP, y resumen 2x2 (30-11-2026)](#parte-15--activación-de-cuentas-por-enlace-descargas-múltiples-y-en-zip-y-resumen-2x2)**
+
 ---
 
 ## 1. Separación Admin de la página / Superusuario Django
@@ -2013,6 +2015,106 @@ El objetivo es que los dueños del sitio nunca tengan que actualizar las noticia
 
 - **Nuevos:** `proyectos/notificaciones.py`, `proyectos/test_notificaciones.py`, `proyectos/test_en_vivo.py`, `templates/correos/aviso.html`, `templates/correos/aviso.txt`, `templates/_en_vivo.html`, `web/migrations/0001_noticia_oculta.py`.
 - **Modificados:** `proyectos/apps.py`, `proyectos/tasks.py`, `proyectos/views.py`, `proyectos/urls.py`, `sinergi/settings.py`, `.env.example`, `.env.local.example`, `web/models.py`, `web/noticias.py`, `web/views.py`, `web/urls.py`, `web/tests.py`, `usuarios/views.py`, `templates/usuario_cliente.html`, `templates/usuario_empresa.html`, `templates/usuario_admin.html`, `templates/_mensajes.html`, `templates/pagina_inicio.html`, `templates/peticion_detalle.html`, `proyectos/tests.py`, `sinergi/seguridad.py`, `templates/base_usuarios.html`, `templates/_peticiones.html`, `templates/panel_form.html`, `templates/perfil.html`, `static/css/style_usuarios.css`. `usuarios/views.py`, `templates/solicitud_asignar.html`, `templates/proyecto_control.html`, `templates/_tabla_cuentas.html`, `templates/usuario_empresa.html`. `usuarios/tests.py`, `.env.example`, `.env.local.example`. `usuarios/apps.py`, `usuarios/urls.py`, `templates/_header_portal.html`, `proyectos/models.py`, `proyectos/admin.py`, `proyectos/notificaciones.py`. **Migración:** `proyectos/migrations/0015_mensajes_editar_eliminar.py`. **Nuevos:** `usuarios/superadmin.py`, `usuarios/management/commands/crear_superadmin.py`, `sinergi/contexto.py`, `templates/_ventana.html`, `templates/ventana_cerrar.html`, `templates/_inicio.html`.
+
+---
+---
+
+# Parte 15 — Activación de cuentas por enlace, descargas múltiples y en ZIP, y resumen 2x2
+
+**Fecha:** 30-11-2026
+**Motivo:** cerrar tres pendientes del alcance: el link de activación de cuentas (Definición 2.1, paso 4), las descargas de documentos y el dashboard simple.
+**Verificación (Docker, PostgreSQL):**
+- **158/158 tests** aprobados, 16 de ellos nuevos: `usuarios/test_activacion.py` (8), `proyectos/test_descargas.py` (7) y `test_cuenta_con_contrasena_recibe_bienvenida`.
+- ZIP probado con el `celery-worker` y el Redis reales: con archivo, el ZIP sale con el documento; sin archivos físicos, responde "no disponible" en vez de entregar un ZIP vacío. Los archivos de prueba se borraron.
+- Recorrido de solo lectura con los datos reales: 10 cuentas activas × 3 pestañas, todas 200.
+- `makemigrations --check`: sin cambios. **No hay migraciones nuevas.**
+
+## P15.1 Link de activación de cuentas
+
+**Antes:** el admin creaba la cuenta escribiendo una contraseña y se la entregaba al cliente por otro medio.
+
+**Ahora** nadie recibe una contraseña puesta por otro:
+
+```
+Solicitud web de un cliente nuevo ──► el admin crea la cuenta (usuario + correo, SIN contraseña)
+                                         │   queda "Pendiente de activación"; mientras tanto registra
+                                         │   el proyecto y la empresa como siempre
+                                         ▼
+                      correo automático (Celery) con el enlace "Crear mi contraseña"
+                                         │
+                                         ▼
+     /usuarios/activar/... : ve su nombre de usuario y crea su contraseña ──► cuenta activa ──► login
+```
+
+- **Aplica a clientes y a personal** (empleados y admins) creados desde el panel: desde "Asignar cliente" de una solicitud web y desde "Gestión de Usuarios". Las cuentas creadas por el superusuario en Django Admin siguen con contraseña y reciben la bienvenida de antes.
+- **Formularios:** se quitaron los campos de contraseña del alta. El **correo pasa a ser obligatorio**, porque ahí llega el enlace.
+- **El enlace** (`usuarios/activacion.py`):
+  - va firmado con `SECRET_KEY` (el generador de tokens de Django): no se puede inventar ni modificar;
+  - **vence en 48 horas** (`PASSWORD_RESET_TIMEOUT`);
+  - **sirve una sola vez**: la firma incluye el hash de la contraseña, así que al crearla deja de valer;
+  - también deja de valer si el admin reenvía otro o cambia el correo de la cuenta;
+  - lleva la tabla (`cliente` o `personal`): el enlace de un cliente no sirve para un empleado con el mismo id.
+- **Al activar:** la contraseña se valida con las reglas de siempre (10 caracteres o más, no común) y se guarda con Argon2id. El correo queda **verificado**, porque la persona abrió el enlace que llegó a ese correo. Queda en el Registro de Actividad ("Cuenta activada").
+- **Sin activar no se puede entrar:** la cuenta tiene una contraseña aleatoria inutilizable.
+- **Gestión de Usuarios:** las cuentas sin activar muestran **"Pendiente de activación"** y el botón **"Reenviar enlace"**, que manda uno nuevo e invalida el anterior. Las cuentas vinculadas del SuperAdmin de demostración no cuentan como pendientes.
+- **No hay columna nueva:** "pendiente" se deduce de la contraseña inutilizable (`Perfil.pendiente_activacion`).
+- Los textos del sitio público que ya mencionaban el enlace de activación (login, Contacto y centro de ayuda) quedan coherentes con lo implementado.
+
+## P15.2 Descargas de documentos
+
+En la pestaña de documentos de los tres paneles (cliente, empleado y admin), cada obra tiene ahora una barra con:
+
+| Forma | Cómo |
+|---|---|
+| **Un documento** | Botón "Descargar" de siempre, en su formato original. |
+| **Varios seleccionados** | Casilla en cada documento (y "Seleccionar todos") → **"Descargar seleccionados (N)"**: cada archivo se baja por separado, como en Drive. El navegador puede preguntar una vez si permite descargas múltiples. |
+| **Todo en un ZIP** | **"Descargar todo (ZIP)"**: lo arma `celery-worker` en segundo plano. La página espera sin recargarse y la descarga comienza sola al estar listo. |
+
+- **PDF descartado** por decisión del usuario: convertir Word o Excel exigía instalar LibreOffice en la imagen (+300-400 MB) y los DWG no se pueden convertir con herramientas gratuitas. Si los clientes lo piden, se implementa después.
+- **ZIP:**
+  - mismo permiso que la descarga individual (cliente dueño, empleado a cargo o admin);
+  - **solo quien lo pidió** puede bajarlo (la clave incluye la tabla del usuario);
+  - los nombres son los mismos de la descarga individual; si dos se repiten, el segundo queda como "nombre (2).ext";
+  - si un documento no tiene su archivo físico, se omite; si ninguno lo tiene, avisa en vez de entregar un ZIP vacío;
+  - se guarda en `media/descargas_zip/` y la tarea horaria `limpiar_zips` (Celery Beat, minuto 20 de cada hora) borra los de más de una hora;
+  - esa carpeta está en `.gitignore` y fuera de los respaldos (`scripts/respaldo.sh`).
+
+## P15.3 Resumen 2x2 en la pestaña Inicio
+
+- El bloque "Resumen" de Inicio (los tres paneles) pasa a ser un cuadro **2x2: Total · Completados · En curso · Pendientes**.
+- **Regla** (las tres categorías suman el total):
+  - **Completados:** estado Finalizado.
+  - **En curso:** En Curso con avance mayor a 0 %.
+  - **Pendientes:** sin iniciar (En Curso con 0 %) o Pausado.
+- Cada rol ve sus obras: el cliente las suyas, el empleado las asignadas y el admin todas las activas.
+- Se actualiza solo con el estado en vivo (P14.2). "Mensajes sin leer" sigue debajo.
+
+## P15.4 Corrección en los tests
+
+- `AntivirusTests` guardaba su PDF de prueba en la carpeta `media/` real, uno por cada corrida de la suite. Ahora usa una carpeta temporal. Se borraron los 4 restos de prueba (`%PDF-1.4 plano`) de las corridas del 30-11-2026; ningún documento real se tocó.
+
+## P15.5 Decisiones sobre los demás pendientes
+
+| Tema | Decisión |
+|---|---|
+| Migración de datos históricos | La hará a mano Sinergi (o el equipo) cuando tenga la plataforma, subiendo sus proyectos. Sin desarrollo. |
+| Tailwind compilado | Se mantiene el CDN, como funciona hoy. |
+| Despliegue en producción | Cuando exista el hosting. |
+| Inventario e inglés | Condicionales: fuera de esta etapa. |
+
+## P15.6 Archivos
+
+- **Nuevos:** `usuarios/activacion.py`, `templates/activar_cuenta.html`, `templates/_descargas.html`, `usuarios/test_activacion.py`, `proyectos/test_descargas.py`.
+- **Modificados:**
+
+  | Grupo | Archivos |
+  |---|---|
+  | Usuarios | `usuarios/forms.py` (`AltaSinContrasenaMixin`), `usuarios/models.py` (`pendiente_activacion`), `usuarios/views.py` (`reenviar_activacion`, `_resumen_obras`), `usuarios/urls.py`, `usuarios/tests.py` |
+  | Proyectos | `proyectos/notificaciones.py` (correo con el enlace, `avisar_cuenta`), `proyectos/views.py` (`preparar_zip`, `descargar_zip`), `proyectos/tasks.py` (`preparar_zip`, `limpiar_zips`), `proyectos/models.py` (`Documento.nombre_descarga`), `proyectos/urls.py`, `proyectos/tests.py`, `proyectos/test_notificaciones.py` |
+  | Configuración | `sinergi/settings.py` (`PASSWORD_RESET_TIMEOUT`, tarea `limpiar-zips`), `scripts/respaldo.sh`, `.gitignore` |
+  | Plantillas | `_tabla_cuentas.html`, `solicitud_asignar.html`, `_inicio.html`, `_portal_responsivo.html`, `usuario_cliente.html`, `usuario_empresa.html`, `usuario_admin.html` |
+
+- **Para quienes usan Docker:** basta con `docker compose up` (no cambió `requirements.txt`). Hay que reiniciar `celery-worker` y `celery-beat` para que tomen las tareas nuevas: `docker compose restart celery-worker celery-beat`.
 
 ---
 ---

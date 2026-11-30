@@ -9,3 +9,5 @@ celerybeat-schedule
 respaldos/
 # collectstatic (producción)
 staticfiles/
+# ZIP temporales de "Descargar todo" (proyectos.tasks.preparar_zip): se borran solos cada hora
+media/descargas_zip/

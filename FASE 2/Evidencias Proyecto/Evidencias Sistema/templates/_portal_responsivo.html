@@ -1,7 +1,8 @@
 <!-- Comportamiento responsivo de los paneles por rol (cliente, empleado y admin):
      - Menú lateral deslizable en móvil/tablet (botón #portal-menu-boton del header, aside #portal-menu).
      - Etiquetas de columna (data-label) para que las .tabla-responsive se lean como tarjetas en celular.
-     - Formularios de subida (form[data-subida]): animación de carga mientras se sube y el antivirus analiza. -->
+     - Formularios de subida (form[data-subida]): animación de carga mientras se sube y el antivirus analiza.
+     - Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP. -->
 <div id="portal-menu-fondo" class="portal-menu-fondo" hidden></div>
 
 <script>
@@ -43,6 +44,71 @@
     }));
     // Al volver con "atrás" el navegador puede restaurar la página con el botón aún bloqueado
     addEventListener('pageshow', (e) => { if (e.persisted && subidas.length) location.reload(); });
+
+    // Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP.
+    // Eventos delegados en document: las listas se reemplazan solas con el estado en vivo (_en_vivo.html).
+    const casillas = (id) => [...document.querySelectorAll(`input[data-descarga][data-proyecto="${id}"]`)];
+    const contarSeleccion = (id) => {
+      const barra = document.querySelector(`form[data-descargas="${id}"]`);
+      if (!barra) return;
+      const todas = casillas(id), marcadas = todas.filter((c) => c.checked).length;
+      barra.querySelector('[data-descarga-cuenta]').textContent = marcadas;
+      barra.querySelector('[data-descargar-seleccion]').disabled = !marcadas;
+      const todos = barra.querySelector('[data-descarga-todos]');
+      todos.checked = marcadas > 0 && marcadas === todas.length;
+      todos.indeterminate = marcadas > 0 && marcadas < todas.length;
+    };
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('[data-descarga-todos]')) {
+        const id = e.target.closest('form').dataset.descargas;
+        casillas(id).forEach((c) => { c.checked = e.target.checked; });
+        contarSeleccion(id);
+      } else if (e.target.matches('input[data-descarga]')) {
+        contarSeleccion(e.target.dataset.proyecto);
+      }
+    });
+    document.addEventListener('click', async (e) => {
+      const boton = e.target.closest('[data-descargar-seleccion]');
+      if (!boton) return;
+      const urls = casillas(boton.closest('form').dataset.descargas).filter((c) => c.checked).map((c) => c.dataset.descarga);
+      boton.disabled = true;
+      for (const url of urls) {  // una pausa entre archivos para que el navegador acepte todas las descargas
+        const enlace = Object.assign(document.createElement('a'), { href: url, download: '' });
+        document.body.append(enlace);
+        enlace.click();
+        enlace.remove();
+        await esperar(700);
+      }
+      boton.disabled = false;
+    });
+    document.addEventListener('submit', async (e) => {
+      const form = e.target.closest('form[data-descargas]');
+      if (!form) return;
+      e.preventDefault();
+      const boton = form.querySelector('button[type="submit"]');
+      const estado = form.querySelector('[data-descarga-estado]');
+      const mostrar = (texto) => { estado.textContent = texto; estado.classList.remove('hidden'); };
+      boton.disabled = true;
+      mostrar('Preparando el ZIP con todos los documentos…');
+      try {
+        const respuesta = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const datos = await respuesta.json();
+        if (!respuesta.ok || !datos.url) throw new Error();
+        for (let i = 0; i < 180; i++) {  // hasta 3 minutos
+          await esperar(1000);
+          const { estado: avance } = await (await fetch(`${datos.url}?estado=1`)).json();
+          if (avance === 'listo') { location.href = datos.url; mostrar('ZIP listo: la descarga comenzó.'); return; }
+          if (avance === 'vacio') { mostrar('Los archivos de esta obra no están disponibles en el servidor. Avisa al equipo Sinergi.'); return; }
+          if (avance === 'error') throw new Error();
+        }
+        throw new Error();
+      } catch {
+        mostrar('No se pudo preparar el ZIP. Intenta nuevamente en unos minutos.');
+      } finally {
+        boton.disabled = false;
+      }
+    });
 
     document.querySelectorAll('.tabla-responsive').forEach((tabla) => {
       const titulos = [...tabla.querySelectorAll('thead th')].map((th) => th.textContent.trim());

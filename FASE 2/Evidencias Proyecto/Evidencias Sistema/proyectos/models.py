@@ -5,6 +5,7 @@ from datetime import timedelta
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
+from django.utils.text import slugify
 
 from .antivirus import validar_sin_virus
 
@@ -389,6 +390,11 @@ class Documento(models.Model):
 
     def __str__(self):
         return f"{self.nombre_archivo} - {self.proyecto.nombre}"
+
+    @property
+    def nombre_descarga(self):
+        """Nombre limpio con el que se descarga (solo o dentro del ZIP): el rótulo + la extensión real."""
+        return f"{slugify(self.nombre_archivo) or 'documento'}{os.path.splitext(self.archivo.name)[1].lower()}"
 
 
 # ==================== PETICIONES (chat cliente <-> Sinergi) ====================
