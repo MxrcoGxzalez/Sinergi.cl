@@ -47,6 +47,8 @@
 
 **[Parte 15 — Activación de cuentas por enlace, descargas múltiples y en ZIP, y resumen 2x2 (30-11-2026)](#parte-15--activación-de-cuentas-por-enlace-descargas-múltiples-y-en-zip-y-resumen-2x2)**
 
+**[Parte 16 — Auditoría de código: limpieza, unificación, rendimiento y comentarios (30-11 y 01-12-2026)](#parte-16--auditoría-de-código-limpieza-unificación-rendimiento-y-comentarios)**
+
 ---
 
 ## 1. Separación Admin de la página / Superusuario Django
@@ -2115,6 +2117,110 @@ En la pestaña de documentos de los tres paneles (cliente, empleado y admin), ca
   | Plantillas | `_tabla_cuentas.html`, `solicitud_asignar.html`, `_inicio.html`, `_portal_responsivo.html`, `usuario_cliente.html`, `usuario_empresa.html`, `usuario_admin.html` |
 
 - **Para quienes usan Docker:** basta con `docker compose up` (no cambió `requirements.txt`). Hay que reiniciar `celery-worker` y `celery-beat` para que tomen las tareas nuevas: `docker compose restart celery-worker celery-beat`.
+
+---
+---
+
+# Parte 16 — Auditoría de código: limpieza, unificación, rendimiento y comentarios
+
+**Fecha:** 30-11-2026 y 01-12-2026
+**Rama:** `auditoria-codigo` (un commit por etapa; se fusiona a `main` cuando el equipo lo apruebe).
+**Informe completo:** `auditoria_codigo.md`, en esta misma carpeta. Contiene los hallazgos, la evidencia, lo que se descartó y las preguntas del usuario con sus respuestas.
+**Restricción:** no se podía romper ninguna función ni cambiar ningún aspecto visual.
+
+**Verificación después de cada etapa:**
+- **Tests en Docker (PostgreSQL):** la línea base era 158 OK; al final son 162 OK (se agregan 4 tests de rendimiento).
+- **HTML por pantalla y rol:** 132 pantallas (visitante, cliente, empleado, administrador y SuperAdmin) comparadas contra la etapa anterior. Solo cambia lo que se quiso cambiar.
+- **Capturas en Microsoft Edge:** escritorio (1440 px) y celular (390 px), 98 por etapa, con "reducir movimiento" para que se puedan comparar píxel a píxel. Resultado: 98 de 98 iguales en todas las etapas.
+- **Comportamiento en Edge:** 162 comprobaciones sin fallas: header que se achica, aparición al hacer scroll, menú móvil, modal del portal, etapas de Servicios, "Mostrar más" del catálogo, validación del contacto, frases y carrusel de inicio, cada pestaña de los paneles, `?tab=` y selección de obra.
+- **Datos:** no se tocaron migraciones ni la estructura de la base.
+
+## P16.1 Etapa 1: limpieza de lo que no se usa (`8255359`)
+
+| Se eliminó | Por qué |
+|---|---|
+| `templates/login.html` y su CSS `.btn-rojo` | Plantilla huérfana: el login es el modal del sitio público y ninguna vista la usaba |
+| Subida de documentos del cliente desactivada: 4 bloques comentados, el JS `openReplaceModal`/`closeReplaceModal`, `DocumentoClienteForm` y su import | Estaba apagada "hasta nuevo aviso"; queda guardada en git si se reactiva |
+| `superadmin.cuenta_principal()`, alias `ClienteNuevoForm`, `Proyecto.ESPECIALIDADES`, parámetro `countdown` de `_encolar` | Sin ningún uso (verificado con búsquedas en todo el proyecto) |
+| Widgets y rama CLIENTE de `DocumentoForm` | El formulario no se dibuja (la plantilla tiene sus propios inputs) y el cliente no sube documentos |
+| `web/admin.py` | Archivo vacío |
+| `default_auto_field` en las 4 apps | Repetía el valor de settings (no genera migraciones) |
+| CSS sin uso: `.no-scrollbar`, `.stages .track`, `.chat-ch-selected`, variables `--color-*` | Ninguna plantilla ni JS los usaba |
+| `restart` repetido de los workers en `docker-compose.prod.yml` | Ya venía del compose base |
+
+## P16.2 Etapa 2: rendimiento sin cambios visibles (`2004512`)
+
+| Cambio | Efecto |
+|---|---|
+| Firmas en vivo (`/proyectos/en-vivo/`, cada 3 s) con una subconsulta por relación | Antes unía bitácora y documentos a la vez y multiplicaba las filas (con 100 obras, unas 200.000 filas por consulta). Devuelve la misma huella |
+| Conexiones persistentes a PostgreSQL (`CONN_MAX_AGE=60`, con chequeo de salud) | Cada consulta del polling ya no abre una conexión nueva (~13 ms menos) |
+| Sesiones `cached_db` cuando hay Redis | Una consulta menos en cada poll |
+| Panel del cliente sin N+1 (`select_related` de cliente y empresa) | De 12 consultas a un número fijo que no crece con las obras |
+| Totales del admin calculados sobre la lista ya recorrida | 2 consultas menos |
+| El chat deja de consultar con la pestaña oculta | 0 consultas desde pestañas de fondo; al volver se actualiza al instante |
+| Inicio: la 1ª diapositiva del carrusel ya no tiene prioridad alta; preconnect a `fonts.gstatic.com` en los paneles | La imagen principal carga antes |
+| `RegistroActividad` guarda la IP real también detrás de Caddy | Auditoría correcta en producción |
+
+## P16.3 Etapa 3: código repetido unificado (`a968a1e`)
+
+| Antes | Ahora |
+|---|---|
+| Script de header, aparición al hacer scroll, menú móvil y modal del portal copiado en las 5 páginas públicas | Una sola copia en `base_paginas.html` |
+| Franja "¡Contáctanos!" idéntica en Nosotros, Servicios y Proyectos | `_banner_contacto.html` |
+| `switchTab`/`switchAdminTab`, `selectProjectCard`/`selectEmployeeProject` y la pestaña inicial, una copia por panel | `switchTab`, `selectProject` y `?tab=` una vez en `_portal_responsivo.html` |
+| Bucle de estilos de formularios ×4, selector de fecha ×6, validación de 20 caracteres ×2 | `_estilizar`, `_fecha` y `_descripcion_minima` en `proyectos/forms.py` |
+| 13 redirecciones `redirect(f"{reverse('dashboard')}?tab=…")` | Helper `a_pestana(tab)` |
+| Validación repetida en editar y eliminar mensaje | `_no_modificable()`, con los mismos mensajes |
+| `diagrama_proyecto` con su propia regla de visibilidad | Usa `proyectos_visibles` |
+| La bandeja de peticiones se armaba en cada rama del panel | Se arma una sola vez |
+
+## P16.4 Etapa 4: puntos de mayor riesgo (`f6a2e95`)
+
+| Cambio | Detalle |
+|---|---|
+| `base_panel.html` | `<head>`, header, menú lateral, contenido y parciales finales comunes a los 3 paneles. El HTML resultante es idéntico byte a byte |
+| `_fila_documento.html` | Fila de documento única, con los textos y acciones de cada rol |
+| Refresco en vivo del admin más liviano | Con la cabecera `X-En-Vivo` no se consulta lo que solo usan pestañas sin zonas en vivo: de 15 a 5 consultas por refresco, con zonas idénticas al panel completo |
+| Marca de leído del chat | Solo escribe si el otro lado mandó algo nuevo (antes: un UPDATE cada 4 s por chat abierto). "Leído ✓" y no leídas dan lo mismo |
+| Gunicorn con hilos (producción) | `--worker-class gthread --threads 4`: 12 peticiones simultáneas en vez de 3; una pregunta al chatbot o una descarga ya no bloquean el sitio. Probado con 28 peticiones concurrentes |
+| Celery | `CELERY_TASK_IGNORE_RESULT`: ninguna tarea devuelve un resultado que se lea (se quita `CELERY_RESULT_BACKEND`) |
+| `style.css` | Versión automática por fecha de modificación (antes `?v=5` a mano) |
+| Imagen principal de inicio | `srcset`: en escritorio sigue la misma imagen y en celular baja una más liviana |
+| Test nuevo `proyectos/test_rendimiento.py` | Firmas iguales al conteo a mano, panel del cliente que no crece con las obras, refresco en vivo con menos consultas y marca de leído condicional |
+
+## P16.5 Etapa 5: comentarios (`0dd9a67` y `c75276b`)
+
+- Los 267 comentarios `<!-- -->` de las plantillas pasaron a comentarios de Django: `{# #}` (254) o `{% comment %}` (13 de varias líneas). Ya no se envían al navegador ni se ven con "Ver código fuente".
+- Se agregaron comentarios breves (qué es y qué hace, en una línea) en todo el código: 48 archivos Python (356 líneas: una línea en cada módulo, clase, función y método que no tenía comentario; en los tests, módulo, clases y auxiliares), 46 plantillas y el correo de texto (358 comentarios `{# #}` por sección, include, formulario y función JS) y los 2 CSS (36 comentarios `/* */`). Las migraciones no se tocaron.
+- Se verificó que el código Python, sin contar los comentarios, es idéntico (comparación del árbol sintáctico), que el CSS es idéntico sin comentarios y que el HTML de las 132 pantallas no cambia.
+
+## P16.6 Lo que no se aplicó y por qué
+
+| Tema | Motivo |
+|---|---|
+| Tailwind compilado | El usuario decidió mantener el CDN (Parte 15). Es el mayor bloqueo de carga: 126 KB comprimidos de JS que compila en el navegador |
+| Foto de Unsplash `photo-1541888946425` caída (404) | Las portadas de Contacto y Servicios y una diapositiva no la muestran. Reemplazarla cambia lo visual: lo decide el usuario |
+| Quitar Django REST Framework | `/api/noticias/` muestra la API navegable de DRF (una función visible) y el DAS lo nombra |
+| Quitar `MensajePeticion.interno` (notas internas antiguas) | Exige una migración que podría borrar datos de otras bases: no se toca la estructura de la base |
+| Portada (hero) de las subpáginas como pieza con parámetros | Necesitaría 8 parámetros y se leería peor que el original |
+| Catálogo de proyectos en Python (`PROYECTOS_HISTORICOS`) | Decisión de contenido |
+| `LOGIN_URL` directo, Manifest de estáticos con caché larga, `--concurrency` de Celery | Corresponden al despliegue en producción, que se hará cuando exista el hosting |
+| Validación de firma y tamaño al subir documentos desde Django Admin | Es un tema de seguridad que afecta solo al superusuario; queda anotado en el informe |
+
+## P16.7 Resumen de cifras
+
+| | Antes | Después |
+|---|---|---|
+| Plantillas | 47 | 49 (−1 huérfana, +3 piezas compartidas) |
+| Líneas de código (etapas 1 a 4, sin contar comentarios) | | **−438** (+453 / −891 en 36 archivos): plantillas −467, Python −17, CSS −27, configuración −3; test nuevo +76 |
+| Consultas del panel del cliente con 5 obras | 18 | 10 |
+| Consultas del refresco en vivo del admin | 15 | 5 |
+| UPDATE del chat abierto | 1 cada 4 s | solo con mensajes nuevos |
+| Tests | 158 | 162 |
+
+## P16.8 Herramientas de verificación
+
+Los scripts de comparación (HTML por rol, capturas, comportamiento y comparación del árbol sintáctico) quedaron en el scratchpad de la sesión: no son parte del proyecto. Las sesiones de prueba que usaron las capturas se borraron al terminar.
 
 ---
 ---
