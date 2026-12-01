@@ -50,11 +50,6 @@ class DocumentoForm(forms.ModelForm):
     class Meta:
         model = Documento
         fields = ['proyecto', 'nombre_archivo', 'archivo']
-        widgets = {
-            'proyecto': forms.Select(attrs={'class': 'w-full p-2 border border-gray-300 rounded outline-none focus:border-[#d32f2f]'}),
-            'nombre_archivo': forms.TextInput(attrs={'class': 'w-full p-2 border border-gray-300 rounded outline-none focus:border-[#d32f2f]', 'placeholder': 'Ej: Plano Eléctrico V2'}),
-            'archivo': forms.FileInput(attrs={'class': 'w-full p-2 border border-gray-300 rounded bg-gray-50 cursor-pointer'}),
-        }
 
     def __init__(self, *args, **kwargs):
         usuario = kwargs.pop('usuario', None)
@@ -63,21 +58,8 @@ class DocumentoForm(forms.ModelForm):
         if usuario:
             if usuario.role == 'EMPLEADO':
                 self.fields['proyecto'].queryset = Proyecto.objects.activos().filter(empleado_encargado=usuario)
-            elif usuario.role == 'CLIENTE':
-                self.fields['proyecto'].queryset = Proyecto.objects.activos().filter(cliente=usuario)
             else:
                 self.fields['proyecto'].queryset = Proyecto.objects.activos()
-
-    def clean_archivo(self):
-        return validar_archivo(self.cleaned_data.get('archivo'))
-
-class DocumentoClienteForm(forms.ModelForm):
-    class Meta:
-        model = Documento
-        fields = ['archivo']
-        widgets = {
-            'archivo': forms.FileInput(attrs={'class': 'w-full p-2 border border-gray-300 rounded bg-gray-50 cursor-pointer'}),
-        }
 
     def clean_archivo(self):
         return validar_archivo(self.cleaned_data.get('archivo'))

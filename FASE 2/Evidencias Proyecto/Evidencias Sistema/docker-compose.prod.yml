@@ -16,11 +16,9 @@ services:
   celery-worker:
     volumes: !override
       - ./media:/app/media
-    restart: unless-stopped
 
   celery-beat:
     volumes: !reset []
-    restart: unless-stopped
 
   caddy:
     image: caddy:2.8.4-alpine

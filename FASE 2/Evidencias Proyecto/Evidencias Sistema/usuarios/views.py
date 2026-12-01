@@ -14,7 +14,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from proyectos import notificaciones
 from proyectos.models import Proyecto, Documento, RegistroActividad, SolicitudProyecto
-from proyectos.forms import DocumentoClienteForm
 from proyectos.views import _bandeja, _proyectos_editables
 from .forms import ClienteCrearForm, ClienteEditarForm, EmpresaForm, PersonalCrearForm, PersonalEditarForm
 from . import dos_factores
@@ -138,29 +137,6 @@ def dashboard(request):
         proyectos_del_cliente = (Proyecto.objects.activos().filter(cliente=request.user)
                                  .select_related('empleado_encargado')
                                  .prefetch_related('documentos', 'actualizaciones', 'fases__subfases'))
-
-        # DESACTIVADO HASTA NUEVO AVISO: el cliente ya no sube documentos; la gestión
-        # documental la realiza el equipo Sinergi. Para reactivar, descomentar este bloque,
-        # la zona de subida/modal en usuario_cliente.html y volver a pasar 'form' al contexto.
-        # if request.method == 'POST':
-        #     form = DocumentoClienteForm(request.POST, request.FILES)
-        #     if form.is_valid():
-        #         proyecto_id = request.POST.get('proyecto_id', '')
-        #         proyecto_actual = proyectos_del_cliente.filter(id=proyecto_id).first() if proyecto_id.isdigit() else None
-        #         if proyecto_actual:
-        #             documento = form.save(commit=False)
-        #             documento.subido_por = request.user
-        #             documento.proyecto = proyecto_actual
-        #
-        #             nombre_original = request.FILES['archivo'].name
-        #             documento.nombre_archivo = f"Documento {request.user.empresa_cliente} - {nombre_original}"
-        #             documento.save()
-        #             messages.success(request, '¡Documento enviado correctamente a Sinergi!')
-        #         else:
-        #             messages.error(request, 'Error: el proyecto seleccionado no está asociado a tu cuenta.')
-        #         return redirect('dashboard')
-        # else:
-        #     form = DocumentoClienteForm()
 
         peticiones = _bandeja(request.user)
         contexto = {

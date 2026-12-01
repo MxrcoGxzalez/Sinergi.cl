@@ -41,10 +41,6 @@ def nombres():
     return {'ADMIN': base, 'EMPLEADO': f'{base}_empleado', 'CLIENTE': f'{base}_cliente'}
 
 
-def cuenta_principal():
-    return CustomUser.objects.filter(username=nombres()['ADMIN'], role='ADMIN', is_active=True).first()
-
-
 def cuenta(rol):
     """Cuenta vinculada de ese rol (activa) o None."""
     usuario = nombres()[rol]

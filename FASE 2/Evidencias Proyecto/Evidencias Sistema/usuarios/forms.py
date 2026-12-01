@@ -168,8 +168,6 @@ class ClienteCrearForm(UsuarioUnicoMixin, EmpresaClienteMixin, AltaSinContrasena
         _estilizar(self)
 
 
-ClienteNuevoForm = ClienteCrearForm  # cuenta creada por el admin a partir de una solicitud de proyecto
-
 
 class PersonalEditarForm(EdicionCuentaMixin, UsuarioUnicoMixin, NuevaPasswordMixin, forms.ModelForm):
     nueva_password = _campo_nueva_password()

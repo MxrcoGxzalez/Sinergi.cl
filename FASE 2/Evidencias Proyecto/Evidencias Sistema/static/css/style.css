@@ -19,8 +19,6 @@
 }
 
 [hidden] { display: none !important; }
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Fondo tipo plano de ingeniería */
 .bg-plan {
@@ -123,8 +121,6 @@
 
 /* Etapas de ingeniería animadas */
 .stages .node { transition: background-color .5s ease, border-color .5s ease, color .5s ease; }
-.stages .track { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(.6, 0, .3, 1); }
-.stages.is-in .track { transform: scaleX(1); }
 .stages.is-in .node { background: var(--brick); border-color: var(--brick); color: #fff; transition-delay: calc(var(--n) * .35s); }
 
 /* Plano SVG interactivo de la página principal */

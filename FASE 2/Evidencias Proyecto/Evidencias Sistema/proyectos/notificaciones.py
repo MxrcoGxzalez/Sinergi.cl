@@ -181,12 +181,12 @@ def aviso_avance(proyecto_id, desde_id):
 
 # ==================== Señales: solo encolan (nunca envían aquí) ====================
 
-def _encolar(tarea, *args, countdown=None):
+def _encolar(tarea, *args):
     """Encola cuando la transacción se confirma. Si Celery/Redis no responden, la acción del usuario
     no falla: se registra en el log y se sigue."""
     def encolar():
         try:
-            tarea.apply_async(args, countdown=countdown)
+            tarea.apply_async(args)
         except Exception as error:
             log.error('Avisos: no se pudo encolar %s%s (%s)', tarea.name, args, error)
     transaction.on_commit(encolar)

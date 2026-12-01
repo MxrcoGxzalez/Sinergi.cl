@@ -144,7 +144,6 @@ class SolicitudProyecto(Archivable):
 
 class Proyecto(Archivable):
     ESTADOS = [('En Curso', 'En Curso'), ('Pausado', 'Pausado'), ('Finalizado', 'Finalizado')]
-    ESPECIALIDADES = ESPECIALIDADES
 
     nombre = models.CharField(max_length=200, verbose_name="Nombre del Proyecto")
     descripcion = models.TextField(blank=True, verbose_name="Descripción y Requerimiento")

@@ -17,7 +17,7 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_GET, require_POST
 
 from sinergi.seguridad import ventana_interna
-from usuarios.forms import ClienteExistenteForm, ClienteNuevoForm
+from usuarios.forms import ClienteCrearForm, ClienteExistenteForm
 from usuarios.models import Cliente, Empresa
 from . import notificaciones
 from .forms import (DocumentoForm, FaseForm, PeticionForm, PortafolioForm, ProyectoForm, SolicitudPortalForm,
@@ -214,7 +214,7 @@ def asignar_cliente_solicitud(request, solicitud_id):
 
     nombre, _, apellido = solicitud.nombre_contacto.partition(' ')
     empresa = Empresa.objects.filter(razon_social__iexact=' '.join(solicitud.empresa.split())).first()
-    form_nuevo = ClienteNuevoForm(request.POST if accion == 'nuevo' else None, initial={
+    form_nuevo = ClienteCrearForm(request.POST if accion == 'nuevo' else None, initial={
         'username': solicitud.email.split('@')[0], 'first_name': nombre, 'last_name': apellido,
         'email': solicitud.email, 'empresa': empresa, 'nueva_empresa': '' if empresa else solicitud.empresa,
     })
