@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% endblock %}</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sinergi: {
+              red: '#C52222',
+              'red-hover': '#A71D1D',
+              dark: '#11151B',
+              sidebar: '#1B222C',
+              blue: '#1D5B8A',
+              'blue-light': '#EBF3FA',
+              bg: '#E9EDF2'
+            }
+          },
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fuentes Corporativas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/style_usuarios.css' %}?v={{ VERSION_CSS }}">
+  <link rel="icon" type="image/png" href="{% static 'loader.png' %}">
+</head>
+<body class="bg-sinergi-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER SUPERIOR ==================== -->
+{% block header %}{% endblock %}
+  <div class="flex-1 flex flex-col lg:flex-row">
+    <!-- ==================== SIDEBAR LATERAL ==================== -->
+    <aside id="portal-menu" class="portal-menu bg-white border-r border-slate-200 p-4 flex flex-col gap-6" aria-label="Menú del panel">
+{% block menu %}{% endblock %}    </aside>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="{% block clase_main %}flex-1 min-w-0 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8{% endblock %}">
+{% block contenido %}{% endblock %}    </main>
+  </div>
+{% block final %}{% endblock %}  {% include '_en_vivo.html' %}
+  {% include '_ventana.html' %}
+{% include '_portal_responsivo.html' %}
+</body>
+</html>

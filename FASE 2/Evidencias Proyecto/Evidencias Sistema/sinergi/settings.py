@@ -82,7 +82,7 @@ CLAMAV_PORT = env.int('CLAMAV_PORT', default=3310)
 CLAMAV_TIMEOUT = env.int('CLAMAV_TIMEOUT', default=30)
 
 CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='redis://redis:6379/0')
-CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND', default='redis://redis:6379/0')
+CELERY_TASK_IGNORE_RESULT = True  # ninguna tarea devuelve un resultado que se lea (el estado del ZIP vive en la caché)
 # True = las tareas se ejecutan en el mismo proceso (sin worker ni Redis); en Docker siempre False
 CELERY_TASK_ALWAYS_EAGER = env.bool('CELERY_TASK_ALWAYS_EAGER', default=False)
 CELERY_TIMEZONE = 'America/Santiago'

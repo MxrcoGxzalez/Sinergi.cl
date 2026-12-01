@@ -445,9 +445,16 @@ class Peticion(models.Model):
         return f'PET-{self.id}'
 
     def marcar_leida(self, usuario):
-        campo = 'leida_cliente_en' if usuario.role == 'CLIENTE' else 'leida_sinergi_en'
-        setattr(self, campo, timezone.now())
-        self.save(update_fields=[campo])
+        # Solo escribe si el otro lado mandó algo después de la última marca: el chat consulta cada 4 s y la
+        # marca anterior ya cubre todo lo leído ("Leído ✓" y no leídas dan lo mismo, sin un UPDATE por consulta)
+        es_cliente = usuario.role == 'CLIENTE'
+        campo = 'leida_cliente_en' if es_cliente else 'leida_sinergi_en'
+        nuevos = self.mensajes.filter(de_cliente=not es_cliente)
+        if getattr(self, campo):
+            nuevos = nuevos.filter(fecha__gt=getattr(self, campo))
+        if nuevos.exists():
+            setattr(self, campo, timezone.now())
+            self.save(update_fields=[campo])
 
     def borrada_hasta(self, usuario):
         """Hasta cuándo eliminó este usuario la conversación (None si nunca). Solo afecta a ese usuario."""

@@ -189,6 +189,13 @@ def dashboard(request):
             'peticiones_no_leidas': no_leidas,
             'actividad': RegistroActividad.objects.all()[:150],
         }
+        if request.headers.get('X-En-Vivo'):
+            # Refresco en vivo (_en_vivo.html y _ventana.html): solo se reemplazan las zonas data-vivo (proyectos,
+            # documentos, indicadores, Inicio y bandeja). Lo que solo usan otras pestañas no se consulta.
+            for clave in ('administradores', 'empleados', 'clientes', 'empresas', 'solicitudes_pendientes',
+                          'solicitudes_revisadas', 'proyectos_archivados', 'solicitudes_archivadas', 'actividad'):
+                contexto[clave] = []
+            return render(request, 'usuario_admin.html', contexto)
         # Curaduría del feed de noticias: todo lo guardado, marcando lo que el admin ocultó
         ocultas = noticias.ocultas()
         contexto['noticias_feed'] = [{**n, 'oculta': n['url'] in ocultas} for n in noticias.todas()]

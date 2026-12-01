@@ -1,54 +1,9 @@
+{% extends 'base_panel.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sinergi — Panel de Administración</title>
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            sinergi: {
-              red: '#C52222',
-              'red-hover': '#A71D1D',
-              dark: '#11151B',
-              sidebar: '#1B222C',
-              blue: '#1D5B8A',
-              'blue-light': '#EBF3FA',
-              bg: '#E9EDF2'
-            }
-          },
-          fontFamily: {
-            sans: ['"IBM Plex Sans"', 'sans-serif'],
-            mono: ['"IBM Plex Mono"', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Fuentes Corporativas -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="{% static 'css/style_usuarios.css' %}?v={{ VERSION_CSS }}">
-  <link rel="icon" type="image/png" href="{% static 'loader.png' %}">
-</head>
-<body class="bg-sinergi-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
-
-  <!-- ==================== HEADER SUPERIOR ==================== -->
-  {% include '_header_portal.html' with etiqueta='Panel de Administración' menu=True %}
-
-  <div class="flex-1 flex flex-col lg:flex-row">
-    <!-- ==================== SIDEBAR LATERAL ==================== -->
-    <aside id="portal-menu" class="portal-menu bg-white border-r border-slate-200 p-4 flex flex-col gap-6" aria-label="Menú del panel">
-
+{% block title %}Sinergi — Panel de Administración{% endblock %}
+{% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Administración' menu=True %}
+{% endblock %}
+{% block menu %}
       <!-- Ficha del Administrador -->
       <div class="flex items-center gap-3 pb-4 border-b border-slate-200">
         <div class="w-10 h-10 rounded bg-sinergi-red text-white font-bold flex items-center justify-center text-sm shadow-sm font-mono shrink-0">
@@ -134,11 +89,8 @@
           <p>Aprobación, archivado y auditoría</p>
         </div>
       </div>
-    </aside>
-
-    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="flex-1 min-w-0 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
-
+{% endblock %}
+{% block contenido %}
       {% include '_mensajes.html' %}
 
       {% include '_inicio.html' with pestana='supervision-hitos' %}
@@ -417,24 +369,7 @@
             <div data-vivo="docs-{{ proyecto.id }}" class="divide-y divide-slate-100 border border-slate-200 rounded-md overflow-hidden bg-white">
               {% if proyecto.documentos.all %}{% include '_descargas.html' %}{% endif %}
               {% for doc in proyecto.documentos.all %}
-              <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
-                <div class="flex items-start gap-3 min-w-0">
-                  <input type="checkbox" data-descarga="{{ doc.archivo.url }}" data-proyecto="{{ proyecto.id }}" aria-label="Seleccionar {{ doc.nombre_archivo }}" class="mt-2.5 h-4 w-4 shrink-0 accent-[#C52222] cursor-pointer">
-                  <div class="shrink-0 p-2 bg-slate-100 text-slate-700 rounded text-xs font-bold font-mono">{{ doc.archivo.name|slice:"-4:"|cut:"."|upper }}</div>
-                  <div class="min-w-0">
-                    <div class="text-sm font-semibold text-slate-800 break-words">{{ doc.nombre_archivo }}</div>
-                    <div class="text-xs text-slate-400 font-mono mt-0.5">{{ doc.fecha_subida|date:"d M Y" }}</div>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-end gap-2 self-end sm:self-center sm:shrink-0">
-                  <a href="{{ doc.archivo.url }}" download class="text-xs text-sinergi-blue hover:underline bg-slate-100 px-2.5 py-1.5 rounded font-medium">Descargar</a>
-                  <button onclick="requestCorrection('{{ doc.nombre_archivo|escapejs }}', '{{ proyecto.id }}', '{{ doc.id }}')" class="text-xs text-amber-700 hover:bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded font-medium">Observar</button>
-                  <form method="POST" action="{% url 'eliminar_documento' doc.id %}" onsubmit="return confirm('¿Eliminar el documento {{ doc.nombre_archivo|escapejs }}?')">
-                    {% csrf_token %}
-                    <button type="submit" class="text-xs text-red-600 hover:bg-red-50 border border-red-200 px-2.5 py-1.5 rounded font-medium">Purgar / Borrar</button>
-                  </form>
-                </div>
-              </div>
+              {% include '_fila_documento.html' with rol='admin' %}
               {% empty %}
               <div class="p-4 text-xs text-slate-500 italic">Sin documentos registrados.</div>
               {% endfor %}
@@ -594,14 +529,9 @@
         </div>
       </section>
 
-    </main>
-  </div>
-
+{% endblock %}
+{% block final %}
   <!-- ==================== LOGICA JAVASCRIPT ==================== -->
   {% include '_modal_observar.html' %}
 
-  {% include '_en_vivo.html' %}
-  {% include '_ventana.html' %}
-{% include '_portal_responsivo.html' %}
-</body>
-</html>
+{% endblock %}

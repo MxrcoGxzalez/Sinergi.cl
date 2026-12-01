@@ -6,7 +6,7 @@
 services:
   web:
     # gunicorn en vez del servidor de desarrollo; el código va dentro de la imagen (sin montar la carpeta)
-    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn sinergi.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn sinergi.wsgi:application --bind 0.0.0.0:8000 --workers 3 --worker-class gthread --threads 4"
     ports: !reset []          # Django ya no queda expuesto: solo se entra por Caddy (HTTPS)
     volumes: !override        # reemplaza el montaje del código de desarrollo
       - ./media:/app/media
