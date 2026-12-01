@@ -1,25 +1,30 @@
 {% extends 'base_usuarios.html' %}
+{# Página de activación de cuenta nueva: la persona define su contraseña desde el enlace del correo #}
 
 {% block title %}Activar cuenta | Sinergi{% endblock %}
 
 {% block content %}
 {# Enlace del correo de cuenta nueva: la persona crea su propia contraseña (usuarios.activacion.activar_cuenta) #}
 <div class="max-w-md mx-auto bg-white rounded-lg shadow-md p-6 sm:p-8 mt-4 sm:mt-10 border-t-4 border-[#C52222]">
+  {# Enlace usado, vencido o reemplazado: aviso y botón para iniciar sesión #}
   {% if invalido %}
     <h1 class="text-xl sm:text-2xl font-bold text-[#0d1117] text-center">Enlace no válido</h1>
     <p class="text-sm text-gray-600 mt-3 text-center">Este enlace de activación ya se usó, venció (vale 48 horas) o fue reemplazado por uno más nuevo.</p>
     <p class="text-sm text-gray-600 mt-3 text-center">Si aún no creas tu contraseña, pide un enlace nuevo al administrador de Sinergi. Si ya la creaste, inicia sesión normalmente.</p>
     <a href="{% url 'inicio' %}?login=1" class="block mt-6 w-full text-center px-5 py-2.5 text-xs bg-[#C52222] hover:bg-[#A71D1D] text-white font-semibold rounded shadow-sm uppercase tracking-wider">Ir a iniciar sesión</a>
   {% else %}
+    {# Enlace válido: saludo y formulario para crear la contraseña #}
     <h1 class="text-xl sm:text-2xl font-bold text-[#0d1117] text-center">Activa tu cuenta</h1>
     <p class="text-sm text-gray-600 mt-3 text-center">Hola {{ cuenta.first_name|default:cuenta.username }}. El equipo Sinergi creó tu cuenta; solo falta que crees tu contraseña.</p>
 
+    {# Usuario y empresa de la cuenta #}
     <div class="mt-5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-center">
       <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Tu nombre de usuario</div>
       <div class="text-base font-bold text-slate-900 break-all">{{ cuenta.username }}</div>
       {% if cuenta.empresa %}<div class="text-xs text-slate-500 mt-0.5">{{ cuenta.empresa }}</div>{% endif %}
     </div>
 
+    {# Formulario de nueva contraseña #}
     <form method="POST" class="mt-5 space-y-4">
       {% csrf_token %}
       {% include '_campos_form.html' %}

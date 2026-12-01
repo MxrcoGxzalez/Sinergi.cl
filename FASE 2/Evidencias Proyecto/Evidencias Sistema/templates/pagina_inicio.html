@@ -1,5 +1,7 @@
 {% extends "base_paginas.html" %}
+{# Página de inicio del sitio público (ruta /); usa la base base_paginas.html #}
 
+{# Título, descripción e identificador de la página para el menú #}
 {% block title %}Sinergi | Ingeniería de especialidades y Technical Due Diligence{% endblock %}
 {% block description %}Sinergi Engineering & Consultancy. Ingeniería de proyectos eléctricos, protección contra incendios, climatización, sanitarios y seguridad electrónica. Santiago de Chile, desde 2006.{% endblock %}
 {% block page_id %}home{% endblock %}
@@ -9,6 +11,7 @@
     {# 1. HERO: textos del slider de sinergi.cl y engranajes del logo     #}
     {# ================================================================== #}
     <section id="inicio" class="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-900 text-white">
+      {# Foto de fondo del hero con un degradado oscuro encima #}
       <img
         src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2400&q=80"
         srcset="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=828&q=80 828w,
@@ -30,6 +33,7 @@
         <path class="engranaje inverso mini" fill="#FFFFFF" fill-rule="evenodd" opacity=".35" d="M188.0 472.4L209.2 454.0A75.75 75.75 0 0 1 226.0 470.8L207.6 492.0A48.75 48.75 0 0 1 213.4 514.0L240.0 523.2A75.75 75.75 0 0 1 233.9 546.1L206.3 540.8A48.75 48.75 0 0 1 190.2 556.9L195.5 584.5A75.75 75.75 0 0 1 172.6 590.6L163.4 564.0A48.75 48.75 0 0 1 141.5 558.1L120.2 576.6A75.75 75.75 0 0 1 103.4 559.8L121.9 538.5A48.75 48.75 0 0 1 116.0 516.6L89.4 507.4A75.75 75.75 0 0 1 95.5 484.5L123.1 489.8A48.75 48.75 0 0 1 139.2 473.7L133.9 446.1A75.75 75.75 0 0 1 156.8 440.0L166.0 466.6A48.75 48.75 0 0 1 188.0 472.4ZM190.7 515.3A26 26 0 1 0 138.7 515.3A26 26 0 1 0 190.7 515.3Z"/>
       </svg>
 
+      {# Contenido del hero: lema, título, frases rotativas, botones y cifras #}
       <div class="mx-auto w-full max-w-shell px-6 pb-14 pt-36 sm:px-10 lg:px-12">
         <div class="max-w-3xl">
           <p class="reveal flex items-center gap-3 font-mono text-[11px] uppercase tracking-[.25em] text-white/70 sm:text-xs">
@@ -56,6 +60,7 @@
                 <p class="mt-2 text-base leading-relaxed text-white/80 sm:text-lg">Contamos con una amplia cartera de clientes en Ingeniería de Proyectos de Especialidades y Technical Due Diligence de Especialidades.</p>
               </div>
             </div>
+            {# Botones para elegir frase; su barra roja muestra el tiempo hasta la siguiente #}
             <div class="mt-5 flex gap-2" role="group" aria-label="Elegir frase">
               <button type="button" class="frase-btn h-1.5 w-10 overflow-hidden rounded-full bg-white/25" aria-label="Somos Sinergi" aria-current="true"><span class="block h-full w-full origin-left scale-x-0 bg-brick-vivo"></span></button>
               <button type="button" class="frase-btn h-1.5 w-10 overflow-hidden rounded-full bg-white/25" aria-label="Nuestro Objetivo"><span class="block h-full w-full origin-left scale-x-0 bg-brick-vivo"></span></button>
@@ -63,6 +68,7 @@
             </div>
           </div>
 
+          {# Botones del hero: ir a servicios o bajar a especialidades #}
           <div class="reveal mt-10 flex flex-wrap items-center gap-3" style="--i:3">
             <a href="{% url 'servicios' %}" class="btn-brillo inline-flex items-center gap-3 rounded-md bg-brick px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-brick-dark">
               Nuestros Servicios <span aria-hidden="true">→</span>
@@ -73,6 +79,7 @@
           </div>
         </div>
 
+        {# Cifras destacadas; las marcadas con data-contar suben desde 0 al cargar #}
         <dl class="reveal mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-8 sm:grid-cols-4" style="--i:4">
           <div class="flex flex-col-reverse">
             <dt class="mt-1 text-[11px] uppercase tracking-wider text-white/55">Nace en Chile</dt>
@@ -109,6 +116,7 @@
     {# ================================================================== #}
     <section id="somos" class="bg-white py-24 sm:py-32">
       <div class="mx-auto grid max-w-shell gap-12 px-6 sm:px-10 lg:grid-cols-12 lg:gap-16 lg:px-12">
+        {# Texto de presentación y enlace a Quiénes Somos #}
         <div class="lg:col-span-7">
           <p class="reveal font-mono text-xs font-semibold uppercase tracking-[.25em] text-brick">Quiénes Somos</p>
           <h2 class="reveal mt-3 font-display text-[clamp(2.1rem,4vw,3.6rem)] font-bold leading-[1.05] tracking-tight" style="--i:1">
@@ -123,6 +131,7 @@
           <a href="{% url 'nosotros' %}" class="leer-mas reveal mt-8" style="--i:4">Leer más</a>
         </div>
 
+        {# Tarjetas de objetivo, visión y misión #}
         <div class="grid content-start gap-5 lg:col-span-5">
           <article class="reveal relative isolate overflow-hidden rounded-xl bg-brick p-8 text-white sm:p-10" style="--i:1">
             <svg aria-hidden="true" viewBox="0 0 200 200" class="absolute -bottom-16 -right-16 -z-10 w-56 opacity-15">
@@ -155,6 +164,7 @@
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
 
+          {# Texto que explica la coordinación de especialidades #}
           <div class="reveal lg:col-span-5">
             <span class="inline-block font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Coordinación de Especialidades</span>
             <h2 class="mt-3 font-display text-[clamp(2.1rem,4vw,3.6rem)] font-extrabold leading-tight tracking-[-.03em]">
@@ -169,10 +179,12 @@
             </div>
           </div>
 
+          {# Plano animado del edificio: se dibuja al aparecer en pantalla #}
           <figure class="reveal lg:col-span-7">
             <div class="rounded-xl border border-black/5 bg-white p-6 sm:p-10 shadow-xl shadow-black/5">
               <svg id="plan" viewBox="0 0 620 640" class="wait mx-auto block h-auto max-h-[62svh] w-full" role="img" aria-labelledby="plan-t" preserveAspectRatio="xMidYMid meet">
                 <title id="plan-t">Corte de un edificio de cuatro niveles con las redes eléctrica, de incendio, climatización, sanitaria y de seguridad coordinadas en un mismo plano</title>
+                {# Estructura del edificio: ejes, suelo, muros y losas #}
                 <g class="ln st">
                   <path class="fi gridline" style="--d:0.50s" d="M100,44 V592"/>
                   <g class="fi" style="--d:0.50s"><circle cx="100" cy="30" r="11"/><text x="100" y="34" text-anchor="middle" class="tx">A</text></g>
@@ -193,6 +205,7 @@
                   <path class="dr" pathLength="1" style="--d:0.66s" d="M92,440 H528 V448 H92 Z"/>
                   <path class="dr" pathLength="1" style="--d:0.30s" d="M92,552 H528 V560 H92 Z" stroke-width="1.6"/>
                 </g>
+                {# Cotas de nivel y altura de cada piso #}
                 <g class="fi ln st" style="--d:0.9s">
                   <path class="thin" d="M22,560 H92"/><text x="22" y="555" class="tx sm">+0.00</text>
                   <path class="thin" d="M22,440 H92"/><text x="22" y="435" class="tx sm">+3.50</text>
@@ -336,8 +349,10 @@
     <section id="especialidades" aria-roledescription="carrusel" aria-label="Especialidades de ingeniería"
       class="relative h-[100svh] min-h-[660px] overflow-hidden bg-ink-900 text-white" style="--accent:#FF0000">
 
+      {# Diapositivas del carrusel; las genera el script de la página #}
       <div id="slides" class="absolute inset-0" aria-live="off"></div>
 
+      {# Controles: contador, pausa, anterior/siguiente y barra de progreso por especialidad #}
       <div class="pointer-events-none absolute inset-x-0 bottom-0 z-30">
         <div class="pointer-events-auto mx-auto max-w-shell px-6 pb-6 sm:px-10 sm:pb-8 lg:px-12">
           <div class="mb-4 flex items-center justify-between">
@@ -369,12 +384,14 @@
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
 
+          {# Columna fija: título, pestañas, leyenda y enlace al catálogo #}
           <div class="lg:col-span-4">
             <div class="lg:sticky lg:top-28">
               <span class="font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Nuestros Clientes</span>
               <h2 class="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight">Clientes y proyectos realizados</h2>
               <p class="mt-4 text-ink/75 leading-relaxed">Contamos con una amplia cartera de clientes en Ingeniería de Proyectos de Especialidades y Technical Due Diligence de Especialidades.</p>
 
+              {# Pestañas: ingeniería de proyectos o Technical Due Diligence #}
               <div class="mt-8 flex flex-col gap-2" role="group" aria-label="Tipo de proyecto">
                 <button type="button" id="tab-proy" class="flex items-center justify-between rounded-lg border border-ink bg-ink px-5 py-3.5 text-left font-semibold text-white transition">
                   <span>Ingeniería de proyectos</span>
@@ -386,6 +403,7 @@
                 </button>
               </div>
 
+              {# Leyenda de colores por especialidad; se oculta en la pestaña TDD #}
               <div id="dots-legend" class="mt-6">
                 <p class="text-xs font-bold uppercase tracking-wider text-ink/50">Especialidades aplicadas</p>
                 <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/75">
@@ -397,6 +415,7 @@
                 </ul>
               </div>
 
+              {# Enlace al catálogo completo de proyectos #}
               <div class="mt-8 pt-6 border-t border-ink/10">
                 <a href="{% url 'proyectos' %}" class="inline-flex items-center text-sm font-semibold text-brick hover:underline">
                   Ver catálogo completo de proyectos ({{ total_proyectos }}) →
@@ -405,6 +424,7 @@
             </div>
           </div>
 
+          {# Lista de proyectos de la pestaña elegida #}
           <div class="lg:col-span-8">
             <ul id="proj-container" class="divide-y divide-ink/15 border-y border-ink/15">
               {# Render dinámico vía JS #}
@@ -420,6 +440,7 @@
     <section id="noticias" class="bg-paper py-24 sm:py-32 border-t border-ink/10">
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
+          {# Título de la sección y fecha de la última actualización de noticias #}
           <div class="reveal">
             <span class="font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Actualidad</span>
             <h2 class="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight">Noticias y normativa</h2>
@@ -431,6 +452,7 @@
             </p>
             {% endif %}
           </div>
+          {# Enlaces a las fuentes de las noticias #}
           <div class="reveal flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
             <a href="https://www.bcn.cl/leychile" target="_blank" rel="noopener noreferrer" class="underline decoration-brick decoration-2 underline-offset-4 whitespace-nowrap">Ley Chile →</a>
             <a href="https://www.sec.cl/" target="_blank" rel="noopener noreferrer" class="underline decoration-brick decoration-2 underline-offset-4 whitespace-nowrap">Sitio SEC →</a>
@@ -444,6 +466,7 @@
         {% comment %} Se actualizan cada 6 horas (web/noticias.py). Primero una por fuente; se muestran 3 y el resto con "Ver más".
              Las mismas noticias, en JSON: /api/noticias/ {% endcomment %}
         <div id="noticias-lista" class="grid gap-6 lg:grid-cols-3 mt-4">
+          {# Tarjeta de cada noticia; desde la cuarta parten ocultas #}
           {% for n in noticias %}
           <article class="noticia reveal tarjeta-roja overflow-hidden rounded-xl border border-black/5 bg-white p-7 transition hover:shadow-lg flex flex-col{% if forloop.counter > 3 %} hidden{% endif %}">
             <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -459,12 +482,14 @@
           </article>
           {% endfor %}
         </div>
+        {# Botón Ver más, solo si hay más de 3 noticias #}
         {% if noticias|length > 3 %}
         <div class="mt-8 text-center">
           <button type="button" id="noticias-mas" class="rounded-md border border-ink/20 bg-white px-6 py-3 text-sm font-semibold text-ink shadow-sm transition hover:border-ink hover:bg-ink hover:text-white">
             Ver más noticias
           </button>
         </div>
+        {# Al pulsar Ver más: muestra las noticias ocultas, enfoca la primera y quita el botón #}
         <script>
           (() => {
             const boton = document.getElementById('noticias-mas');
@@ -478,6 +503,7 @@
         </script>
         {% endif %}
         {% else %}
+        {# Aviso cuando todavía no hay noticias guardadas #}
         <p class="mt-4 rounded-xl border border-dashed border-ink/20 bg-white/60 p-8 text-center text-sm text-ink/60">
           Estamos actualizando las noticias. Mientras tanto, revisa la normativa vigente en
           <a href="https://www.bcn.cl/leychile" target="_blank" rel="noopener noreferrer" class="font-semibold underline">Ley Chile</a> y las novedades de la
@@ -491,6 +517,7 @@
     {# 6. CONTÁCTANOS: franja roja (el footer de sinergi.cl es rojo)      #}
     {# ================================================================== #}
     <section class="relative isolate overflow-hidden bg-brick text-white">
+      {# Engranaje decorativo de fondo #}
       <svg aria-hidden="true" viewBox="0 0 200 200" class="pointer-events-none absolute -right-24 top-1/2 -z-10 w-[420px] -translate-y-1/2 opacity-[.12]">
         <path class="engranaje" fill="#FFFFFF" fill-rule="evenodd" d="M91.6 23L94.6 9.2A91 91 0 0 1 105.4 9.2L108.4 23A77.5 77.5 0 0 1 121.8 25.6L129.8 14A91 91 0 0 1 139.7 18.1L137.2 32A77.5 77.5 0 0 1 148.6 39.6L160.4 32A91 91 0 0 1 168 39.6L160.4 51.4A77.5 77.5 0 0 1 168 62.8L181.9 60.3A91 91 0 0 1 186 70.2L174.4 78.2A77.5 77.5 0 0 1 177 91.6L190.8 94.6A91 91 0 0 1 190.8 105.4L177 108.4A77.5 77.5 0 0 1 174.4 121.8L186 129.8A91 91 0 0 1 181.9 139.7L168 137.2A77.5 77.5 0 0 1 160.4 148.6L168 160.4A91 91 0 0 1 160.4 168L148.6 160.4A77.5 77.5 0 0 1 137.2 168L139.7 181.9A91 91 0 0 1 129.8 186L121.8 174.4A77.5 77.5 0 0 1 108.4 177L105.4 190.8A91 91 0 0 1 94.6 190.8L91.6 177A77.5 77.5 0 0 1 78.2 174.4L70.2 186A91 91 0 0 1 60.3 181.9L62.8 168A77.5 77.5 0 0 1 51.4 160.4L39.6 168A91 91 0 0 1 32 160.4L39.6 148.6A77.5 77.5 0 0 1 32 137.2L18.1 139.7A91 91 0 0 1 14 129.8L25.6 121.8A77.5 77.5 0 0 1 23 108.4L9.2 105.4A91 91 0 0 1 9.2 94.6L23 91.6A77.5 77.5 0 0 1 25.6 78.2L14 70.2A91 91 0 0 1 18.1 60.3L32 62.8A77.5 77.5 0 0 1 39.6 51.4L32 39.6A91 91 0 0 1 39.6 32L51.4 39.6A77.5 77.5 0 0 1 62.8 32L60.3 18.1A91 91 0 0 1 70.2 14L78.2 25.6A77.5 77.5 0 0 1 91.6 23ZM142 100A42 42 0 1 0 58 100A42 42 0 1 0 142 100Z"/>
       </svg>
@@ -501,6 +528,7 @@
             Rellena el siguiente formulario para ponernos en contacto. Nuestro equipo responderá su solicitud a la brevedad.
           </p>
         </div>
+        {# Botones: ir al formulario de contacto o llamar #}
         <div class="reveal flex flex-wrap gap-3" style="--i:2">
           <a href="{% url 'contacto' %}" class="btn-brillo inline-flex items-center gap-2 rounded-md bg-white px-8 py-4 font-semibold text-brick-dark transition hover:bg-paper">
             Ir al formulario <span aria-hidden="true">→</span>
@@ -514,9 +542,11 @@
   {% endblock %}
 
 {% block extra_scripts %}
+  {# Scripts del inicio: frases, contadores, menú activo, clientes, plano, carrusel y proyectos #}
   <script>
   (() => {
     'use strict';
+    {# Atajos para buscar uno o varios elementos en la página #}
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -528,14 +558,17 @@
     const fBtns = $$('#frases .frase-btn');
     const FRASE_MS = 7000;
     let fIdx = 0, fElapsed = 0, fLast = 0, fPausa = quieto;
+    {# Muestra la frase indicada y marca su botón #}
     const verFrase = n => {
       fIdx = n; fElapsed = 0;
       frases.forEach((f, i) => { f.classList.toggle('is-active', i === n); f.setAttribute('aria-hidden', String(i !== n)); });
       fBtns.forEach((b, i) => b.setAttribute('aria-current', String(i === n)));
     };
+    {# Elegir frase con los botones; se pausa mientras el mouse está encima #}
     fBtns.forEach((b, i) => b.addEventListener('click', () => verFrase(i)));
     $('#frases').addEventListener('mouseenter', () => { fPausa = true; });
     $('#frases').addEventListener('mouseleave', () => { fPausa = quieto; });
+    {# Cuenta el tiempo, cambia de frase cada 7 s y dibuja la barra de progreso #}
     (function tick(t) {
       const dt = Math.min(t - (fLast || t), 100); fLast = t;
       if (!fPausa) fElapsed += dt;
@@ -561,6 +594,7 @@
     const spyLinks = $$('.nav-item[data-spy]');
     const sections = ['inicio', 'especialidades', 'proyectos', 'noticias'].map(id => $(`#${id}`)).filter(Boolean);
 
+    {# Marca en el menú la sección que está a la vista #}
     const spyObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -579,6 +613,7 @@
        5. CLIENTES MARQUEE
        =================================================================== */
     const MARQUEE = ['Microsoft', 'Anglo American', 'ENAP', 'Adidas', 'Ripley', 'Cencosud', 'Mall Plaza', 'Bristol-Myers Squibb', 'Dupont Pioneer', 'Red Salud UC Christus', 'Preunic', 'Integramedica'];
+    {# La lista va dos veces para que el desplazamiento sea continuo #}
     const mq = $('#marquee');
     mq.innerHTML = MARQUEE.map(n => `<li class="flex items-center gap-8 font-display font-semibold text-ink/75"><span>${n}</span><span class="size-1.5 rounded-full bg-brick"></span></li>`).join('') +
                    MARQUEE.map(n => `<li aria-hidden="true" class="flex items-center gap-8 font-display font-semibold text-ink/75"><span>${n}</span><span class="size-1.5 rounded-full bg-brick"></span></li>`).join('');
@@ -586,6 +621,7 @@
     /* ===================================================================
        6. PLANO SVG COMPLETO Y SU INTERACTIVIDAD
        =================================================================== */
+    {# Anima el plano al verse y resalta una red al pasar o hacer clic en la leyenda #}
     const plan = $('#plan');     new IntersectionObserver(([e], o) => {       if (e.isIntersecting) { plan.classList.remove('wait'); o.disconnect(); }     }, { threshold: 0.3 }).observe(plan);      $$('#plan-legend button').forEach(btn => {
       const on = () => { plan.dataset.focus = btn.dataset.sys; };
       const off = () => { delete plan.dataset.focus; };
@@ -597,6 +633,7 @@
     /* ===================================================================
        7. CARRUSEL COMPLETO DE ESPECIALIDADES
        =================================================================== */
+    {# Datos de cada especialidad del carrusel #}
     const ESPECIALIDADES = [
       { key: 'elec', short: 'Eléctrica', name: 'Eléctrica y corrientes débiles', accent: '#FF0000',
         desc: 'Proyectos de instalaciones eléctricas y de corrientes débiles, desarrollados según la norma de cada especialidad para lograr la aprobación de la SEC y de los demás entes competentes.',
@@ -632,6 +669,7 @@
         img: 'photo-1503387762-592deb58ef4e' }
     ];
 
+    {# Ayudas: dirección de la foto en Unsplash y número con dos dígitos #}
     const unsplash = (id, w = 1800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
     const pad = n => String(n).padStart(2, '0');
 
@@ -641,6 +679,7 @@
     const railEl = $('#rail');
     const N = ESPECIALIDADES.length;
 
+    {# Crea las diapositivas a partir de los datos #}
     slidesEl.innerHTML = ESPECIALIDADES.map((s, i) => `
       <article class="slide${i === 0 ? ' is-active' : ''}" data-i="${i}" style="--accent:${s.accent}" role="group">
         <div class="slide-bg absolute inset-0 overflow-hidden bg-ink-900">
@@ -672,6 +711,7 @@
         </div>
       </article>`).join('');
 
+    {# Crea la barra inferior con un botón por especialidad #}
     railEl.innerHTML = ESPECIALIDADES.map((s, i) => `
       <button type="button" class="rail-btn group min-w-0 flex-1 py-2 text-left" data-i="${i}" aria-current="${i === 0}">
         <span class="block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
@@ -684,12 +724,14 @@
     const slides = $$('.slide', slidesEl);     const rails = $$('.rail-btn', railEl);
     let curIdx = 0, elapsed = 0, isPlaying = true, raf = 0, lastT = 0;
 
+    {# Dibuja el avance en la barra de la diapositiva actual #}
     function paintProgress() {
       rails.forEach((r, i) => {
         r.querySelector('.fill').style.transform = i === curIdx ? `scaleX(${Math.min(elapsed / AUTOPLAY_MS, 1)})` : 'scaleX(0)';
       });
     }
 
+    {# Pasa a la diapositiva n con animación de entrada y salida #}
     function goTo(n, dir = 1) {
       n = (n + N) % N;
       if (n === curIdx) return;
@@ -710,6 +752,7 @@
       paintProgress();
     }
 
+    {# Avanza sola cada 6,5 s mientras no esté en pausa #}
     function loop(t) {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(t - (lastT || t), 100);
@@ -721,6 +764,7 @@
     }
     raf = requestAnimationFrame(loop);
 
+    {# Botones siguiente, anterior, pausa y barra inferior #}
     $('#c-next').addEventListener('click', () => goTo(curIdx + 1, 1));
     $('#c-prev').addEventListener('click', () => goTo(curIdx - 1, -1));
     $('#c-toggle').addEventListener('click', () => {
@@ -733,6 +777,7 @@
     /* ===================================================================
        8. PROYECTOS Y TECHNICAL DUE DILIGENCE CON INDICADORES
        =================================================================== */
+    {# Nombres de especialidades y listas de proyectos y de Technical Due Diligence #}
     const DISC = { elec: 'Eléctrica', pci: 'Incendio', hvac: 'Climatización', san: 'Sanitaria', seg: 'Seguridad' };
     const PROYECTOS_DATA = [
       { c: 'Ripley Los Dominicos', s: 'Proyecto PCI (Protección contra Incendio), para los sistemas de detección y extinción.', d: ['pci'] },
@@ -756,11 +801,13 @@
     const tabTdd = $('#tab-tdd');
     const dotsLegend = $('#dots-legend');
 
+    {# Puntos de colores con las especialidades de un proyecto #}
     const renderDots = d => d.length ? `
       <ul class="mt-2.5 flex items-center gap-1.5" aria-label="Especialidades: ${d.map(k => DISC[k]).join(', ')}">
         ${d.map(k => `<li title="${DISC[k]}" class="size-2 rounded-full" style="background:var(--c-${k})"></li>`).join('')}
       </ul>` : '';
 
+    {# Dibuja la lista de la pestaña activa #}
     function renderProjList() {
       const isP = currentTab === 'proy';
       const data = isP ? PROYECTOS_DATA : TDD_DATA;
@@ -779,6 +826,7 @@
       `).join('');
     }
 
+    {# Cambio de pestaña: actualiza el estilo de los botones y redibuja la lista #}
     tabProy.addEventListener('click', () => {
       currentTab = 'proy';
       tabProy.className = 'flex items-center justify-between rounded-lg border border-ink bg-ink px-5 py-3.5 text-left font-semibold text-white transition';

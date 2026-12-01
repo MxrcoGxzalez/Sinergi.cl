@@ -45,10 +45,12 @@ REGLAS:
 
 
 def _fecha(d):
+    """Formatea una fecha como dd-mm-aaaa o devuelve 'sin fecha'."""
     return d.strftime('%d-%m-%Y') if d else 'sin fecha'
 
 
 def proyectos_del_cliente(usuario):
+    """Proyectos activos del cliente, con sus datos relacionados ya cargados."""
     return (Proyecto.objects.activos().filter(cliente=usuario)
             .select_related('empleado_encargado', 'empresa')
             .prefetch_related('documentos', 'fases__subfases', 'actualizaciones')
@@ -56,6 +58,7 @@ def proyectos_del_cliente(usuario):
 
 
 def _bloque_proyecto(p):
+    """Resume un proyecto (estado, fases, documentos y última actualización) para el prompt."""
     enc = p.empleado_encargado
     encargado = (enc.get_full_name() or enc.username) if enc else 'sin asignar'
     lineas = [
@@ -89,6 +92,7 @@ def _bloque_proyecto(p):
 
 
 def construir_system_prompt(usuario):
+    """Arma el system prompt con las reglas, los datos de Sinergi y la información del cliente."""
     proyectos = '\n'.join(_bloque_proyecto(p) for p in proyectos_del_cliente(usuario)[:15]) \
         or '- El cliente aún no tiene proyectos registrados.'
 

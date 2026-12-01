@@ -10,6 +10,7 @@ cabecera X-En-Vivo: ahí no se leen los mensajes, para no "gastar" uno que el us
   </div>
 {% endfor %}
 {% endif %}
+{# Errores del formulario enviado, si los hay #}
 {% if form.errors %}
   <div class="mb-4 px-4 py-3 rounded-md text-xs font-semibold border bg-red-50 border-red-300 text-red-800">
     {% for field, errores in form.errors.items %}{% for error in errores %}<p>{{ error }}</p>{% endfor %}{% endfor %}

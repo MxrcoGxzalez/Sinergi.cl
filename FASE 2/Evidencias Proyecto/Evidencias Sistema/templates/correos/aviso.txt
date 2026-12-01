@@ -1,4 +1,4 @@
-{% autoescape off %}{{ titulo }}
+{# Versión en texto plano del correo de avisos (par de aviso.html); se arma en proyectos/notificaciones.py #}{% autoescape off %}{{ titulo }}
 {% for p in parrafos %}
 {{ p }}
 {% endfor %}{% if detalle %}

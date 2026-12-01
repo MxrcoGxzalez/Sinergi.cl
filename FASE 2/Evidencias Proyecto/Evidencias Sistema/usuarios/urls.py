@@ -1,6 +1,8 @@
+"""Rutas de login, 2FA, perfil, panel y gestión de usuarios y empresas."""
 from django.urls import path, re_path
 from . import activacion, perfil, superadmin, views
 
+# Login, activación, perfil, panel y gestión de cuentas y empresas
 urlpatterns = [
     path('login/', views.vista_login, name='login'),
     # Enlace del correo de cuenta nueva: la persona crea su contraseña (sin sesión; el enlace firmado es la prueba)

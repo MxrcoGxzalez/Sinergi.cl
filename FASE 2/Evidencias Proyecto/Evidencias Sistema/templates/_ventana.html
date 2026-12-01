@@ -8,6 +8,7 @@
        panel completo va ahí (recarga con el aviso de "guardado").
      - Si la ventana termina en una página que no se puede enmarcar (sesión vencida...), se cierra y recarga.
      - Al cerrarla sin guardar se actualiza la bandeja de peticiones (data-vivo="bandeja-peticiones") y su aviso. {% endcomment %}
+{# Estructura de la ventana: fondo oscuro, barra con título y botones, e iframe con la página #}
 <div id="ventana" class="ventana" hidden>
   <div class="ventana-fondo" data-cerrar-ventana></div>
   <div id="ventana-caja" class="ventana-caja" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
@@ -25,6 +26,7 @@
     <iframe id="ventana-marco" class="ventana-marco" title="Contenido de la ventana"></iframe>
   </div>
 </div>
+{# Lógica de la ventana: abrir, cerrar, adaptar al contenido y refrescar la bandeja al cerrar #}
 <script>
   (function () {
     if (window.top !== window.self) return;  // dentro de la propia ventana no se anidan ventanas
@@ -37,6 +39,7 @@
     const completa = document.getElementById('ventana-completa');
     let abierta = false, anteriorFoco = null;
 
+    {# Abre la URL en el iframe con la forma pedida y bloquea el scroll del panel #}
     function abrir(url, tipo) {
       anteriorFoco = document.activeElement;
       abierta = true;
@@ -48,6 +51,7 @@
       marco.contentWindow.location.replace(url);  // replace: no ensucia el historial del navegador
     }
 
+    {# Cierra la ventana, devuelve el foco y luego refresca, recarga o navega según el caso #}
     function cerrar(despues) {  // despues: undefined = refrescar la bandeja, true = recargar, 'url' = ir ahí
       if (!abierta) return;
       abierta = false;
@@ -60,6 +64,7 @@
       else refrescarBandeja();
     }
 
+    {# Al cargar la página interna: detecta guardado, valida el marco y ajusta título y forma #}
     marco.addEventListener('load', () => {
       if (!abierta) return;
       let doc = null;
@@ -79,6 +84,7 @@
       marco.focus();
     });
 
+    {# Actualiza la bandeja de peticiones y el contador de no leídas sin recargar #}
     async function refrescarBandeja() {
       try {
         const zona = document.querySelector('[data-vivo="bandeja-peticiones"]');
@@ -102,6 +108,7 @@
       } catch (e) { /* sin conexión: la bandeja se ve al recargar */ }
     }
 
+    {# Clic en enlaces data-ventana abre la ventana; fondo, X o Esc la cierran #}
     document.addEventListener('click', e => {
       const enlace = e.target.closest('a[data-ventana]');
       if (enlace && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {

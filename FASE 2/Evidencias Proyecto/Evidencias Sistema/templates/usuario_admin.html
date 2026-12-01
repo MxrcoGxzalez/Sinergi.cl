@@ -1,6 +1,8 @@
 {% extends 'base_panel.html' %}
 {% load static %}
+{# Panel de Administración: usuarios, solicitudes, obras, documentos, chat, empresas y más #}
 {% block title %}Sinergi — Panel de Administración{% endblock %}
+{# Barra superior con botón de menú móvil #}
 {% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Administración' menu=True %}
 {% endblock %}
 {% block menu %}
@@ -77,6 +79,7 @@
         </button>
       </nav>
 
+      {# Pie del menú: acceso a Django Admin y texto del panel #}
       <div class="mt-auto pt-4 border-t border-slate-200 space-y-3">
         {% if user.is_superuser %}
         {# Django Admin: exclusivo del superusuario #}
@@ -91,20 +94,24 @@
       </div>
 {% endblock %}
 {% block contenido %}
+      {# Avisos del sistema y errores de formularios #}
       {% include '_mensajes.html' %}
 
+      {# Pestaña "Inicio": saludo, obras activas, resumen y accesos rápidos #}
       {% include '_inicio.html' with pestana='supervision-hitos' %}
 
       {# ======================================================== #}
       {# VISTA 1: MI PERFIL (ADMINISTRADOR)                       #}
       {# ======================================================== #}
       <section id="view-perfil" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Perfil de Administración</h1>
           <p class="text-sm text-slate-500 mt-1">Configuración del dueño/administrador de Sinergi con privilegios de gestión total.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {# Tarjeta con los datos de la cuenta del administrador #}
           <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <span>Datos del Administrador</span>
@@ -141,11 +148,13 @@
       {# VISTA 2: GESTIÓN DE USUARIOS                             #}
       {# ======================================================== #}
       <section id="view-usuarios" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
           <p class="text-sm text-slate-500 mt-1">Separados por tipo de usuario. Clientes y personal Sinergi están en tablas distintas. Ambos entran por el mismo acceso, y un nombre de usuario no puede repetirse entre ellas.</p>
         </div>
 
+        {# Una tabla por tipo de cuenta: administradores, empleados y clientes #}
         {% include '_tabla_cuentas.html' with cuentas=administradores tipo='personal' rol='ADMIN' titulo='Administradores' boton='Nuevo Administrador' %}
         {% include '_tabla_cuentas.html' with cuentas=empleados tipo='personal' rol='EMPLEADO' titulo='Empleados' boton='Nuevo Empleado' %}
         {% include '_tabla_cuentas.html' with cuentas=clientes tipo='cliente' titulo='Clientes (usuarios de la página web)' boton='Nuevo Cliente' %}
@@ -155,6 +164,7 @@
       {# VISTA 3: SOLICITUDES DE PROYECTOS                        #}
       {# ======================================================== #}
       <section id="view-solicitudes-proyectos" class="tab-content hidden space-y-6">
+        {# Título y explicación de los dos orígenes de solicitud #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Bandeja de Solicitudes de Proyectos</h1>
           <p class="text-sm text-slate-500 mt-1"><strong>Contacto web:</strong> sin cuenta, asigna un usuario cliente para aprobarla y luego registra el proyecto. <strong>Portal cliente:</strong> el cliente ya tiene cuenta, registra el proyecto directamente.</p>
@@ -176,6 +186,7 @@
             <span class="self-start bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded text-[11px]">{{ sol.get_estado_display }}</span>
           </div>
           <p class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded p-3 whitespace-pre-line">{{ sol.descripcion }}</p>
+          {# Acciones: crear proyecto o asignar cliente, rechazar con motivo y archivar #}
           <div class="flex flex-col md:flex-row md:items-center gap-2 pt-1">
             {% if sol.origen == 'PORTAL' %}
             <a href="{% url 'proyectos:crear' %}?solicitud={{ sol.id }}" class="text-center bg-sinergi-blue hover:bg-sky-800 text-white text-xs font-semibold px-4 py-2 rounded shadow-sm">Crear Proyecto (cliente {{ sol.cliente.username }})</a>
@@ -194,6 +205,7 @@
           </div>
         </div>
         {% empty %}
+        {# Aviso cuando no hay solicitudes pendientes #}
         <div class="bg-white border border-slate-200 rounded-lg p-6 text-center text-xs text-slate-500">
           No existen solicitudes pendientes de aprobación.
         </div>
@@ -238,6 +250,7 @@
                     {% else %}—{% endif %}
                   </td>
                   <td class="px-5 py-3.5 text-[11px] text-slate-500">{{ sol.revisada_por.username|default:"—" }}<br>{{ sol.fecha_revision|date:"d M Y H:i" }}</td>
+                  {# Archivar la solicitud revisada #}
                   <td class="px-5 py-3.5 text-right">
                     <form method="POST" action="{% url 'proyectos:archivo' 'solicitud' sol.id 'archivar' %}" class="inline" onsubmit="return confirm('¿Archivar {{ sol.codigo }}?')">
                       {% csrf_token %}
@@ -258,6 +271,7 @@
       {# VISTA 4: SUPERVISIÓN DE PROYECTOS (KPIs + MONITOR)       #}
       {# ======================================================== #}
       <section id="view-supervision-hitos" class="tab-content hidden space-y-6">
+        {# Título y botón para registrar un nuevo proyecto #}
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Supervisión Maestra de Proyectos</h1>
@@ -324,6 +338,7 @@
                       <span class="font-mono text-[11px] font-bold">{{ proyecto.porcentaje_avance }}%</span>
                     </div>
                   </td>
+                  {# Acciones: control de obra, editar, portafolio (si finalizó) y archivar #}
                   <td class="px-5 py-3.5 text-right">
                     <div class="flex flex-wrap items-center md:justify-end gap-1">
                     <a href="{% url 'proyectos:control' proyecto.id %}" class="text-xs text-white bg-sinergi-blue hover:bg-sky-800 px-2 py-1 rounded font-semibold whitespace-nowrap">Control de Obra</a>
@@ -353,11 +368,13 @@
       {# VISTA 5: AUDITORÍA DOCUMENTAL                            #}
       {# ======================================================== #}
       <section id="view-documentos-admin" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Auditoría y Gestión Documental</h1>
           <p class="text-sm text-slate-500 mt-1">Inspección de planos y memorias técnicas subidas por clientes y equipo técnico, con potestad de borrado.</p>
         </div>
 
+        {# Una tarjeta por obra con sus documentos y descargas #}
         {% for proyecto in proyectos %}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div class="bg-slate-50 px-5 py-4 border-b border-slate-200">
@@ -369,6 +386,7 @@
             <div data-vivo="docs-{{ proyecto.id }}" class="divide-y divide-slate-100 border border-slate-200 rounded-md overflow-hidden bg-white">
               {% if proyecto.documentos.all %}{% include '_descargas.html' %}{% endif %}
               {% for doc in proyecto.documentos.all %}
+              {# Fila del documento en modo admin (descargar, observar y purgar) #}
               {% include '_fila_documento.html' with rol='admin' %}
               {% empty %}
               <div class="p-4 text-xs text-slate-500 italic">Sin documentos registrados.</div>
@@ -385,6 +403,7 @@
       {# VISTA 6: PETICIONES & CHAT                               #}
       {# ======================================================== #}
       <section id="view-chat-admin" class="tab-content hidden space-y-6">
+        {# Bandeja con todas las peticiones, agrupada por proyecto #}
         {% include '_peticiones.html' %}
       </section>
 
@@ -392,6 +411,7 @@
       {# VISTA 7: EMPRESAS                                        #}
       {# ======================================================== #}
       <section id="view-empresas" class="tab-content hidden space-y-6">
+        {# Título y botón para registrar empresa #}
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Empresas Mandantes</h1>
@@ -399,6 +419,7 @@
           </div>
           <a href="{% url 'crear_empresa' %}" data-ventana class="self-start sm:self-auto bg-sinergi-red hover:bg-sinergi-red-hover text-white text-xs font-semibold px-4 py-2 rounded shadow-sm">+ Registrar Empresa</a>
         </div>
+        {# Tabla de empresas con contacto, conteos, estado y edición #}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-x-auto">
           <table class="tabla-responsive w-full text-left border-collapse text-xs">
             <thead>
@@ -435,11 +456,13 @@
       {# VISTA 8: ARCHIVADOS                                      #}
       {# ======================================================== #}
       <section id="view-archivados" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Archivados</h1>
           <p class="text-sm text-slate-500 mt-1">Proyectos y solicitudes archivados. Se pueden restaurar; si no, se eliminan automáticamente a los {{ dias_archivo }} días. La eliminación definitiva manual exige escribir el código.</p>
         </div>
 
+        {# Tablas de proyectos y solicitudes archivados #}
         {% with tipo='proyecto' items=proyectos_archivados titulo='Proyectos archivados' %}{% include '_archivados.html' %}{% endwith %}
         {% with tipo='solicitud' items=solicitudes_archivadas titulo='Solicitudes archivadas' %}{% include '_archivados.html' %}{% endwith %}
       </section>
@@ -448,10 +471,12 @@
       {# VISTA 9: REGISTRO DE ACTIVIDAD                           #}
       {# ======================================================== #}
       <section id="view-actividad" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Registro de Actividad</h1>
           <p class="text-sm text-slate-500 mt-1">Quién hizo qué y cuándo (últimos 150 eventos). Se conserva aunque el proyecto, la solicitud o el usuario se eliminen.</p>
         </div>
+        {# Tabla de eventos: fecha, usuario, acción, objeto y detalle #}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-x-auto">
           <table class="tabla-responsive w-full text-left border-collapse text-xs">
             <thead>
@@ -484,11 +509,13 @@
       {# VISTA 10: CURADURÍA DE NOTICIAS                          #}
       {# ======================================================== #}
       <section id="view-noticias" class="tab-content hidden space-y-6">
+        {# Título, explicación y fecha de la última actualización del feed #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Noticias de la Portada</h1>
           <p class="text-sm text-slate-500 mt-1">Feed automático (se renueva a las 0, 6, 12 y 18 h). Oculta las noticias que no sirvan: dejan de verse en la portada y en la API pública, y su lugar lo toma la siguiente. Puedes volver a mostrarlas cuando quieras.</p>
           <p class="font-mono text-[11px] text-slate-400 mt-1">Última actualización: {{ noticias_actualizado|date:"d M Y H:i"|default:"aún no hay" }}</p>
         </div>
+        {# Tabla de noticias con botón para ocultarlas o mostrarlas en la portada #}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-x-auto">
           <table class="tabla-responsive w-full text-left border-collapse text-xs">
             <thead>
@@ -532,6 +559,7 @@
 {% endblock %}
 {% block final %}
   {# ==================== LOGICA JAVASCRIPT ==================== #}
+  {# Modal para observar un documento y pedir corrección al cliente #}
   {% include '_modal_observar.html' %}
 
 {% endblock %}

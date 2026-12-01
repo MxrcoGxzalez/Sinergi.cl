@@ -130,6 +130,7 @@ EXCLUIR_RSS = re.compile(
 
 
 def _descargar(url):
+    """Descarga una URL con tiempo límite y tamaño máximo."""
     peticion = urllib.request.Request(url, headers={'User-Agent': 'Sinergi.cl (portada de noticias)'})
     # NFPA genera su sitemap al vuelo: tarda ~16 s (medido). Corre en segundo plano (Celery).
     with urllib.request.urlopen(peticion, timeout=45 if url == URL_NFPA_SITEMAP else 15) as respuesta:
@@ -143,6 +144,7 @@ def _oracion(texto):
 
 
 def leyes_relevantes(xml):
+    """Filtra las normas de Ley Chile por tema u organismo y las deja como noticias."""
     noticias = []
     for norma in ET.fromstring(xml).iter('NORMA'):
         titulo = norma.findtext('TITULO') or ''
@@ -160,6 +162,7 @@ def leyes_relevantes(xml):
 
 
 def noticias_sec(xml):
+    """Convierte el RSS de la SEC en noticias, sin las excluidas."""
     noticias = []
     for item in ET.fromstring(xml).iter('item'):
         titulo = _oracion(item.findtext('title') or '')
@@ -175,11 +178,13 @@ def noticias_sec(xml):
 # ==================== NFPA (internacional) ====================
 
 def _tema_nfpa(texto):
+    """True si el texto trata un tema de interés y no uno excluido."""
     texto = texto.replace('-', ' ')
     return bool(TEMAS_NFPA.search(texto)) and not EXCLUIR_NFPA.search(texto)
 
 
 def _clave(prefijo, url):
+    """Clave de caché para una URL, con el prefijo indicado."""
     return f'noticias:{prefijo}:{hashlib.sha1(url.encode()).hexdigest()}'
 
 

@@ -7,6 +7,7 @@
 <div class="max-w-3xl mx-auto" data-ventana-tipo="lateral">
   <a data-fuera-ventana href="{% url 'dashboard' %}?tab={% if user.role == 'ADMIN' %}chat-admin{% else %}chat{% endif %}" class="text-xs text-slate-500 hover:underline">&larr; Volver a Peticiones</a>
 
+  {# Cabecera: código, asunto, proyecto y cliente; a la derecha estado y eliminar chat #}
   <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mt-2">
     <div class="min-w-0 break-words">
       <span class="font-mono text-xs text-slate-400">{{ peticion.codigo }} · {{ peticion.get_tipo_display }}</span>
@@ -17,6 +18,7 @@
       </p>
     </div>
     <div class="flex items-center gap-2 self-start shrink-0">
+      {# Etiqueta de estado y, para el personal, el selector para cambiarlo #}
       <span id="pet-estado" class="pet-estado" data-estado="{{ peticion.estado }}">{{ peticion.get_estado_display }}</span>
       {% if not es_cliente %}{% include '_estado_peticion.html' with p=peticion %}{% endif %}
       {# Eliminar chat SOLO para mí (como WhatsApp): el otro lado la sigue viendo #}
@@ -30,16 +32,21 @@
     </div>
   </div>
 
+  {# Aviso de eliminación automática y plazos para editar o borrar mensajes #}
   <p class="text-[11px] text-slate-400 mt-2">Si pasa {{ DIAS_CHAT }} días sin mensajes nuevos ni cambios de estado, esta conversación se elimina automáticamente.
     Tus mensajes se pueden editar durante 15 minutos y eliminar para todos durante 48 horas (menú ⋯ de cada mensaje).</p>
 
+  {# Mensajes de aviso del sistema y errores del formulario #}
   <div class="mt-4">{% include '_mensajes.html' %}</div>
+
+  {# Caja de la conversación: los mensajes se agregan con JavaScript #}
 
   <div id="pet-mensajes" class="bg-white border border-slate-200 rounded-lg p-3 sm:p-4 mt-2 h-[55vh] min-h-[280px] sm:h-[420px] overflow-y-auto break-words space-y-3 shadow-sm">
     <p id="pet-cargando" class="text-xs text-slate-400 italic">Cargando conversación…</p>
   </div>
 
   {% if peticion.estado != 'CERRADA' %}
+  {# Formulario para escribir un mensaje; el personal puede enviarlo también por correo #}
   <form id="pet-form" method="POST" action="{% url 'proyectos:peticion' peticion.id %}" class="bg-white border border-slate-200 rounded-lg p-3 mt-3 space-y-2 shadow-sm">
     {% csrf_token %}
     <textarea name="texto" rows="2" maxlength="3000" required placeholder="Escribe tu mensaje… (Enter envía, Shift+Enter salto de línea)" class="w-full text-xs border border-slate-300 rounded p-2.5 outline-none focus:border-[#1D5B8A]"></textarea>
@@ -56,6 +63,7 @@
     </div>
   </form>
   {% if es_cliente %}
+  {# El cliente puede marcar la petición como resuelta y cerrarla #}
   <form method="POST" action="{% url 'proyectos:estado_peticion' peticion.id %}" class="mt-2 text-right" onsubmit="return confirm('¿Marcar {{ peticion.codigo }} como resuelta y cerrarla?')">
     {% csrf_token %}
     <input type="hidden" name="estado" value="CERRADA">
@@ -63,6 +71,7 @@
   </form>
   {% endif %}
   {% else %}
+  {# Aviso de petición cerrada en lugar del formulario #}
   <div class="bg-slate-100 border border-slate-200 rounded-lg p-3 mt-3 text-xs text-slate-600 flex items-center justify-between gap-2">
     <span>Petición cerrada el {{ peticion.fecha_cierre|date:"d M Y H:i" }}.{% if es_cliente %} Si necesitas algo más, abre una nueva petición.{% else %} Cambia el estado para reabrirla.{% endif %}</span>
   </div>
@@ -88,6 +97,7 @@
     const urlDe = (base, id) => base.replace('/0/', `/${id}/`);
     const vigente = hasta => !!hasta && Date.now() < Date.parse(hasta);
 
+    {# Envía una acción por POST con CSRF y avisa si el servidor la rechaza #}
     async function enviar(url, datos) {
       const cuerpo = new FormData();
       cuerpo.append('csrfmiddlewaretoken', csrf);
@@ -100,6 +110,7 @@
       } catch (e) { alert('No se pudo completar. Revisa tu conexión.'); return false; }
     }
 
+    {# Crea la burbuja de un mensaje: autor, texto, fecha, estado de lectura y botón ⋯ #}
     function construir(m) {
       const div = document.createElement('div');
       div.dataset.id = m.id;
@@ -132,11 +143,13 @@
       return div;
     }
 
+    {# Cierra cualquier menú ⋯ abierto #}
     function cerrarMenus() {
       document.querySelectorAll('.pet-msg-menu').forEach(menu => menu.remove());
       document.querySelectorAll('.pet-msg-menu-btn[aria-expanded]').forEach(b => b.removeAttribute('aria-expanded'));
     }
 
+    {# Abre el menú ⋯ del mensaje con las opciones permitidas según autor y plazo #}
     function abrirMenu(div, m, boton) {
       const yaAbierto = div.querySelector('.pet-msg-menu');
       cerrarMenus();
@@ -164,6 +177,7 @@
     }
     document.addEventListener('click', cerrarMenus);
 
+    {# Cambia el texto del mensaje por un editor con Guardar y Cancelar #}
     function editar(div, m) {
       const parrafo = div.querySelector('p');
       const area = document.createElement('textarea');
@@ -204,11 +218,13 @@
       guardarBtn.addEventListener('click', guardar);
     }
 
+    {# Elimina el mensaje para ambos lados tras confirmar #}
     async function eliminarParaTodos(m) {
       if (!confirm('¿Eliminar este mensaje para todos?\n\nNadie podrá volver a leerlo: quedará "Se eliminó este mensaje".')) return;
       if (await enviar(urlDe(urlEliminar, m.id), {para: 'todos'})) cargar();
     }
 
+    {# Oculta el mensaje solo para el usuario actual tras confirmar #}
     async function eliminarParaMi(div, m) {
       if (!confirm('¿Eliminar este mensaje solo para ti?\n\nLa otra parte lo seguirá viendo.')) return;
       if (await enviar(urlDe(urlEliminar, m.id), {para: 'mi'})) {
@@ -218,6 +234,7 @@
       }
     }
 
+    {# Muestra u oculta el aviso "No hay mensajes para mostrar" #}
     function mostrarVacio() {
       const vacio = document.getElementById('pet-vacio');
       const hay = caja.querySelector('.pet-msg');
@@ -232,6 +249,7 @@
       }
     }
 
+    {# Marca mis mensajes como "Enviado" o "Leído" según la última lectura del otro lado #}
     function marcarLeidos(leidaOtro) {
       const t = leidaOtro ? Date.parse(leidaOtro) : 0;
       marcas.forEach(e => {
@@ -241,6 +259,7 @@
       });
     }
 
+    {# Trae mensajes nuevos y cambiados, actualiza estado y lecturas; recarga si se cerró o reabrió #}
     async function cargar() {
       try {
         const cambios = cambiosDesde ? `&cambios=${encodeURIComponent(cambiosDesde)}` : '';
@@ -266,6 +285,7 @@
       } catch (e) { /* sin conexión: se reintenta en el próximo ciclo */ }
     }
 
+    {# Enter envía el mensaje; el envío va por fetch sin recargar la página #}
     if (form) {
       const textarea = form.querySelector('textarea');
       textarea.addEventListener('keydown', e => {

@@ -1,3 +1,4 @@
+"""Configuración de Django Admin para personal, clientes y empresas."""
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import ReadOnlyPasswordHashWidget, UserChangeForm
@@ -15,23 +16,28 @@ admin.site.login = lambda request, extra_context=None: redirect('login')
 
 @admin.action(description='Reiniciar 2FA (celular perdido: lo vuelve a activar desde su perfil)')
 def reiniciar_2fa(modeladmin, request, queryset):
+    """Acción del admin que desactiva el 2FA de las cuentas elegidas."""
     queryset.update(totp_secreto='')
 
 class ResumenHashWidget(ReadOnlyPasswordHashWidget):
     """Muestra solo algoritmo y variante (argon2id) en vez de todos los parámetros del hash.
     El hash guardado no cambia: memoria, iteraciones y salt siguen ahí para verificar el login."""
     def get_context(self, name, value, attrs):
+        """Deja en el resumen del hash solo el algoritmo y la variante."""
         context = super().get_context(name, value, attrs)
         visibles = {gettext('algorithm'), gettext('variety')}
         context['summary'] = [e for e in context['summary'] if 'value' not in e or e['label'] in visibles]
         return context
 
 class CustomUserChangeForm(UserChangeForm):
+    """Formulario de edición de cuentas que muestra el hash resumido."""
     def __init__(self, *args, **kwargs):
+        """Cambia el widget de la contraseña por el resumen del hash."""
         super().__init__(*args, **kwargs)
         self.fields['password'].widget = ResumenHashWidget()
 
 class CustomUserAdmin(UserAdmin):
+    """Administración del personal Sinergi en Django Admin."""
     model = CustomUser
     form = CustomUserChangeForm
     fieldsets = UserAdmin.fieldsets + (
@@ -43,6 +49,7 @@ class CustomUserAdmin(UserAdmin):
 
     @admin.display(boolean=True, description='2FA')
     def tiene_2fa(self, usuario):
+        """Indica si la cuenta tiene el 2FA activado."""
         return usuario.tiene_2fa
 
 class ClienteAdmin(UserAdmin):
@@ -61,9 +68,11 @@ class ClienteAdmin(UserAdmin):
 
     @admin.display(boolean=True, description='2FA')
     def tiene_2fa(self, cliente):
+        """Indica si el cliente tiene el 2FA activado."""
         return cliente.tiene_2fa
 
 class EmpresaAdmin(admin.ModelAdmin):
+    """Administración de empresas mandantes en Django Admin."""
     form = EmpresaForm
     list_display = ('razon_social', 'rut', 'email', 'activa')
     list_filter = ('activa',)

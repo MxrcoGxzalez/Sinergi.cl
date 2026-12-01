@@ -9,8 +9,10 @@ CLAVE = 'Clave-segura-123'
 
 
 class EstadoEnVivoTests(TestCase):
+    """Huellas de proyectos que usan los paneles para refrescarse solos."""
 
     def setUp(self):
+        """Crea usuarios de cada rol y dos obras, una propia y una ajena."""
         acme = Empresa.objects.create(razon_social='ACME')
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
@@ -21,6 +23,7 @@ class EstadoEnVivoTests(TestCase):
         self.ajena = Proyecto.objects.create(nombre='Obra Sur', cliente=self.otro_cli, empleado_encargado=self.otro_emp)
 
     def firmas(self, usuario):
+        """Inicia sesión con el usuario y devuelve sus huellas de proyectos."""
         self.client.force_login(usuario)
         r = self.client.get(reverse('proyectos:firmas'))
         self.assertEqual(r.status_code, 200)

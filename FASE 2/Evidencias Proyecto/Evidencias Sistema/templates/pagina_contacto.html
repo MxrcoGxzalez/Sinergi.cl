@@ -1,5 +1,7 @@
 {% extends "base_paginas.html" %}
+{# Página Contacto del sitio público: formulario que crea una solicitud (lead); usa base_paginas.html #}
 
+{# Título, descripción e identificador de la página para el menú #}
 {% block title %}Contacto | Sinergi - Engineering & Consultancy{% endblock %}
 {% block description %}Inicie su requerimiento técnico de ingeniería o Technical Due Diligence con Sinergi. Pedro Aguirre Cerda #885, Ñuñoa, Santiago de Chile.{% endblock %}
 {% block page_id %}contacto{% endblock %}
@@ -9,6 +11,7 @@
       {# HERO HEADER DE CONTACTO                                            #}
       {# ================================================================== #}
       <section class="relative min-h-[48svh] flex items-end overflow-hidden bg-ink-900 text-white">
+        {# Foto de fondo con degradados oscuros encima #}
         <img
           src="https://images.unsplash.com/photo-1541888946425-d0fbb186c5f9?auto=format&fit=crop&w=2400&q=88"
           alt="Ingeniería y faenas Sinergi"
@@ -17,6 +20,7 @@
         <div class="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/85 to-ink-900/40"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-ink-900/40"></div>
 
+        {# Lema, título y bajada del hero #}
         <div class="relative z-10 w-full max-w-shell mx-auto px-6 sm:px-10 lg:px-12 pb-14 pt-36 sm:pb-16">
           <div class="max-w-4xl">
             <div class="reveal flex items-center gap-3 mb-4">
@@ -41,6 +45,7 @@
       {# ================================================================== #}
       <section class="bg-white py-14 sm:py-18 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
+          {# Título y explicación del proceso de atención #}
           <div class="max-w-3xl reveal">
             <span class="font-mono text-xs uppercase tracking-[.2em] text-brick font-semibold">Proceso de Atención</span>
             <h2 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
@@ -51,6 +56,7 @@
             </p>
           </div>
 
+          {# Los tres pasos: contacto, evaluación técnica y activación de cuenta #}
           <div class="mt-10 grid gap-6 md:grid-cols-3">
             <div class="reveal rounded-2xl border border-ink/10 bg-paper p-6">
               <span class="font-mono text-xs font-bold text-brick uppercase">Paso 01 · Contacto Directo</span>
@@ -114,6 +120,7 @@
 
               {# Tarjeta de canales directos #}
               <div class="mt-6 rounded-3xl border border-ink/15 bg-white p-6 sm:p-7 shadow-sm space-y-6">
+                {# Dirección con enlace a Google Maps #}
                 <div class="flex items-start gap-4">
                   <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper text-brick">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -128,6 +135,7 @@
                   </div>
                 </div>
 
+                {# Correos de contacto #}
                 <div class="flex items-start gap-4 border-t border-ink/10 pt-5">
                   <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper text-brick">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -163,6 +171,7 @@
                 <input type="text" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
                 {# Trampa de tiempo firmada: detecta envíos automáticos instantáneos #}
                 <input type="hidden" name="ts" value="{{ form.ts.value }}">
+                {# Datos de la persona: nombre, empresa, correo y teléfono #}
                 <div class="grid gap-6 sm:grid-cols-2">
                   <div>
                     <label for="c-name" class="block font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold mb-2">
@@ -312,6 +321,7 @@
       const $ = (s, r = document) => r.querySelector(s);
 
       /* Manejo del formulario de contacto (Lead) */
+      {# Al enviar: frena el envío si faltan campos obligatorios; si no, muestra "Enviando..." #}
       const contactForm = $('#lead-contact-form');
       const statusMsg = $('#c-status');
 

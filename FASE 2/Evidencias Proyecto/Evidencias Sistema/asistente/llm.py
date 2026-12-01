@@ -17,11 +17,14 @@ logger = logging.getLogger(__name__)
 
 
 class LLMNoConfigurado(Exception):
+    """Error cuando falta configurar la clave del proveedor de IA."""
     pass
 
 
 class LLMError(Exception):
+    """Error al consultar al proveedor de IA; guarda el código HTTP si lo hay."""
     def __init__(self, mensaje, status=None):
+        """Guarda el mensaje y el código de estado HTTP."""
         super().__init__(mensaje)
         self.status = status
 

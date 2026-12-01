@@ -1,5 +1,7 @@
 {% extends "base_paginas.html" %}
+{# Página Quiénes Somos del sitio público; usa la base base_paginas.html #}
 
+{# Título, descripción e identificador de la página para el menú #}
 {% block title %}Nosotros | Sinergi - Engineering & Consultancy{% endblock %}
 {% block description %}Conozca a Sinergi: historia, valores, misión y visión de nuestra empresa de ingeniería y consultoría técnica. Desde 2006 en Santiago de Chile.{% endblock %}
 {% block page_id %}nosotros{% endblock %}
@@ -9,6 +11,7 @@
       {# HERO DE LA PÁGINA NOSOTROS                                         #}
       {# ================================================================== #}
       <section class="relative min-h-[58svh] flex items-end overflow-hidden bg-ink-900 text-white">
+        {# Foto de fondo con degradados oscuros encima #}
         <img
           src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2400&q=88"
           alt="Ingenieros coordinando obras y proyectos Sinergi"
@@ -17,6 +20,7 @@
         <div class="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/80 to-ink-900/40"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-ink-900/40"></div>
 
+        {# Lema, título y bajada del hero #}
         <div class="relative z-10 w-full max-w-shell mx-auto px-6 sm:px-10 lg:px-12 pb-14 pt-36 sm:pb-16">
           <div class="max-w-4xl">
             <div class="reveal flex items-center gap-3 mb-4">
@@ -43,6 +47,7 @@
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
           <div class="grid gap-12 lg:grid-cols-12 lg:gap-16 items-start">
             
+            {# Título de la historia #}
             <div class="lg:col-span-5 reveal">
               <span class="inline-block font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Nuestra Historia</span>
               <h2 class="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold leading-tight tracking-tight">
@@ -50,6 +55,7 @@
               </h2>
             </div>
 
+            {# Relato del origen de la empresa #}
             <div class="lg:col-span-7 reveal space-y-6 text-base sm:text-lg leading-relaxed text-ink/75 font-light">
               <p>
                 En 2006 nace en Chile Sinergi Ingeniería Ltda. Sus socios fundadores venían de la asesoría y consultoría técnica de ingeniería integral para entidades financieras, inversionistas, industria, retail y centros médicos.
@@ -72,6 +78,7 @@
       <section class="bg-plan py-24 sm:py-32 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
           
+          {# Dos tarjetas oscuras: misión y visión #}
           <div class="reveal grid gap-px overflow-hidden rounded-[2.5rem] bg-ink-800 shadow-2xl lg:grid-cols-2">
             
             {# Misión #}
@@ -113,6 +120,7 @@
       <section class="bg-white py-24 sm:py-32 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
           
+          {# Título e introducción de los valores #}
           <div class="max-w-2xl reveal">
             <span class="font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Principios Rectores</span>
             <h2 class="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight">
@@ -123,6 +131,7 @@
             </p>
           </div>
 
+          {# Tarjetas numeradas de los cuatro valores #}
           <div class="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             
             <div class="reveal border-t-2 border-ink/15 pt-6">
@@ -162,6 +171,7 @@
         </div>
       </section>
 
+      {# Banner final que invita a ir al formulario de contacto #}
       {% include '_banner_contacto.html' %}
     
 {% endblock %}

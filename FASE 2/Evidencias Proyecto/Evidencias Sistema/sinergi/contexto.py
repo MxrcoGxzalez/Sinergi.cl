@@ -14,6 +14,7 @@ def _version_css(nombre):
 
 
 def ajustes(request):
+    """Entrega a las plantillas los días del chat y las versiones de los CSS."""
     return {
         # Aviso en Peticiones & Chat: las conversaciones sin actividad se eliminan solas (proyectos.tasks.purgar_chats)
         'DIAS_CHAT': settings.DIAS_CHAT,

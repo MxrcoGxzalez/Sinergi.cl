@@ -9,17 +9,20 @@
   <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Mi perfil</h1>
   <p class="text-sm text-slate-500 mt-1">Tu cuenta, tu correo y la seguridad de tu acceso.</p>
 
+  {# Mensajes de éxito o error de la última acción #}
   <div class="mt-6">{% include '_mensajes.html' with form=None %}</div>
 
   <div class="grid gap-6 lg:grid-cols-3 items-start">
 
     {# FOTO #}
     <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm text-center">
+      {# Foto o iniciales, nombre, rol y usuario #}
       {% include '_avatar.html' with cuenta=user clases="w-28 h-28 text-3xl mx-auto" %}
       <h2 class="font-bold text-slate-900 mt-4 break-words">{{ user.get_full_name|default:user.username }}</h2>
       <p class="text-xs text-slate-500 mt-0.5">{{ user.get_role_display }}{% if user.empresa %} · {{ user.empresa }}{% endif %}</p>
       <p class="font-mono text-[11px] text-slate-400 mt-1 break-all">@{{ user.username }}</p>
 
+      {# Formulario para subir una foto nueva #}
       <form method="POST" enctype="multipart/form-data" class="mt-5 text-left space-y-2">
         {% csrf_token %}
         <input type="hidden" name="accion" value="foto">
@@ -30,6 +33,7 @@
         {% for error in foto_form.foto.errors %}<p class="text-[11px] text-red-700 font-semibold">{{ error }}</p>{% endfor %}
         <button type="submit" class="w-full px-4 py-2 text-xs bg-[#C52222] hover:bg-[#A71D1D] text-white font-semibold rounded shadow-sm uppercase tracking-wider">Subir foto</button>
       </form>
+      {# Botón para quitar la foto, solo si tiene una #}
       {% if user.foto %}
       <form method="POST" class="mt-2">
         {% csrf_token %}
@@ -39,10 +43,12 @@
       {% endif %}
     </section>
 
+    {# Columna derecha: 2FA, correo, datos y contraseña #}
     <div class="lg:col-span-2 space-y-6">
 
       {# 2FA: primero, es lo más importante para la seguridad #}
       <section class="bg-white border rounded-lg p-5 sm:p-6 shadow-sm {% if es_personal and not user.tiene_2fa %}border-[#C52222] ring-1 ring-[#C52222]/20{% else %}border-slate-200{% endif %}">
+        {# Título y etiqueta de estado del 2FA #}
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-slate-900">Verificación en dos pasos (2FA)</h2>
           {% if user.tiene_2fa %}
@@ -53,6 +59,7 @@
             <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-amber-50 text-amber-900 border border-amber-300">Recomendada</span>
           {% endif %}
         </div>
+        {# Con 2FA: opción de desactivarla; sin 2FA: explicación y botón para activarla #}
         {% if user.tiene_2fa %}
           <p class="text-sm text-slate-600 mt-2">Al iniciar sesión te pedimos tu contraseña y el código de 6 dígitos de tu app de autenticación.</p>
           <details class="mt-4">
@@ -82,6 +89,7 @@
             {% endif %}
           {% endif %}
         </div>
+        {# Correo actual y botón de verificación; sin correo, cómo registrarlo #}
         {% if user.email %}
           <p class="font-mono text-sm text-slate-800 mt-2 break-all">{{ user.email }}</p>
           {% if not user.email_verificado %}
@@ -104,6 +112,7 @@
       {# DATOS #}
       <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm">
         <h2 class="font-bold text-slate-900">Datos de la cuenta</h2>
+        {# Formulario si el rol puede editar sus datos; si no, solo lectura #}
         {% if datos_form %}
           <form method="POST" class="mt-4 space-y-4">
             {% csrf_token %}
@@ -126,6 +135,7 @@
       {# CONTRASEÑA #}
       <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm">
         <h2 class="font-bold text-slate-900">Contraseña</h2>
+        {# Formulario de cambio de clave; los clientes la piden al administrador #}
         {% if clave_form %}
           <form method="POST" class="mt-4 space-y-4">
             {% csrf_token %}

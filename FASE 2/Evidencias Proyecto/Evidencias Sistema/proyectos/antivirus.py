@@ -17,6 +17,7 @@ BLOQUE = 64 * 1024
 
 
 class AntivirusNoDisponible(Exception):
+    """Error cuando ClamAV no responde o da una respuesta inesperada."""
     pass
 
 

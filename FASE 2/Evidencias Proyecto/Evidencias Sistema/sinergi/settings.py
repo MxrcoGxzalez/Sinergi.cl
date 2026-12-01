@@ -21,6 +21,7 @@ from celery.schedules import crontab
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# Archivos subidos (documentos de obra y fotos de perfil)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -38,6 +39,7 @@ AUTHENTICATION_BACKENDS = [
 env = environ.Env()
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
+# Clave secreta y modo depuración, leídos del .env
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env.bool('DEBUG', default=False)
 # Producción con la clave de ejemplo = sesiones y tokens falsificables: se niega a arrancar
@@ -81,6 +83,7 @@ CLAMAV_HOST = env('CLAMAV_HOST', default='clamav')
 CLAMAV_PORT = env.int('CLAMAV_PORT', default=3310)
 CLAMAV_TIMEOUT = env.int('CLAMAV_TIMEOUT', default=30)
 
+# Celery: cola de tareas en Redis
 CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='redis://redis:6379/0')
 CELERY_TASK_IGNORE_RESULT = True  # ninguna tarea devuelve un resultado que se lea (el estado del ZIP vive en la caché)
 # True = las tareas se ejecutan en el mismo proceso (sin worker ni Redis); en Docker siempre False
@@ -187,6 +190,7 @@ INSTALLED_APPS = [
     'asistente',
 ]
 
+# Middleware (el último agrega CSP y Permissions-Policy)
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -201,6 +205,7 @@ if DEBUG:
     # Desarrollo: aplica migraciones nuevas aunque el contenedor ya esté corriendo (ver sinergi/desarrollo.py)
     MIDDLEWARE.insert(0, 'sinergi.desarrollo.migraciones_automaticas')
 
+# Rutas principales y plantillas
 ROOT_URLCONF = 'sinergi.urls'
 
 TEMPLATES = [

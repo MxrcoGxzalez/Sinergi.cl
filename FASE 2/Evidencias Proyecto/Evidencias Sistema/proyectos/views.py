@@ -1,3 +1,4 @@
+"""Vistas de proyectos, solicitudes, peticiones, control de obra y descargas."""
 import logging
 import os
 import uuid
@@ -36,6 +37,7 @@ MAX_SOLICITUDES_PORTAL = 5
 
 
 def _proyectos_editables(usuario):
+    """Proyectos activos que el usuario puede editar (admin todos, empleado los suyos)."""
     if usuario.role == 'ADMIN':
         return Proyecto.objects.activos()
     if usuario.role == 'EMPLEADO':
@@ -55,11 +57,13 @@ def a_pestana(tab):
 
 
 def _volver_panel(usuario):
+    """Vuelve a la pestaña de proyectos que corresponde al rol del usuario."""
     return a_pestana('supervision-hitos' if usuario.role == 'ADMIN' else 'proyectos')
 
 
 @login_required(login_url='login')
 def crear_proyecto(request):
+    """Registra un proyecto nuevo, opcionalmente desde una solicitud (personal)."""
     if request.user.role not in STAFF_SINERGI:
         raise PermissionDenied
 
@@ -108,6 +112,7 @@ def crear_proyecto(request):
 
 @login_required(login_url='login')
 def editar_proyecto(request, proyecto_id):
+    """Edita un proyecto y anota el cambio de estado si lo hubo."""
     proyecto = get_object_or_404(_proyectos_editables(request.user), id=proyecto_id)
     form = ProyectoForm(request.POST or None, instance=proyecto, usuario=request.user)
     if request.method == 'POST' and form.is_valid():
@@ -133,6 +138,7 @@ ARCHIVABLES = {'proyecto': (Proyecto, 'supervision-hitos'), 'solicitud': (Solici
 
 
 def _solo_admin(usuario):
+    """Corta con PermissionDenied si el usuario no es admin."""
     if usuario.role != 'ADMIN':
         raise PermissionDenied
 
@@ -140,6 +146,7 @@ def _solo_admin(usuario):
 @login_required(login_url='login')
 @require_POST
 def gestionar_archivo(request, tipo, pk, accion):
+    """Archiva, restaura o elimina definitivamente un proyecto o solicitud (solo admin)."""
     _solo_admin(request.user)
     if tipo not in ARCHIVABLES:
         raise Http404
@@ -173,6 +180,7 @@ def gestionar_archivo(request, tipo, pk, accion):
 # Portal: cliente con cuenta solicita -> PENDIENTE -> el admin registra el proyecto directo.
 
 def _volver_solicitudes():
+    """Vuelve al panel en la pestaña de solicitudes de proyectos."""
     return a_pestana('solicitudes-proyectos')
 
 
@@ -212,6 +220,7 @@ def solicitar_proyecto(request):
 @login_required(login_url='login')
 @transaction.atomic
 def asignar_cliente_solicitud(request, solicitud_id):
+    """Aprueba una solicitud web asignándole un cliente nuevo o existente (solo admin)."""
     _solo_admin(request.user)
     solicitud = get_object_or_404(SolicitudProyecto.objects.activos(), id=solicitud_id,
                                   estado=SolicitudProyecto.PENDIENTE, origen=SolicitudProyecto.WEB)
@@ -250,6 +259,7 @@ def asignar_cliente_solicitud(request, solicitud_id):
 @login_required(login_url='login')
 @require_POST
 def rechazar_solicitud(request, solicitud_id):
+    """Rechaza una solicitud pendiente con una nota interna (solo admin)."""
     _solo_admin(request.user)
     solicitud = get_object_or_404(SolicitudProyecto.objects.activos(), id=solicitud_id, estado=SolicitudProyecto.PENDIENTE)
     solicitud.nota_admin = request.POST.get('nota', '').strip()[:1000]
@@ -265,6 +275,7 @@ def rechazar_solicitud(request, solicitud_id):
 # Los mensajes nuevos llegan sin recargar: la conversación consulta `mensajes_peticion` cada pocos segundos.
 
 def peticiones_visibles(usuario):
+    """Peticiones que el usuario puede ver según su rol (sin proyectos archivados)."""
     qs = Peticion.objects.filter(Q(proyecto__isnull=True) | Q(proyecto__archivado_en__isnull=True))
     if usuario.role == 'CLIENTE':
         return qs.filter(cliente=usuario)
@@ -314,6 +325,7 @@ def _bandeja(usuario):
 @ventana_interna
 @login_required(login_url='login')
 def nueva_peticion(request):
+    """Abre una petición nueva con su primer mensaje."""
     initial = {}
     for campo in ('proyecto', 'tipo', 'asunto'):
         if request.GET.get(campo):
@@ -347,6 +359,7 @@ def nueva_peticion(request):
 @ventana_interna
 @login_required(login_url='login')
 def detalle_peticion(request, peticion_id):
+    """Muestra la conversación de una petición y recibe mensajes nuevos."""
     peticion = get_object_or_404(peticiones_visibles(request.user).select_related('proyecto', 'cliente__empresa'), id=peticion_id)
     es_cliente = request.user.role == 'CLIENTE'
 
@@ -395,6 +408,7 @@ def mensajes_peticion(request, peticion_id):
     cambiados = visibles.filter(id__lte=desde, actualizado_en__gt=cambios) if cambios else []
 
     def autor(m):
+        """Nombre que se muestra como autor del mensaje."""
         cuenta = peticion.cliente if m.de_cliente else m.autor
         if not cuenta:
             return 'Usuario eliminado'
@@ -402,6 +416,7 @@ def mensajes_peticion(request, peticion_id):
         return nombre if m.de_cliente else f'{nombre} · Sinergi'
 
     def datos(m):
+        """Datos del mensaje en formato JSON para el chat."""
         mio = m.es_de(request.user) and not m.eliminado_en
         return {
             'id': m.id, 'texto': '' if m.eliminado_en else m.texto, 'autor': autor(m), 'interno': m.interno,
@@ -437,6 +452,7 @@ def _mensajes_visibles(peticion, usuario):
 
 
 def _mensaje_visible(request, mensaje_id):
+    """Mensaje que el usuario puede ver, o 404."""
     qs = MensajePeticion.objects.select_related('peticion').filter(peticion__in=peticiones_visibles(request.user))
     if request.user.role == 'CLIENTE':
         qs = qs.filter(interno=False)
@@ -444,6 +460,7 @@ def _mensaje_visible(request, mensaje_id):
 
 
 def _respuesta(error):
+    """Respuesta JSON de éxito o error (400) para las acciones del chat."""
     return JsonResponse({'ok': not error, 'error': error}, status=400 if error else 200)
 
 
@@ -549,15 +566,18 @@ ETAPAS = {'fase': Fase, 'subfase': Subfase}
 
 
 def _volver_control(proyecto_id):
+    """Vuelve a la página de control de obra del proyecto."""
     return redirect('proyectos:control', proyecto_id)
 
 
 def _siguiente_orden(hermanas):
+    """Número de orden para agregar una etapa al final de sus hermanas."""
     return (hermanas.aggregate(m=Max('orden'))['m'] or 0) + 1
 
 
 @login_required(login_url='login')
 def control_proyecto(request, proyecto_id):
+    """Página de control de obra con las fases y subfases del proyecto."""
     proyecto = get_object_or_404(
         _proyectos_editables(request.user).select_related('cliente__empresa', 'empresa', 'empleado_encargado'),
         id=proyecto_id)
@@ -614,6 +634,7 @@ def diagrama_proyecto(request, proyecto_id):
 @ventana_interna
 @login_required(login_url='login')
 def fase_form(request, proyecto_id, fase_id=None):
+    """Crea o edita una fase del proyecto y recalcula el avance."""
     proyecto = get_object_or_404(_proyectos_editables(request.user), id=proyecto_id)
     fase = get_object_or_404(proyecto.fases, id=fase_id) if fase_id else None
     form = FaseForm(request.POST or None, instance=fase)
@@ -638,6 +659,7 @@ def fase_form(request, proyecto_id, fase_id=None):
 @ventana_interna
 @login_required(login_url='login')
 def subfase_form(request, fase_id, subfase_id=None):
+    """Crea o edita una subfase y recalcula el estado de su fase y el avance."""
     fase = get_object_or_404(Fase.objects.filter(proyecto__in=_proyectos_editables(request.user)).select_related('proyecto'),
                              id=fase_id)
     subfase = get_object_or_404(fase.subfases, id=subfase_id) if subfase_id else None
@@ -696,6 +718,7 @@ def accion_etapa(request, tipo, pk, accion):
 @login_required(login_url='login')
 @require_POST
 def cargar_fases_estandar(request, proyecto_id):
+    """Carga las fases estándar en un proyecto que aún no tiene fases."""
     proyecto = get_object_or_404(_proyectos_editables(request.user), id=proyecto_id)
     if not proyecto.fases.exists():
         proyecto.cargar_fases_estandar()
@@ -709,6 +732,7 @@ def cargar_fases_estandar(request, proyecto_id):
 # vuelve a pedir el panel y reemplaza solo las partes marcadas con data-vivo (ver _en_vivo.html).
 
 def proyectos_visibles(usuario):
+    """Proyectos que el usuario puede ver: los suyos si es cliente, si no los editables."""
     if usuario.role == 'CLIENTE':
         return Proyecto.objects.activos().filter(cliente=usuario)
     return _proyectos_editables(usuario)
@@ -787,10 +811,12 @@ def descargar_documento(request, ruta):
 # La tarea horaria limpiar_zips borra los ZIP de más de una hora.
 
 def clave_zip(token):
+    """Clave de caché con el estado de un ZIP."""
     return f'zip:{token}'
 
 
 def _dueno(usuario):
+    """Identifica al usuario por tabla e id, para saber quién pidió el ZIP."""
     return f'{usuario._meta.model_name}:{usuario.pk}'
 
 
@@ -816,6 +842,7 @@ def preparar_zip(request, proyecto_id):
 @login_required(login_url='login')
 @require_GET
 def descargar_zip(request, token):
+    """Informa el estado del ZIP o lo descarga cuando está listo (solo quien lo pidió)."""
     datos = cache.get(clave_zip(token))
     if not datos or datos['dueno'] != _dueno(request.user):
         raise Http404

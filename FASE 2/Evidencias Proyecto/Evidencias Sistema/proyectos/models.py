@@ -1,3 +1,4 @@
+"""Modelos de solicitudes, proyectos, fases, documentos, peticiones y registro de actividad."""
 import os
 import uuid
 from datetime import timedelta
@@ -24,10 +25,13 @@ ESPECIALIDADES = [
 # ==================== ARCHIVADO (papelera con borrado a los N días) ====================
 
 class ArchivableQuerySet(models.QuerySet):
+    """Consultas para separar registros activos, archivados y vencidos."""
     def activos(self):
+        """Registros no archivados."""
         return self.filter(archivado_en__isnull=True)
 
     def archivados(self):
+        """Registros archivados."""
         return self.filter(archivado_en__isnull=False)
 
     def vencidos(self):
@@ -48,19 +52,23 @@ class Archivable(models.Model):
         abstract = True
 
     def archivar(self, usuario):
+        """Archiva el registro anotando la fecha y quién lo hizo."""
         self.archivado_en, self.archivado_por = timezone.now(), usuario
         self.save(update_fields=['archivado_en', 'archivado_por'])
 
     def restaurar(self):
+        """Saca el registro del archivo."""
         self.archivado_en, self.archivado_por = None, None
         self.save(update_fields=['archivado_en', 'archivado_por'])
 
     @property
     def eliminacion_programada(self):
+        """Fecha en que se eliminará el registro archivado (None si está activo)."""
         return self.archivado_en + timedelta(days=settings.DIAS_ARCHIVO) if self.archivado_en else None
 
     @property
     def dias_para_eliminar(self):
+        """Días que faltan para la eliminación automática (None si está activo)."""
         return max(0, (self.eliminacion_programada - timezone.now()).days) if self.archivado_en else None
 
     def eliminar_definitivamente(self, request=None, detalle=''):
@@ -122,9 +130,11 @@ class SolicitudProyecto(Archivable):
 
     @property
     def codigo(self):
+        """Código visible de la solicitud (SOL-id)."""
         return f'SOL-{self.id}'
 
     def marcar_revisada(self, estado, admin):
+        """Fija el nuevo estado y anota quién la revisó y cuándo (sin guardar)."""
         self.estado = estado
         self.revisada_por = admin
         self.fecha_revision = timezone.now()
@@ -138,12 +148,14 @@ class SolicitudProyecto(Archivable):
         return datos
 
     def __str__(self):
+        """Código, empresa y estado de la solicitud."""
         return f"{self.codigo} {self.empresa} ({self.get_estado_display()})"
 
 
 # ==================== PROYECTOS ====================
 
 class Proyecto(Archivable):
+    """Obra de un cliente, con encargado, fases, avance y datos de portafolio."""
     ESTADOS = [('En Curso', 'En Curso'), ('Pausado', 'Pausado'), ('Finalizado', 'Finalizado')]
 
     nombre = models.CharField(max_length=200, verbose_name="Nombre del Proyecto")
@@ -218,21 +230,26 @@ class Proyecto(Archivable):
 
     @property
     def codigo(self):
+        """Código visible del proyecto (SNG-id)."""
         return f'SNG-{self.id}'
 
     @property
     def es_nuevo(self):
+        """True si el proyecto se creó hace menos de 7 días."""
         return self.creado_en >= timezone.now() - timedelta(days=7)
 
     @classmethod
     def portafolio_publico(cls):
+        """Proyectos activos y finalizados publicados en el portafolio web."""
         return cls.objects.activos().filter(en_portafolio=True, estado='Finalizado').order_by('-portafolio_publicado_en')
 
     @property
     def visible_en_portafolio(self):
+        """True si el proyecto se muestra en el portafolio público."""
         return self.en_portafolio and self.estado == 'Finalizado' and not self.archivado_en
 
     def save(self, *args, **kwargs):
+        """Acota el avance a 0-100 (100 si está finalizado) y toma la empresa del cliente."""
         self.porcentaje_avance = max(0, min(100, int(self.porcentaje_avance or 0)))
         if self.estado == 'Finalizado':
             self.porcentaje_avance = 100
@@ -241,6 +258,7 @@ class Proyecto(Archivable):
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
+        """Borra el proyecto junto con los archivos físicos de sus documentos."""
         # Elimina también los archivos físicos de la obra
         for doc in self.documentos.all():
             doc.archivo.delete(save=False)
@@ -269,6 +287,7 @@ class Proyecto(Archivable):
         self.registrar_avance(autor, comentario)
 
     def cambio_de_estado(self, autor):
+        """Recalcula el avance y anota en la bitácora el nuevo estado."""
         self.recalcular_avance(autor, f'Estado del proyecto: {self.estado}')
 
     def cargar_fases_estandar(self):
@@ -277,6 +296,7 @@ class Proyecto(Archivable):
             self.fases.create(nombre=nombre, orden=orden)
 
     def __str__(self):
+        """Nombre del proyecto con su empresa o cliente."""
         return f"{self.nombre} ({self.empresa or self.cliente.username})"
 
 
@@ -321,6 +341,7 @@ class Etapa(models.Model):
         ordering = ['orden', 'id']
 
     def save(self, *args, **kwargs):
+        """Registra o limpia la fecha de completado según el estado."""
         if self.estado == self.COMPLETADA and not self.completada_en:
             self.completada_en = timezone.now()
         elif self.estado != self.COMPLETADA:
@@ -328,10 +349,12 @@ class Etapa(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
+        """Nombre de la etapa."""
         return self.nombre
 
 
 class Fase(Etapa):
+    """Fase de un proyecto; su avance sale de sus subfases."""
     proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='fases')
     fecha_inicio = models.DateField(null=True, blank=True, verbose_name='Inicio planificado')
     fecha_termino = models.DateField(null=True, blank=True, verbose_name='Término planificado')
@@ -364,6 +387,7 @@ class Fase(Etapa):
 
 
 class Subfase(Etapa):
+    """Tarea dentro de una fase del proyecto."""
     fase = models.ForeignKey(Fase, on_delete=models.CASCADE, related_name='subfases')
     fecha_limite = models.DateField(null=True, blank=True, verbose_name='Fecha límite')
 
@@ -372,15 +396,18 @@ class Subfase(Etapa):
 
     @property
     def proyecto(self):
+        """Proyecto al que pertenece la subfase (a través de su fase)."""
         return self.fase.proyecto
 
 
 def ruta_documento(instance, filename):
+    """Ruta aleatoria donde se guarda un documento subido."""
     # Nombre aleatorio: impide adivinar URLs, sobrescribir archivos o inyectar rutas con el nombre original.
     return f"documentos_obras/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
 
 
 class Documento(models.Model):
+    """Archivo adjunto a un proyecto, revisado por el antivirus al subirse."""
     proyecto = models.ForeignKey(Proyecto, on_delete=models.CASCADE, related_name='documentos')
     nombre_archivo = models.CharField(max_length=150, verbose_name="Nombre/Descripción")
     archivo = models.FileField(upload_to=ruta_documento, validators=[validar_sin_virus])
@@ -389,6 +416,7 @@ class Documento(models.Model):
     subido_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
 
     def __str__(self):
+        """Rótulo del documento con el nombre del proyecto."""
         return f"{self.nombre_archivo} - {self.proyecto.nombre}"
 
     @property
@@ -442,9 +470,11 @@ class Peticion(models.Model):
 
     @property
     def codigo(self):
+        """Código visible de la petición (PET-id)."""
         return f'PET-{self.id}'
 
     def marcar_leida(self, usuario):
+        """Marca la conversación como leída por el lado del usuario si hay mensajes nuevos."""
         # Solo escribe si el otro lado mandó algo después de la última marca: el chat consulta cada 4 s y la
         # marca anterior ya cubre todo lo leído ("Leído ✓" y no leídas dan lo mismo, sin un UPDATE por consulta)
         es_cliente = usuario.role == 'CLIENTE'
@@ -474,6 +504,7 @@ class Peticion(models.Model):
         self.marcar_leida(usuario)
 
     def __str__(self):
+        """Código y asunto de la petición."""
         return f"{self.codigo} {self.asunto}"
 
 
@@ -524,10 +555,12 @@ class MensajePeticion(models.Model):
 
     @property
     def editable_hasta(self):
+        """Hasta cuándo el autor puede editar el mensaje."""
         return self.fecha + timedelta(minutes=self.EDITAR_MINUTOS)
 
     @property
     def eliminable_hasta(self):
+        """Hasta cuándo el autor puede eliminar el mensaje para todos."""
         return self.fecha + timedelta(hours=self.ELIMINAR_HORAS)
 
 
@@ -561,6 +594,7 @@ class RegistroActividad(models.Model):
 
     @classmethod
     def anotar(cls, accion, objeto, detalle='', request=None):
+        """Crea un registro con el usuario o cliente del request y su IP."""
         usuario = request.user if request and request.user.is_authenticated else None
         es_cliente = usuario is not None and usuario.role == 'CLIENTE'
         return cls.objects.create(
@@ -571,4 +605,5 @@ class RegistroActividad(models.Model):
         )
 
     def __str__(self):
+        """Fecha, usuario, acción y objeto del registro."""
         return f"{self.fecha:%Y-%m-%d %H:%M} {self.usuario_nombre} {self.accion} {self.objeto}"

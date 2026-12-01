@@ -1,3 +1,4 @@
+"""Modelos de empresas, personal Sinergi y clientes (dos tablas de usuarios)."""
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.validators import UnicodeUsernameValidator
@@ -36,10 +37,12 @@ class Empresa(models.Model):
     creada_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """Orden por razón social y razón social única sin importar mayúsculas."""
         ordering = ['razon_social']
         constraints = [models.UniqueConstraint(Lower('razon_social'), name='empresa_razon_social_unica')]
 
     def __str__(self):
+        """Muestra la razón social."""
         return self.razon_social
 
 
@@ -65,10 +68,12 @@ class Perfil(models.Model):
     totp_ultimo_paso = models.PositiveBigIntegerField(default=0, editable=False)  # anti reutilización de códigos
 
     class Meta:
+        """Modelo abstracto: sus campos se copian en cada tabla de usuarios."""
         abstract = True
 
     @property
     def tiene_2fa(self):
+        """True si la cuenta tiene el 2FA activado."""
         return bool(self.totp_secreto)
 
     @property
@@ -82,6 +87,7 @@ class Perfil(models.Model):
 
     @property
     def foto_url(self):
+        """URL protegida de la foto de perfil, o vacío si no tiene."""
         return reverse('foto_perfil', args=[self.foto.name.rsplit('/', 1)[-1]]) if self.foto else ''
 
 
@@ -101,6 +107,7 @@ class CustomUser(Perfil, AbstractUser):
     )
 
     class Meta(AbstractUser.Meta):
+        """Nombres en el admin y regla de que en esta tabla solo hay personal."""
         verbose_name = 'Personal Sinergi'
         verbose_name_plural = 'Personal Sinergi'
         # Regla "rol = tabla": aquí solo hay personal, garantizado por la base de datos
@@ -108,6 +115,7 @@ class CustomUser(Perfil, AbstractUser):
                                               name='personal_rol_valido')]
 
     def save(self, *args, **kwargs):
+        """Ajusta rol y acceso a /admin/ según sea superusuario, y guarda."""
         # Separación de privilegios:
         # - Superusuario Django: único con acceso a /admin/. También es ADMIN de la página.
         # - Admin de la empresa (role ADMIN): administra la página, NUNCA entra a /admin/.
@@ -120,14 +128,18 @@ class CustomUser(Perfil, AbstractUser):
 
     @property
     def es_admin(self):
+        """True si la cuenta tiene rol ADMIN."""
         return self.role == 'ADMIN'
 
     def __str__(self):
+        """Muestra el usuario y su rol."""
         return f"{self.username} - {self.get_role_display()}"
 
 
 class ClienteManager(BaseUserManager):
+    """Manager que crea clientes con la contraseña en hash."""
     def create_user(self, username, password=None, **campos):
+        """Crea y guarda un cliente (sin contraseña queda inutilizable)."""
         cliente = self.model(username=username, **campos)
         cliente.set_password(password)  # sin contraseña: queda inutilizable (no puede entrar)
         cliente.save(using=self._db)
@@ -162,24 +174,31 @@ class Cliente(Perfil, AbstractBaseUser):
     es_admin = False
 
     class Meta:
+        """Nombres en el admin y orden por usuario."""
         verbose_name = 'Cliente'
         verbose_name_plural = 'Clientes'
         ordering = ['username']
 
     def get_role_display(self):
+        """Nombre del rol del cliente."""
         return 'Cliente'
 
     def get_full_name(self):
+        """Nombre y apellido del cliente."""
         return f'{self.first_name} {self.last_name}'.strip()
 
     def get_short_name(self):
+        """Nombre de pila del cliente."""
         return self.first_name
 
     def has_perm(self, perm, obj=None):
+        """Los clientes no tienen permisos de Django."""
         return False
 
     def has_module_perms(self, app_label):
+        """Los clientes no acceden a ningún módulo de Django Admin."""
         return False
 
     def __str__(self):
+        """Muestra el usuario y su empresa, si tiene."""
         return f"{self.username} ({self.empresa})" if self.empresa_id else self.username

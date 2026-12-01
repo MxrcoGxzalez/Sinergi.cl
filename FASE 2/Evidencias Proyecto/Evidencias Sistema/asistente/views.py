@@ -1,3 +1,4 @@
+"""API del chatbot de clientes: recibe preguntas y responde con el modelo de IA."""
 from rest_framework import status
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
@@ -16,9 +17,11 @@ CLAVE_SESION = 'asistente_historial'
 
 
 class EsCliente(BasePermission):
+    """Permiso que deja usar el asistente solo a clientes autenticados."""
     message = 'El asistente está disponible solo para clientes.'
 
     def has_permission(self, request, view):
+        """True si el usuario inició sesión y es cliente."""
         return request.user.is_authenticated and request.user.role == 'CLIENTE'
 
 
@@ -33,6 +36,7 @@ class ChatClienteAPI(APIView):
     permission_classes = [EsCliente]
 
     def post(self, request):
+        """Valida la pregunta, aplica el límite y responde con el modelo usando el historial."""
         mensaje = str(request.data.get('mensaje', '')).strip()
         if not mensaje:
             return Response({'detail': 'Escribe una pregunta.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -63,5 +67,6 @@ class ChatClienteAPI(APIView):
         return Response({'respuesta': respuesta})
 
     def delete(self, request):
+        """Borra el historial de la sesión para reiniciar la conversación."""
         request.session.pop(CLAVE_SESION, None)
         return Response(status=status.HTTP_204_NO_CONTENT)

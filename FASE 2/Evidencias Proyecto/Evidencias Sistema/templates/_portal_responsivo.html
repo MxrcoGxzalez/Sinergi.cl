@@ -4,8 +4,10 @@
      - Formularios de subida (form[data-subida]): animación de carga mientras se sube y el antivirus analiza.
      - Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP.
      - Pestañas (switchTab), obra elegida (selectProject) y pestaña inicial (?tab=). {% endcomment %}
+{# Fondo oscuro detrás del menú lateral abierto en móvil #}
 <div id="portal-menu-fondo" class="portal-menu-fondo" hidden></div>
 
+{# Funciones globales de pestañas y obra elegida (las llaman los onclick de los paneles) #}
 <script>
   // Pestañas del panel: muestra la sección elegida y marca su botón en el menú lateral
   function switchTab(targetView, element) {
@@ -29,8 +31,10 @@
   if (tabInicial) switchTab(tabInicial, document.querySelector(`.nav-btn[onclick*="'${CSS.escape(tabInicial)}'"]`));
 </script>
 
+{# Menú móvil, subidas con animación, descargas y etiquetas de tablas responsivas #}
 <script>
   (() => {
+    {# Abre y cierra el menú lateral en móvil (botón, fondo, Esc y al pasar a escritorio) #}
     const menu = document.getElementById('portal-menu');
     const boton = document.getElementById('portal-menu-boton');
     const fondo = document.getElementById('portal-menu-fondo');
@@ -71,6 +75,7 @@
 
     // Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP.
     // Eventos delegados en document: las listas se reemplazan solas con el estado en vivo (_en_vivo.html).
+    {# Casillas de una obra y conteo de seleccionados en su barra de descargas #}
     const casillas = (id) => [...document.querySelectorAll(`input[data-descarga][data-proyecto="${id}"]`)];
     const contarSeleccion = (id) => {
       const barra = document.querySelector(`form[data-descargas="${id}"]`);
@@ -83,6 +88,7 @@
       todos.indeterminate = marcadas > 0 && marcadas < todas.length;
     };
     const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+    {# "Seleccionar todos" marca o desmarca todas; cada casilla actualiza el conteo #}
     document.addEventListener('change', (e) => {
       if (e.target.matches('[data-descarga-todos]')) {
         const id = e.target.closest('form').dataset.descargas;
@@ -92,6 +98,7 @@
         contarSeleccion(e.target.dataset.proyecto);
       }
     });
+    {# "Descargar seleccionados": baja cada archivo marcado por separado #}
     document.addEventListener('click', async (e) => {
       const boton = e.target.closest('[data-descargar-seleccion]');
       if (!boton) return;
@@ -106,6 +113,7 @@
       }
       boton.disabled = false;
     });
+    {# "Descargar todo (ZIP)": pide armar el ZIP, consulta su avance cada 1 s y lo descarga al estar listo #}
     document.addEventListener('submit', async (e) => {
       const form = e.target.closest('form[data-descargas]');
       if (!form) return;
@@ -134,6 +142,7 @@
       }
     });
 
+    {# Copia el título de cada columna a sus celdas (data-label) para verlas como tarjetas en celular #}
     document.querySelectorAll('.tabla-responsive').forEach((tabla) => {
       const titulos = [...tabla.querySelectorAll('thead th')].map((th) => th.textContent.trim());
       tabla.querySelectorAll('tbody tr').forEach((fila) => {

@@ -1,3 +1,4 @@
+"""Configuración de Celery para el proyecto (tareas en segundo plano)."""
 import os
 from celery import Celery
 

@@ -1,6 +1,8 @@
 {% extends 'base_panel.html' %}
 {% load static %}
+{# Panel de Ingeniería del empleado: obras asignadas, control documental y peticiones #}
 {% block title %}Sinergi — Panel de Empresa{% endblock %}
+{# Barra superior con botón de menú móvil #}
 {% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Ingeniería' menu=True %}
 {% endblock %}
 {% block menu %}
@@ -44,26 +46,31 @@
         </button>
       </nav>
 
+      {# Pie del menú lateral #}
       <div class="mt-auto pt-4 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
         <p class="font-semibold text-slate-700">Mesa Técnica Operativa</p>
         <p>Gestión de avance y control documental</p>
       </div>
 {% endblock %}
 {% block contenido %}
+      {# Avisos del sistema y errores de formularios #}
       {% include '_mensajes.html' %}
 
+      {# Pestaña "Inicio": saludo, obras asignadas, resumen y accesos rápidos #}
       {% include '_inicio.html' with pestana='proyectos' %}
 
       {# ======================================================== #}
       {# VISTA 1: MI PERFIL Y PERMISOS                            #}
       {# ======================================================== #}
       <section id="view-perfil" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Perfil Operativo</h1>
           <p class="text-sm text-slate-500 mt-1">Datos del operador técnico registrados por la administración de Sinergi.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {# Tarjeta con los datos de la cuenta del operador #}
           <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <span>Datos del Operador</span>
@@ -100,6 +107,7 @@
       {# VISTA 2: PROYECTOS ASIGNADOS                             #}
       {# ======================================================== #}
       <section id="view-proyectos" class="tab-content hidden space-y-6">
+        {# Título, filtros por estado y botón para registrar proyecto #}
         <div class="pb-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Proyectos Asignados</h1>
@@ -136,6 +144,7 @@
         {# Detalle técnico por proyecto #}
         {% for proyecto in proyectos %}
         <div data-id="{{ proyecto.id }}" data-vivo="detalle-{{ proyecto.id }}" class="p-detail bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-6 {% if not forloop.first %}hidden{% endif %}">
+          {# Cabecera: datos de la obra y acciones (control, editar, finalizar o portafolio) #}
           <div class="flex flex-col xl:flex-row xl:items-center justify-between pb-4 border-b border-slate-200 gap-3">
             <div class="min-w-0 break-words">
               <span class="font-mono text-xs text-sinergi-blue font-bold">CONTROL DE OBRA</span>
@@ -162,6 +171,7 @@
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
+            {# Barra de avance general y fases de la obra #}
             <div class="xl:col-span-2 space-y-6">
               <div>
                 <div class="flex justify-between items-end mb-1.5 text-xs">
@@ -181,7 +191,9 @@
             <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 space-y-4 h-fit">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Ficha de la Obra</h3>
               {% include '_ficha_proyecto.html' %}
+              {# Últimas actualizaciones de avance #}
               {% include '_bitacora.html' %}
+              {# Atajo a la pestaña de documentos #}
               <button onclick="switchTab('documentos', document.getElementById('nav-documentos'))" class="w-full text-center text-xs bg-sinergi-blue text-white px-3 py-2 rounded font-semibold">
                 Ir a Documentos &rarr;
               </button>
@@ -190,6 +202,7 @@
         </div>
         {% endfor %}
         {% else %}
+        {# Aviso cuando no tiene obras asignadas #}
         <div class="bg-white border border-slate-200 rounded-lg p-10 text-center text-slate-500">
           <p class="font-semibold text-sm">No tiene obras asignadas bajo su responsabilidad en este momento.</p>
         </div>
@@ -200,11 +213,13 @@
       {# VISTA 3: VERIFICACIÓN DOCUMENTAL                         #}
       {# ======================================================== #}
       <section id="view-documentos" class="tab-content hidden space-y-6">
+        {# Título de la sección #}
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Verificación y Control Documental</h1>
           <p class="text-sm text-slate-500 mt-1">Descarga y revisa la planimetría de clientes, solicita subsanaciones o publica entregables oficiales.</p>
         </div>
 
+        {# Una tarjeta por obra: documentos con descargas y formulario de subida #}
         {% for proyecto in proyectos %}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div data-vivo="docs-cabecera-{{ proyecto.id }}" class="bg-slate-50 px-5 py-4 border-b border-slate-200">
@@ -219,6 +234,7 @@
             <div data-vivo="docs-{{ proyecto.id }}" class="divide-y divide-slate-100 border border-slate-200 rounded-md overflow-hidden bg-white">
               {% if proyecto.documentos.all %}{% include '_descargas.html' %}{% endif %}
               {% for doc in proyecto.documentos.all %}
+              {# Fila del documento en modo empleado (descargar, observar y eliminar) #}
               {% include '_fila_documento.html' with rol='empleado' %}
               {% empty %}
               <div class="p-4 text-center text-xs text-slate-500 italic">No se han emitido planos ni memorias a esta obra aún.</div>
@@ -254,13 +270,16 @@
       {# VISTA 4: PETICIONES & CHAT                               #}
       {# ======================================================== #}
       <section id="view-chat" class="tab-content hidden space-y-6">
+        {# Bandeja de peticiones agrupada por proyecto #}
         {% include '_peticiones.html' %}
       </section>
 
 {% endblock %}
 {% block final %}
+  {# Modal para observar un documento y pedir corrección al cliente #}
   {% include '_modal_observar.html' %}
 
+  {# Filtra las tarjetas de proyectos por estado y marca el botón activo #}
   <script>
     function filterProjects(status, btnElement) {
       document.querySelectorAll('.p-filter').forEach(b => b.classList.toggle('p-filter-active', b === btnElement));

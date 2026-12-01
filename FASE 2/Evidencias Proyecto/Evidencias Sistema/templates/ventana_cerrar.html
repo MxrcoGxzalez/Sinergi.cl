@@ -7,7 +7,9 @@
   <title>Guardado | Sinergi</title>
 </head>
 <body>
+  {# Destino guardado como JSON para que la ventana lo lea #}
   {{ destino|json_script:"ventana-destino" }}
+  {# Si la página no está en una ventana sobrepuesta, va directo al destino #}
   <script>
     if (window.top === window.self) location.replace(JSON.parse(document.getElementById('ventana-destino').textContent));
   </script>

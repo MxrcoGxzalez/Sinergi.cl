@@ -1,3 +1,4 @@
+"""Pruebas de solicitudes, archivado, peticiones, chat, control de obra, portafolio y antivirus."""
 import tempfile
 import time
 from datetime import timedelta
@@ -19,6 +20,7 @@ CLAVE = 'Clave-segura-123'
 
 
 def empresa(nombre):
+    """Devuelve la empresa con ese nombre, creándola si no existe."""
     return Empresa.objects.get_or_create(razon_social=nombre)[0]
 
 
@@ -32,11 +34,13 @@ class SolicitudesTests(TestCase):
     """Flujo: formulario público -> PENDIENTE -> admin asigna cliente -> APROBADA -> proyecto."""
 
     def setUp(self):
+        """Limpia la caché y crea un admin y un empleado."""
         cache.clear()  # límites de envío por IP
         self.admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO')
 
     def enviar(self, **extra):
+        """Envía el formulario público de contacto como si llevara 10 s abierto."""
         ts = signing.dumps(time.time() - 10, salt='contacto-ts')  # simula 10 s llenando el formulario
         return self.client.post(reverse('contacto'), {**DATOS_CONTACTO, 'ts': ts, **extra})
 
@@ -113,6 +117,7 @@ class SolicitudesTests(TestCase):
 
 
 class ClienteSinSubidaTests(TestCase):
+    """El cliente no puede subir documentos desde su panel."""
     def test_cliente_no_puede_subir_documentos(self):
         cliente = Cliente.objects.create_user('cli', password='x', empresa=empresa('ACME'))
         p = Proyecto.objects.create(nombre='Obra', cliente=cliente)
@@ -128,6 +133,7 @@ class ArchivadoTests(TestCase):
     """Archivar -> restaurar o eliminar (manual con código, o automático a los 60 días)."""
 
     def setUp(self):
+        """Crea usuarios y una obra, e inicia sesión como admin."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
@@ -135,6 +141,7 @@ class ArchivadoTests(TestCase):
         self.client.force_login(self.admin)
 
     def url(self, accion, tipo='proyecto', pk=None):
+        """URL para archivar, restaurar o eliminar un proyecto o una solicitud."""
         return reverse('proyectos:archivo', args=[tipo, pk or self.p.id, accion])
 
     def test_archivar_restaurar_y_eliminar(self):
@@ -232,6 +239,7 @@ class SolicitudPortalTests(TestCase):
              'descripcion': 'Climatización de bodega de 1.500 m2 con 4 equipos.'}
 
     def setUp(self):
+        """Crea un admin y un cliente con empresa."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, email='cli@acme.cl',
                                                   first_name='Ana', last_name='Rojas', empresa=empresa('ACME'))
@@ -275,6 +283,7 @@ class PeticionesTests(TestCase):
     """Chat cliente <-> Sinergi: permisos, notas internas, marca de leído y cierre."""
 
     def setUp(self):
+        """Crea admin, dos empleados, dos clientes y una obra."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.emp2 = CustomUser.objects.create_user('ing2', password=CLAVE, role='EMPLEADO')
@@ -283,9 +292,11 @@ class PeticionesTests(TestCase):
         self.p = Proyecto.objects.create(nombre='Obra Chat', cliente=self.cli, empleado_encargado=self.emp)
 
     def no_leidas(self):
+        """Contador de peticiones no leídas del usuario con sesión."""
         return self.client.get(reverse('proyectos:peticiones_no_leidas')).json()['no_leidas']
 
     def mensajes(self, pet, desde=0):
+        """Pide los mensajes de la petición desde un id, marcándola como vista."""
         return self.client.get(reverse('proyectos:mensajes_peticion', args=[pet.id]), {'desde': desde, 'visto': 1}).json()
 
     def test_conversacion_completa(self):
@@ -449,6 +460,7 @@ class VentanaFormulariosTests(TestCase):
     """Formularios del panel en la ventana sobrepuesta (templates/_ventana.html, ventana_interna)."""
 
     def setUp(self):
+        """Crea usuarios, una obra y una fase."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
@@ -510,6 +522,7 @@ class MensajesComoWhatsAppTests(TestCase):
     """Editar / eliminar mensajes (para todos o para mí) y eliminar el chat solo para uno mismo."""
 
     def setUp(self):
+        """Crea una petición con un mensaje del cliente y otro del ingeniero."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
@@ -519,22 +532,28 @@ class MensajesComoWhatsAppTests(TestCase):
         self.del_ing = self.pet.mensajes.create(autor=self.emp, texto='El martes.')
 
     def mensajes(self, **params):
+        """Consulta los mensajes de la petición en JSON."""
         return self.client.get(reverse('proyectos:mensajes_peticion', args=[self.pet.id]), params).json()
 
     def textos(self, usuario):
+        """Textos de los mensajes que ve el usuario indicado."""
         self.client.force_login(usuario)
         return [m['texto'] for m in self.mensajes()['mensajes']]
 
     def editar(self, mensaje, texto):
+        """Pide editar un mensaje con el texto dado."""
         return self.client.post(reverse('proyectos:editar_mensaje', args=[mensaje.id]), {'texto': texto}).json()
 
     def eliminar(self, mensaje, para):
+        """Pide eliminar un mensaje para todos o solo para mí."""
         return self.client.post(reverse('proyectos:eliminar_mensaje', args=[mensaje.id]), {'para': para}).json()
 
     def envejecer(self, mensaje, **tiempo):
+        """Retrocede la fecha del mensaje el tiempo indicado."""
         MensajePeticion.objects.filter(pk=mensaje.pk).update(fecha=timezone.now() - timedelta(**tiempo))
 
     def bandeja(self, usuario):
+        """HTML del panel del usuario, donde está su bandeja de chats."""
         self.client.force_login(usuario)
         return self.client.get(reverse('dashboard')).content.decode()
 
@@ -637,6 +656,7 @@ class MensajesComoWhatsAppTests(TestCase):
 
 
 class BitacoraTests(TestCase):
+    """Los cambios en las fases quedan en la bitácora que ve el cliente."""
     def test_avance_de_fases_queda_registrado_y_lo_ve_el_cliente(self):
         emp = CustomUser.objects.create_user('ing', role='EMPLEADO')
         cli = Cliente.objects.create_user('cli', empresa=empresa('ACME'))
@@ -672,6 +692,7 @@ class ControlDeObraTests(TestCase):
     """Fases y subfases: alta, estados, orden, eliminación, avance automático y permisos."""
 
     def setUp(self):
+        """Crea admin, dos empleados, un cliente y una obra."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.emp2 = CustomUser.objects.create_user('ing2', password=CLAVE, role='EMPLEADO')
@@ -679,6 +700,7 @@ class ControlDeObraTests(TestCase):
         self.p = Proyecto.objects.create(nombre='Obra Fases', cliente=self.cli, empleado_encargado=self.emp)
 
     def etapa(self, tipo, obj, accion):
+        """Aplica una acción (estado o eliminar) a una fase o subfase."""
         return self.client.post(reverse('proyectos:etapa', args=[tipo, obj.id, accion]))
 
     def test_fases_subfases_y_avance_automatico(self):
@@ -772,7 +794,9 @@ class ControlDeObraTests(TestCase):
 
 
 class DiagramaYPerfilesTests(TestCase):
+    """Diagrama de fases y subfases, su acceso y la vista de perfiles."""
     def setUp(self):
+        """Crea usuarios y una obra con una fase y dos subfases."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
@@ -816,6 +840,7 @@ class FichaYBitacoraCoincidenTests(TestCase):
     estado, sea cual sea el camino del cambio; y cliente y empleado ven la misma ficha."""
 
     def setUp(self):
+        """Crea superusuario, empleado, cliente sin empresa y una obra con dos fases."""
         self.root = CustomUser.objects.create_superuser('root', 'root@x.cl', CLAVE)
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE)  # sin empresa
@@ -824,6 +849,7 @@ class FichaYBitacoraCoincidenTests(TestCase):
         self.f2 = self.p.fases.create(nombre='Ejecución', orden=2)
 
     def coincide(self):
+        """Verifica que la ficha y la última entrada de la bitácora coincidan."""
         self.p.refresh_from_db()
         ultima = self.p.actualizaciones.first()
         self.assertEqual((ultima.porcentaje, ultima.estado), (self.p.porcentaje_avance, self.p.estado))
@@ -865,11 +891,13 @@ class PortafolioTests(TestCase):
     """Proyectos Finalizados publicados en la página web (/proyectos/), solo con textos públicos."""
 
     def setUp(self):
+        """Crea un admin, un cliente y una obra."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
         self.p = Proyecto.objects.create(nombre='Obra', cliente=self.cli, especialidad='PCI')
 
     def publicar(self, **extra):
+        """Publica la obra en el portafolio con textos de prueba."""
         return self.client.post(reverse('proyectos:portafolio', args=[self.p.id]), {
             'accion': 'publicar', 'portafolio_cliente': '<script>alert(1)</script>Retail', 'portafolio_descripcion': 'Alcance de prueba XYZ', **extra})
 
@@ -912,11 +940,13 @@ class AntivirusTests(TestCase):
     """Cada documento subido pasa por ClamAV antes de guardarse (aquí se simula su respuesta)."""
 
     def setUp(self):
+        """Crea un empleado con una obra e inicia su sesión."""
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.p = Proyecto.objects.create(nombre='Obra', cliente=Cliente.objects.create_user('cli'), empleado_encargado=self.emp)
         self.client.force_login(self.emp)
 
     def subir(self):
+        """Sube un PDF de prueba a la obra."""
         return self.client.post(reverse('proyectos:subir_documento'), {
             'proyecto': self.p.id, 'nombre_archivo': 'Plano', 'archivo': SimpleUploadedFile('plano.pdf', b'%PDF-1.4 plano')})
 

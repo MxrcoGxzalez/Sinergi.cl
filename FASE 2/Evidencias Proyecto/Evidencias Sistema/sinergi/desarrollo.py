@@ -22,6 +22,7 @@ def migraciones_automaticas(get_response):
     candado = threading.Lock()
 
     def middleware(request):
+        """Aplica las migraciones pendientes una sola vez y sigue con la petición."""
         nonlocal revisado
         if not revisado:
             with candado:

@@ -1,3 +1,4 @@
+"""Tests de noticias: fuentes, traducción, portada, API, actualización y curaduría."""
 import json
 from datetime import timedelta
 from unittest import mock
@@ -57,7 +58,9 @@ PAGINAS = {
 
 
 def descargar_falso(caidas=()):
+    """Crea un descargador falso que responde con las páginas de prueba."""
     def descargar(url):
+        """Devuelve la página de prueba o falla si la URL está caída o no existe."""
         if url in caidas or url not in PAGINAS:
             raise OSError('sin red')
         return PAGINAS[url]
@@ -65,7 +68,9 @@ def descargar_falso(caidas=()):
 
 
 class NoticiasTests(TestCase):
+    """Pruebas de descarga, filtro, traducción, portada y API de noticias."""
     def setUp(self):
+        """Limpia la caché y desactiva la IA real y la cola de tareas."""
         cache.clear()
         # Ningún test llama al proveedor de IA real (aunque el .env tenga LLM_API_KEY)
         sin_ia = mock.patch.object(llm, 'completar', side_effect=llm.LLMNoConfigurado)
@@ -76,6 +81,7 @@ class NoticiasTests(TestCase):
         self.addCleanup(encolar.stop)
 
     def actualizar(self, caidas=()):
+        """Actualiza las noticias con descargas falsas; devuelve el total y el mock."""
         with mock.patch.object(noticias, '_descargar', side_effect=descargar_falso(caidas)) as descargar:
             total = noticias.actualizar()
         return total, descargar
@@ -175,12 +181,14 @@ class ActualizacionAutomaticaTests(TestCase):
     """Las noticias se renuevan solas: celery-beat a horas fijas y, si eso falla, la primera visita."""
 
     def setUp(self):
+        """Limpia la caché y desactiva la cola de tareas."""
         cache.clear()
         encolar = mock.patch('web.tasks.actualizar_noticias.delay')
         self.encolar = encolar.start()
         self.addCleanup(encolar.stop)
 
     def guardar(self, hace):
+        """Guarda noticias en caché como si se hubieran actualizado hace ese tiempo."""
         cache.set_many({noticias.CLAVE_CACHE: [{'fuente': 'SEC', 'fecha': timezone.now().date(), 'url': 'https://x.cl'}],
                         noticias.CLAVE_ACTUALIZADO: timezone.now() - hace})
 
@@ -210,6 +218,7 @@ class CuraduriaNoticiasTests(TestCase):
     """El admin oculta noticias del feed: no salen en la portada ni en la API, pero sí en su panel."""
 
     def setUp(self):
+        """Carga un feed de prueba en caché y crea un admin, un empleado y un cliente."""
         from usuarios.models import Cliente, CustomUser
         cache.clear()
         encolar = mock.patch('web.tasks.actualizar_noticias.delay')
@@ -228,6 +237,7 @@ class CuraduriaNoticiasTests(TestCase):
         self.cli = Cliente.objects.create_user('cli', password='Clave-segura-123')
 
     def curar(self, accion, url='https://www.sec.cl/sobra/', **extra):
+        """Envía la acción de ocultar o mostrar una noticia."""
         return self.client.post(reverse('curar_noticia'), {'accion': accion, 'url': url}, **extra)
 
     def test_ocultar_y_volver_a_mostrar(self):
@@ -289,6 +299,7 @@ class FuentesHvacSanitariaTests(TestCase):
     """CSE y CIBSE Journal: solo HVAC y sanitaria, con la bajada limpia y el enlace al sitio original."""
 
     def setUp(self):
+        """Actualiza las noticias con los RSS de prueba de CSE y CIBSE."""
         cache.clear()
         sin_ia = mock.patch.object(llm, 'completar', side_effect=llm.LLMNoConfigurado)
         sin_ia.start()
@@ -299,6 +310,7 @@ class FuentesHvacSanitariaTests(TestCase):
         paginas = {noticias.FUENTES_RSS['cse']['url']: CSE_RSS, noticias.FUENTES_RSS['cibse']['url']: CIBSE_RSS}
 
         def descargar(url):
+            """Devuelve el RSS de prueba o falla si la URL no está."""
             if url not in paginas:
                 raise OSError('sin red')
             return paginas[url]

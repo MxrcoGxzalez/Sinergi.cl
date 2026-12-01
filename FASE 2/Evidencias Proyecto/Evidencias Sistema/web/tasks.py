@@ -1,3 +1,4 @@
+"""Tareas de Celery de la app web."""
 from celery import shared_task
 
 from . import noticias

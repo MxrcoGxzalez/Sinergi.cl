@@ -48,6 +48,7 @@ def _cuenta(usuario):
 
 @login_required(login_url='login')
 def perfil(request):
+    """Página Mi perfil: cambia la foto, los datos propios y la contraseña."""
     usuario = request.user
     es_personal = usuario.role != 'CLIENTE'
     accion = request.POST.get('accion') if request.method == 'POST' else None
@@ -179,6 +180,7 @@ def _codigo_correcto(request, secreto=None):
 @login_required(login_url='login')
 @require_POST
 def enviar_verificacion(request):
+    """Envía un enlace firmado para verificar el correo, con límite por hora."""
     usuario = request.user
     clave = f'correo:{usuario._meta.model_name}:{usuario.pk}'
     if not usuario.email or usuario.email_verificado:

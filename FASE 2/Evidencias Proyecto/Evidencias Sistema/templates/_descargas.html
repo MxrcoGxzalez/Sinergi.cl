@@ -5,9 +5,11 @@
      El comportamiento está en _portal_responsivo.html. {% endcomment %}
 <form method="POST" action="{% url 'proyectos:preparar_zip' proyecto.id %}" data-descargas="{{ proyecto.id }}" class="px-3.5 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
   {% csrf_token %}
+  {# Casilla para marcar todos los documentos de la obra #}
   <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
     <input type="checkbox" data-descarga-todos class="h-4 w-4 accent-[#C52222] cursor-pointer"> Seleccionar todos
   </label>
+  {# Botones de descarga: seleccionados por separado o todo en ZIP #}
   <div class="flex flex-wrap items-center gap-2">
     <button type="button" data-descargar-seleccion disabled title="Cada archivo se descarga por separado. Si el navegador pregunta por descargas múltiples, acepta."
             class="text-xs font-semibold px-2.5 py-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -17,5 +19,6 @@
       Descargar todo (ZIP)
     </button>
   </div>
+  {# Mensaje del avance del ZIP #}
   <p data-descarga-estado role="status" class="hidden w-full text-[11px] text-slate-500"></p>
 </form>

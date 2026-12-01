@@ -1,3 +1,4 @@
+"""Tests de usuarios: roles, empresas, login de dos tablas, 2FA, perfil, Inicio y SuperAdmin."""
 import io
 import re
 import tempfile
@@ -19,6 +20,7 @@ from .models import Cliente, CustomUser, Empresa, normalizar_rut
 
 
 def empresa(nombre):
+    """Obtiene o crea una empresa con ese nombre."""
     return Empresa.objects.get_or_create(razon_social=nombre)[0]
 
 
@@ -26,6 +28,7 @@ class SeparacionAdminTests(TestCase):
     """Superusuario Django vs. admin de la empresa, y gestión de proyectos por el personal Sinergi."""
 
     def setUp(self):
+        """Crea un superusuario, un admin, un empleado y un cliente."""
         self.root = CustomUser.objects.create_superuser('root', 'root@x.cl', 'Clave-segura-123')
         self.admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN', is_staff=True)
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO')
@@ -102,7 +105,9 @@ class SeparacionAdminTests(TestCase):
 
 
 class EmpresaTests(TestCase):
+    """Pruebas de empresas: RUT, duplicados y clientes con empresa."""
     def setUp(self):
+        """Crea un admin e inicia su sesión."""
         self.admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN')
         self.client.force_login(self.admin)
 
@@ -140,11 +145,13 @@ class SeparacionClientesPersonalTests(TestCase):
     """Clientes y personal en tablas separadas, un solo login y contraseñas con Argon2id."""
 
     def setUp(self):
+        """Limpia la caché y crea un empleado y un cliente."""
         cache.clear()  # contadores de intentos de otros tests
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password='Clave-segura-123', empresa=empresa('ACME'))
 
     def entrar(self, usuario, clave='Clave-segura-123'):
+        """Envía el formulario de login con usuario y contraseña."""
         return self.client.post(reverse('login'), {'username': usuario, 'password': clave})
 
     def test_un_solo_login_para_ambas_tablas(self):
@@ -199,14 +206,17 @@ class DosFactoresTests(TestCase):
     """2FA (TOTP) opcional para todos: se activa desde Mi perfil y desde ahí se exige al entrar."""
 
     def setUp(self):
+        """Limpia la caché y crea un empleado y un cliente."""
         cache.clear()  # contadores de intentos de otros tests
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password='Clave-segura-123', empresa=empresa('ACME'))
 
     def entrar(self, usuario='ing', clave='Clave-segura-123'):
+        """Envía el formulario de login con usuario y contraseña."""
         return self.client.post(reverse('login'), {'username': usuario, 'password': clave})
 
     def codigo(self, secreto, desfase=0):
+        """Código TOTP actual del secreto, con desfase opcional en segundos."""
         return pyotp.TOTP(secreto).at(time.time() + desfase)
 
     def activar(self, cuenta):
@@ -303,6 +313,7 @@ class DosFactoresTests(TestCase):
 
 
 def imagen(formato='PNG', tamano=(400, 300)):
+    """Crea una imagen de prueba en el formato y tamaño pedidos."""
     salida = io.BytesIO()
     Image.new('RGB', tamano, 'red').save(salida, formato)
     return SimpleUploadedFile(f'foto.{formato.lower()}', salida.getvalue())
@@ -313,12 +324,14 @@ class PerfilTests(TestCase):
     """Mi perfil: lo que cada rol puede cambiar, foto, verificación de correo y contraseña del cliente."""
 
     def setUp(self):
+        """Limpia la caché y crea un admin, un empleado y un cliente con correo."""
         cache.clear()
         self.admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN', email='jefa@x.cl')
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO', email='ing@x.cl')
         self.cli = Cliente.objects.create_user('cli', password='Clave-segura-123', empresa=empresa('ACME'), email='cli@x.cl')
 
     def enlace_del_correo(self):
+        """Primer enlace del último correo enviado."""
         return re.search(r'https?://\S+', mail.outbox[-1].body).group()
 
     def test_permisos_por_rol(self):
@@ -420,6 +433,7 @@ class InicioPortalTests(TestCase):
     """Pestaña Inicio de los tres portales (templates/_inicio.html): es la que abre por defecto."""
 
     def setUp(self):
+        """Crea cuentas de cada rol y dos proyectos, uno propio y uno ajeno."""
         self.admin = CustomUser.objects.create_user('jefa', password='Clave-segura-123', role='ADMIN', first_name='Jefa')
         self.emp = CustomUser.objects.create_user('ing', password='Clave-segura-123', role='EMPLEADO', email='ing@sinergi.cl')
         self.emp2 = CustomUser.objects.create_user('ing2', password='Clave-segura-123', role='EMPLEADO')
@@ -429,6 +443,7 @@ class InicioPortalTests(TestCase):
         self.ajena = Proyecto.objects.create(nombre='Obra Ajena', cliente=self.otro, empleado_encargado=self.emp2, estado='Pausado')
 
     def inicio(self, usuario):
+        """Inicia sesión y devuelve solo el HTML de la pestaña Inicio del panel."""
         self.client.force_login(usuario)
         html = self.client.get(reverse('dashboard')).content.decode()
         return html[html.index('id="view-inicio"'):html.index('</section>', html.index('id="view-inicio"'))]
@@ -465,10 +480,12 @@ class SuperAdminDemoTests(TestCase):
     CLAVE = 'Demo-segura-2026'
 
     def setUp(self):
+        """Crea el SuperAdmin de demostración con su obra de ejemplo."""
         from django.core.management import call_command
         call_command('crear_superadmin', password=self.CLAVE, proyecto_demo=True, stdout=io.StringIO())
 
     def entrar(self, usuario='superadmin', clave=None):
+        """Inicia sesión por el login del sitio (por defecto como SuperAdmin)."""
         return self.client.post(reverse('login'), {'username': usuario, 'password': clave or self.CLAVE})
 
     def test_crea_las_tres_cuentas_y_solo_la_principal_tiene_contrasena(self):

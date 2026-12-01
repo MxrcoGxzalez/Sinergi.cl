@@ -1,5 +1,6 @@
 {% comment %} Ficha de la obra: la misma para el portal cliente y el panel del empleado, así ambos ven
      exactamente los mismos datos del proyecto. Requiere `proyecto`. {% endcomment %}
+{# Filas de datos de la obra: empresa, contacto, encargado, estado, fechas y más #}
 <div class="space-y-2 text-xs">
   <div class="flex justify-between gap-2 py-1 border-b border-slate-200"><span class="text-slate-500">Empresa:</span><span class="font-semibold text-right">{{ proyecto.empresa|default:"Sin empresa asignada" }}</span></div>
   <div class="flex justify-between gap-2 py-1 border-b border-slate-200"><span class="text-slate-500">Contacto:</span><span class="text-right">{{ proyecto.cliente.get_full_name|default:proyecto.cliente.username }}</span></div>
@@ -13,4 +14,5 @@
   {% if proyecto.sucursal %}<div class="flex justify-between gap-2 py-1 border-b border-slate-200"><span class="text-slate-500">Sucursal:</span><span class="text-right">{{ proyecto.sucursal }}</span></div>{% endif %}
   <div class="flex justify-between gap-2 py-1 border-b border-slate-200"><span class="text-slate-500">Documentos:</span><span class="font-mono">{{ proyecto.documentos.all|length }}</span></div>
 </div>
+{# Descripción libre de la obra, si tiene #}
 {% if proyecto.descripcion %}<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{{ proyecto.descripcion }}</p>{% endif %}

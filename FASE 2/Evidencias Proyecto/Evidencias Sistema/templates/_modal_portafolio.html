@@ -3,6 +3,7 @@
 <div id="portafolio-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white rounded-lg border border-slate-200 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
 
+    {# Encabezado con el código del proyecto y botón cerrar #}
     <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
       <div>
         <h3 class="text-sm font-bold text-slate-900">Mostrar en el Portafolio Web</h3>
@@ -11,8 +12,10 @@
       <button type="button" data-cerrar-portafolio class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
     </div>
 
+    {# Formulario con los textos que se publican en la web #}
     <form method="POST" action="{% url 'proyectos:portafolio' proyecto.id %}" class="p-5 space-y-4">
       {% csrf_token %}
+      {# Aviso si ya está publicado, con enlace a la página web #}
       {% if proyecto.visible_en_portafolio %}
       <div class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded p-2.5 flex flex-wrap justify-between gap-2">
         <span>Publicado en la página web desde el {{ proyecto.portafolio_publicado_en|date:"d M Y" }}.</span>
@@ -22,6 +25,7 @@
 
       <p class="text-[11px] text-slate-500">Se mostrará en la sección <strong>Proyectos</strong> del sitio público. No incluyas datos sensibles: montos, direcciones exactas, contactos ni detalles internos.</p>
 
+      {# Nombre del cliente tal como se verá en la web #}
       <div>
         <label for="id_portafolio_cliente" class="block text-xs font-semibold text-slate-700 mb-1">Cliente (como se verá en la web) *</label>
         <input type="text" name="portafolio_cliente" id="id_portafolio_cliente" required maxlength="150"
@@ -29,6 +33,7 @@
                class="w-full text-xs border border-slate-300 rounded p-2.5 bg-white outline-none focus:border-[#1D5B8A]">
       </div>
 
+      {# Alcance del proyecto que se publica #}
       <div>
         <label for="id_portafolio_descripcion" class="block text-xs font-semibold text-slate-700 mb-1">Alcance del proyecto *</label>
         <textarea name="portafolio_descripcion" id="id_portafolio_descripcion" rows="3" required maxlength="300"
@@ -37,6 +42,7 @@
         <p class="text-[10px] text-slate-400 mt-1">Especialidad mostrada: {{ proyecto.get_especialidad_display|default:"sin especialidad" }}</p>
       </div>
 
+      {# Botones: quitar de la web, cancelar y publicar o guardar #}
       <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
         {% if proyecto.en_portafolio %}
         <button type="submit" name="accion" value="quitar" formnovalidate class="mr-auto px-3.5 py-1.5 text-xs text-[#C52222] hover:bg-red-50 border border-red-200 rounded font-medium">Quitar de la web</button>
@@ -50,6 +56,7 @@
   </div>
 </div>
 
+{# Abre y cierra el menú con sus botones o al hacer clic fuera; se abre solo si la URL trae el ancla portafolio #}
 <script>
   (() => {
     const modal = document.getElementById('portafolio-modal');

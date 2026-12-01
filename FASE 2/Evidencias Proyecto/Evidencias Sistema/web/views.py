@@ -1,3 +1,4 @@
+"""Vistas del sitio público, formulario de contacto y API de noticias."""
 import logging
 
 from django.contrib import messages
@@ -36,15 +37,18 @@ PUNTOS_ESPECIALIDAD = {
 
 
 def inicio(request):
+    """Portada con el total de proyectos y las noticias recientes."""
     total = PROYECTOS_HISTORICOS + Proyecto.portafolio_publico().count()
     return render(request, 'pagina_inicio.html', {
         'total_proyectos': total, 'noticias': noticias.recientes(), 'noticias_actualizado': noticias.actualizado(),
     })
 
 def nosotros(request):
+    """Página Nosotros."""
     return render(request, 'pagina_nosotros.html')
 
 def servicios(request):
+    """Página Servicios."""
     return render(request, 'pagina_servicios.html')
 
 def contacto(request):
@@ -141,6 +145,7 @@ class NoticiasAPI(APIView):
     LIMITE_POR_MINUTO = 60
 
     def get(self, request):
+        """Lista las noticias en JSON, con filtro por fuente y límite por IP."""
         clave = f'api:noticias:{ip_cliente(request)}'
         if superado(clave, self.LIMITE_POR_MINUTO):
             return Response({'detail': 'Demasiadas solicitudes. Intenta en un minuto.'},

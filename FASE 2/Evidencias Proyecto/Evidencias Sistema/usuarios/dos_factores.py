@@ -17,6 +17,7 @@ EMISOR = 'Sinergi'  # nombre con el que aparece la cuenta en la app
 
 
 def nuevo_secreto():
+    """Genera un secreto TOTP nuevo y aleatorio."""
     return pyotp.random_base32()
 
 

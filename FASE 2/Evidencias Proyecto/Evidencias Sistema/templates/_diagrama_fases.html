@@ -1,5 +1,6 @@
 {# Diagrama de fases y subfases (foto del estado actual). Requiere `proyecto` y `fases` (con subfases precargadas). #}
 <div class="diagrama">
+  {# Caja inicial: el proyecto con su avance total y estado #}
   <div class="diagrama-raiz">
     <span class="font-mono text-[10px] text-slate-500">{{ proyecto.codigo }}{% if proyecto.empresa %} · {{ proyecto.empresa }}{% endif %}</span>
     <strong class="block text-sm text-slate-900">{{ proyecto.nombre }}</strong>
@@ -7,6 +8,7 @@
     <span class="font-mono text-[11px] text-slate-600"><strong>{{ proyecto.porcentaje_avance }}%</strong> · {{ proyecto.estado }}</span>
   </div>
 
+  {# Fases en orden, unidas por flechas, con fechas, avance y subfases #}
   {% if fases %}
   <div class="diagrama-conector" aria-hidden="true"></div>
   <ol class="diagrama-flujo">
@@ -34,9 +36,11 @@
     {% endfor %}
   </ol>
   {% else %}
+  {# Aviso cuando la obra aún no tiene fases #}
   <p class="text-center text-xs text-slate-500 italic mt-4">Las fases de esta obra aún no han sido definidas.</p>
   {% endif %}
 
+  {# Leyenda de los estados de subfase #}
   <div class="diagrama-leyenda subfase-pendiente"><span class="subfase-icono"></span>Pendiente</div>
   <div class="diagrama-leyenda subfase-en_curso"><span class="subfase-icono"></span>En curso</div>
   <div class="diagrama-leyenda subfase-completada"><span class="subfase-icono"></span>Completada</div>

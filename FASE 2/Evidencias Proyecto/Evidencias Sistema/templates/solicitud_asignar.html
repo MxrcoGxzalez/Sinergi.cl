@@ -1,9 +1,11 @@
 {% extends 'base_usuarios.html' %}
+{# Página para aprobar una solicitud de contacto: crea un cliente nuevo o la vincula a uno existente #}
 
 {% block title %}Asignar Cliente SOL-{{ solicitud.id }} | Sinergi{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto" data-ventana-tipo="ancha">
+  {# Volver, título y explicación #}
   <a data-fuera-ventana href="{% url 'dashboard' %}?tab=solicitudes-proyectos" class="text-xs text-slate-500 hover:underline">&larr; Volver a Solicitudes</a>
   <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Asignar Cliente a SOL-{{ solicitud.id }}</h1>
   <p class="text-sm text-slate-500 mt-1">Crea una cuenta de cliente con los datos de la solicitud o vincúlala a un cliente que ya existe.</p>
@@ -18,6 +20,7 @@
     <p class="sm:col-span-2 text-slate-700 whitespace-pre-line pt-2 border-t border-slate-100">{{ solicitud.descripcion }}</p>
   </div>
 
+  {# Las dos formas de aprobar la solicitud, lado a lado #}
   <div class="grid lg:grid-cols-2 gap-6 mt-6 items-start">
     {# Opción A: cuenta nueva #}
     <form method="POST" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-4 shadow-sm">

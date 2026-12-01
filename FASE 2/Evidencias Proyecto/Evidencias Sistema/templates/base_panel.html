@@ -1,4 +1,5 @@
 {% load static %}
+{# Base común de los paneles de usuario (cliente, empresa y admin): cabecera, menú lateral y contenido #}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,6 +9,7 @@
 
   {# Tailwind CSS CDN #}
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  {# Configura Tailwind con los colores y fuentes de Sinergi #}
   <script>
     tailwind.config = {
       theme: {
@@ -37,6 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  {# Estilos propios de los paneles e ícono de la pestaña #}
   <link rel="stylesheet" href="{% static 'css/style_usuarios.css' %}?v={{ VERSION_CSS }}">
   <link rel="icon" type="image/png" href="{% static 'loader.png' %}">
 </head>
@@ -53,8 +56,11 @@
     <main class="{% block clase_main %}flex-1 min-w-0 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8{% endblock %}">
 {% block contenido %}{% endblock %}    </main>
   </div>
+{# Bloque final propio de cada panel (modales y scripts), seguido del refresco en vivo #}
 {% block final %}{% endblock %}  {% include '_en_vivo.html' %}
+  {# Ventana sobrepuesta que abre páginas internas encima del panel (enlaces con data-ventana) #}
   {% include '_ventana.html' %}
+{# Menú móvil, pestañas, filtros y descargas compartidos por los paneles #}
 {% include '_portal_responsivo.html' %}
 </body>
 </html>

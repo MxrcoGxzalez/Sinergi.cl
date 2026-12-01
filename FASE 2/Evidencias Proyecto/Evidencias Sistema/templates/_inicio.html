@@ -20,6 +20,7 @@
         {% else %}El estado de tus obras con Sinergi, siempre al día.{% endif %}
       </p>
     </div>
+    {# Tarjeta con avatar, nombre y correo que lleva a Mi perfil #}
     <a href="{% url 'perfil' %}" title="Editar mi perfil" class="inicio-perfil group flex items-center gap-4 min-w-0 md:max-w-[22rem] border border-slate-200 rounded-lg p-3 pr-5 hover:border-sinergi-blue hover:bg-sinergi-blue-light transition-colors">
       {% include '_avatar.html' with cuenta=user clases="w-16 h-16 text-lg ring-2 ring-white shadow" %}
       <span class="min-w-0">
@@ -39,6 +40,7 @@
         </h2>
         <span class="text-[11px] font-mono text-slate-500">{{ proyectos|length }} obra{{ proyectos|length|pluralize }}</span>
       </div>
+      {# Lista de obras con avance y estado (se refresca en vivo) #}
       <div data-vivo="inicio-proyectos">
         {% if proyectos %}
         <ul class="divide-y divide-slate-100 max-h-[24rem] overflow-y-auto">
@@ -65,6 +67,7 @@
           {% endfor %}
         </ul>
         {% else %}
+        {# Mensaje sin obras según el rol #}
         <div class="p-8 text-center text-xs text-slate-500">
           {% if user.role == 'CLIENTE' %}Aún no tienes obras vinculadas.
           <a href="{% url 'proyectos:solicitar' %}" data-ventana class="text-sinergi-blue font-semibold hover:underline">Solicitar un proyecto &rarr;</a>
@@ -99,6 +102,7 @@
             <div class="text-3xl font-black text-amber-800 mt-1">{{ resumen.pendientes }}</div>
           </div>
         </div>
+        {# Contador de mensajes sin leer #}
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <span class="text-slate-600">Mensajes sin leer</span>
           <span class="font-mono font-bold {% if peticiones_no_leidas %}text-sinergi-red{% else %}text-slate-900{% endif %}">{{ peticiones_no_leidas }}</span>
@@ -114,6 +118,7 @@
   </div>
 </section>
 
+{# Arma los accesos rápidos desde el menú y lleva a la obra al tocar un proyecto #}
 <script>
   (function () {
     const PESTANA_PROYECTOS = "{{ pestana|escapejs }}";

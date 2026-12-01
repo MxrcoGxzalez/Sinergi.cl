@@ -1,4 +1,5 @@
 {% load static %}
+{# Base de las páginas internas del portal (perfil, formularios, 2FA, proyectos): barra superior y pie #}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -18,6 +19,7 @@
 
     {# CSS del panel de usuarios #}
     <link rel="stylesheet" href="{% static 'css/style_usuarios.css' %}?v={{ VERSION_CSS }}">
+    {# Espacio para estilos o metadatos propios de cada página #}
     {% block extra_head %}{% endblock %}
     <link rel="icon" type="image/png" href="{% static 'loader.png' %}">
 </head>
@@ -40,8 +42,10 @@
         </div>
     </footer>
 
+    {# Scripts propios de cada página #}
     {% block extra_scripts %}{% endblock %}
 
+    {# Ventana sobrepuesta para abrir páginas internas encima del panel #}
     {% include '_ventana.html' %}
     <script>
       // Página abierta dentro de la ventana sobrepuesta (_ventana.html):
@@ -51,8 +55,10 @@
       (function () {
         if (window.top === window.self) return;
         const PANEL = "{% url 'dashboard' %}";
+        {# Pide al panel que cierre la ventana #}
         const cerrar = () => parent.postMessage('sinergi:cerrar-ventana', location.origin);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+        {# Clic en Cancelar o en un enlace al panel: cierra la ventana en vez de navegar #}
         document.addEventListener('click', e => {
           const a = e.target.closest('a[href], [data-cerrar-ventana]');
           if (!a) return;
@@ -62,6 +68,7 @@
             cerrar();
           }
         });
+        {# Agrega el campo oculto _ventana=1 a cada formulario POST antes de enviarlo #}
         document.addEventListener('submit', e => {
           const form = e.target;
           if (form.method.toLowerCase() !== 'post' || form.querySelector('input[name="_ventana"]')) return;

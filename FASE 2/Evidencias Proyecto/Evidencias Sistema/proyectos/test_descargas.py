@@ -23,13 +23,16 @@ CLAVE = 'Clave-segura-123'
 
 @override_settings(MEDIA_ROOT=tempfile.mkdtemp(), CELERY_TASK_ALWAYS_EAGER=True)
 class DescargaZipTests(TestCase):
+    """Descarga de todos los documentos de una obra en un ZIP armado por Celery."""
 
     @classmethod
     def tearDownClass(cls):
+        """Borra la carpeta MEDIA temporal usada por las pruebas."""
         super().tearDownClass()
         shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
 
     def setUp(self):
+        """Crea una obra con tres documentos, su cliente, otro cliente y el ingeniero."""
         empresa = Empresa.objects.create(razon_social='ACME')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.dueno = Cliente.objects.create_user('dueno', password=CLAVE, empresa=empresa)
@@ -40,6 +43,7 @@ class DescargaZipTests(TestCase):
                                      archivo=SimpleUploadedFile('x.pdf', contenido))
 
     def pedir_zip(self):
+        """Pide armar el ZIP de la obra de prueba."""
         return self.client.post(reverse('proyectos:preparar_zip', args=[self.obra.id]))
 
     def test_el_cliente_baja_todo_en_un_zip(self):
@@ -98,6 +102,7 @@ class DescargaZipTests(TestCase):
 
 
 class ResumenInicioTests(TestCase):
+    """Cuadro resumen 2x2 de obras en la pestaña Inicio."""
 
     def test_cuadro_2x2_suma_el_total(self):
         cli = Cliente.objects.create_user('cli', password=CLAVE)

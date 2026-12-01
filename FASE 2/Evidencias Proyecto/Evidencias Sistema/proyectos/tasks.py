@@ -1,3 +1,4 @@
+"""Tareas de Celery: purgas diarias, ZIP de documentos y correos de aviso."""
 import logging
 import os
 import time
@@ -49,6 +50,7 @@ VENCE_ZIP = 60 * 60  # segundos: el ZIP y su estado duran una hora
 
 
 def carpeta_zip():
+    """Carpeta de MEDIA donde se guardan los ZIP de descarga."""
     return Path(settings.MEDIA_ROOT) / 'descargas_zip'
 
 
@@ -110,21 +112,25 @@ REINTENTOS = {'autoretry_for': (OSError,), 'retry_backoff': 60, 'max_retries': 3
 
 @shared_task(**REINTENTOS)
 def aviso_cuenta(modelo, pk):
+    """Envía en segundo plano el correo de cuenta creada."""
     return notificaciones.aviso_cuenta(modelo, pk)
 
 
 @shared_task(**REINTENTOS)
 def aviso_peticion(pk):
+    """Envía en segundo plano el aviso de petición nueva."""
     return notificaciones.aviso_peticion(pk)
 
 
 @shared_task(**REINTENTOS)
 def aviso_mensaje(mensaje_id):
+    """Envía en segundo plano la respuesta del equipo al cliente."""
     return notificaciones.aviso_mensaje(mensaje_id)
 
 
 @shared_task(**REINTENTOS)
 def aviso_avance(proyecto_id, desde_id):
+    """Envía el resumen de avance agrupado, liberando antes su clave de caché."""
     # Libera la clave antes de leer la bitácora: lo que se anote desde ahora programa el siguiente correo
     cache.delete(notificaciones.clave_avance(proyecto_id))
     return notificaciones.aviso_avance(proyecto_id, desde_id)

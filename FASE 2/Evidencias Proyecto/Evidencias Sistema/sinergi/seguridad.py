@@ -32,6 +32,7 @@ CSP_VENTANA = CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 
 
 def _abre_en_ventana(url):
+    """True si la URL corresponde a una vista que se abre en la ventana sobrepuesta."""
     try:
         return getattr(resolve(urlsplit(url).path).func, 'ventana_interna', False)
     except Resolver404:
@@ -46,6 +47,7 @@ def ventana_interna(vista):
     muestra ahí el aviso de "guardado")."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
+        """Ejecuta la vista y ajusta la respuesta para mostrarse en la ventana del panel."""
         response = vista(request, *args, **kwargs)
         if (request.method == 'POST' and request.POST.get('_ventana') == '1'
                 and response.status_code in (301, 302, 303) and not _abre_en_ventana(response['Location'])):
@@ -60,6 +62,7 @@ def ventana_interna(vista):
 def cabeceras_seguridad(get_response):
     """Middleware: añade CSP y Permissions-Policy a todas las respuestas."""
     def middleware(request):
+        """Agrega las cabeceras de seguridad a la respuesta si no las trae."""
         response = get_response(request)
         response.setdefault('Content-Security-Policy', CSP)
         response.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')

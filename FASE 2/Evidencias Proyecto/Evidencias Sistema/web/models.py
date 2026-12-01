@@ -1,3 +1,4 @@
+"""Modelos de la app web (noticias ocultas por el admin)."""
 from django.conf import settings
 from django.db import models
 
@@ -12,9 +13,11 @@ class NoticiaOculta(models.Model):
     fecha = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """Orden por fecha descendente y nombres en el admin."""
         ordering = ['-fecha']
         verbose_name = 'Noticia oculta'
         verbose_name_plural = 'Noticias ocultas'
 
     def __str__(self):
+        """Muestra el título o, si no hay, el enlace."""
         return self.titulo or self.url

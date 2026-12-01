@@ -18,14 +18,17 @@ CLAVE = 'Clave-segura-123'
 
 
 def empresa(nombre):
+    """Obtiene o crea una empresa con ese nombre."""
     return Empresa.objects.get_or_create(razon_social=nombre)[0]
 
 
 def ts(segundos_atras=10):
+    """Marca de tiempo firmada del formulario de contacto, de hace unos segundos."""
     return signing.dumps(time.time() - segundos_atras, salt='contacto-ts')
 
 
 def datos_contacto(**extra):
+    """Datos válidos del formulario de contacto, con cambios opcionales."""
     return {'nombre_contacto': 'Ana Pérez', 'empresa': 'Constructora Sur', 'email': 'ana@sur.cl',
             'descripcion': 'Necesitamos ingeniería eléctrica para una bodega de 800 m2.', 'ts': ts(), **extra}
 
@@ -34,6 +37,7 @@ class InyeccionYXSSTests(TestCase):
     """A03: el ORM parametriza todo y los templates escapan la salida."""
 
     def setUp(self):
+        """Limpia la caché y crea un admin."""
         cache.clear()
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN')
 
@@ -61,6 +65,7 @@ class AutenticacionTests(TestCase):
     """A01/A07: fuerza bruta, redirección abierta y logout por CSRF."""
 
     def setUp(self):
+        """Limpia la caché y crea un cliente."""
         cache.clear()
         Cliente.objects.create_user('cli', password=CLAVE, empresa=empresa('ACME'))
 
@@ -98,11 +103,13 @@ class DocumentosTests(TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        """Borra la carpeta temporal de archivos subidos."""
         super().tearDownClass()
         from django.conf import settings
         shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
 
     def setUp(self):
+        """Crea un empleado, dos clientes, un proyecto y un documento."""
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.dueno = Cliente.objects.create_user('dueno', empresa=empresa('A'))
         self.otro = Cliente.objects.create_user('otro', empresa=empresa('B'))
@@ -141,10 +148,13 @@ class DocumentosTests(TestCase):
 
 
 class AntispamContactoTests(TestCase):
+    """Capas antispam del formulario público de contacto."""
     def setUp(self):
+        """Limpia la caché de límites por IP."""
         cache.clear()
 
     def enviar(self, **extra):
+        """Envía el formulario de contacto con datos válidos y cambios opcionales."""
         return self.client.post(reverse('contacto'), datos_contacto(**extra))
 
     def test_trampa_de_tiempo(self):
@@ -205,6 +215,7 @@ class PaginasPorRolTests(TestCase):
 
 
 class SeguridadApiYProxyTests(TestCase):
+    """La API solo acepta sesión y la IP real se toma bien detrás del proxy."""
     def test_api_no_acepta_http_basic(self):
         """Con HTTP Basic se podrían probar contraseñas sin el bloqueo del login: solo vale la sesión."""
         import base64

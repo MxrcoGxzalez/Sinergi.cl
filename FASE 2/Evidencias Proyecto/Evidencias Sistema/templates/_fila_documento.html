@@ -1,3 +1,4 @@
+{# Fila de un documento de obra (paneles por rol): casilla de descarga, datos y acciones. Requiere doc, proyecto y rol #}
               <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
                 <div class="flex items-start gap-3 min-w-0">
                   <input type="checkbox" data-descarga="{{ doc.archivo.url }}" data-proyecto="{{ proyecto.id }}" aria-label="Seleccionar {{ doc.nombre_archivo }}" class="mt-2.5 h-4 w-4 shrink-0 accent-[#C52222] cursor-pointer">
@@ -7,6 +8,7 @@
                     <div class="text-xs text-slate-400 font-mono mt-0.5">{% if rol == 'cliente' %}Subido el {{ doc.fecha_subida|date:"d M Y" }}{% elif rol == 'empleado' %}{{ doc.fecha_subida|date:"d M Y" }} · Subido por {{ doc.subido_por.username|default:"usuario eliminado" }}{% else %}{{ doc.fecha_subida|date:"d M Y" }}{% endif %}</div>
                   </div>
                 </div>
+                {# Acciones: descargar para todos; observar y eliminar solo para el personal #}
                 <div class="flex flex-wrap items-center justify-end gap-2 self-end sm:self-center sm:shrink-0">
                   <a href="{{ doc.archivo.url }}" download class="text-xs text-sinergi-blue hover:underline bg-slate-100 px-2.5 py-1.5 rounded{% if rol != 'cliente' %} font-medium{% endif %}">{% if rol == 'empleado' %}Ver / Descargar{% else %}Descargar{% endif %}</a>
                   {% if rol != 'cliente' %}

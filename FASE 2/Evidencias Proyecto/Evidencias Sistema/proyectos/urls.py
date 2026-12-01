@@ -1,9 +1,11 @@
+"""Rutas de proyectos, control de obra, documentos, solicitudes y peticiones."""
 from django.urls import path
 from . import views
 
 app_name = 'proyectos'
 
 urlpatterns = [
+    # Registro y edición de proyectos
     path('nuevo/', views.crear_proyecto, name='crear'),
     path('<int:proyecto_id>/editar/', views.editar_proyecto, name='editar'),
     # Control de obra (empleado a cargo y admin)
@@ -24,9 +26,11 @@ urlpatterns = [
     path('en-vivo/', views.firmas_proyectos, name='firmas'),
     # Archivar / restaurar / eliminar definitivamente (proyectos y solicitudes)
     path('archivo/<str:tipo>/<int:pk>/<str:accion>/', views.gestionar_archivo, name='archivo'),
+    # Solicitudes de proyectos
     path('solicitar/', views.solicitar_proyecto, name='solicitar'),
     path('solicitudes/<int:solicitud_id>/asignar/', views.asignar_cliente_solicitud, name='asignar_solicitud'),
     path('solicitudes/<int:solicitud_id>/rechazar/', views.rechazar_solicitud, name='rechazar_solicitud'),
+    # Peticiones (chat cliente <-> Sinergi)
     path('peticiones/nueva/', views.nueva_peticion, name='nueva_peticion'),
     path('peticiones/no-leidas/', views.peticiones_no_leidas, name='peticiones_no_leidas'),
     path('peticiones/<int:peticion_id>/', views.detalle_peticion, name='peticion'),

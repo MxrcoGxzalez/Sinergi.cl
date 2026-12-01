@@ -5,17 +5,20 @@
         seleccionado, los filtros y los formularios a medio llenar quedan como estaban.
      3. Si aparece o desaparece un proyecto, muestra un aviso para recargar en vez de reordenar la página sola.
      No consulta con la pestaña oculta, y si el usuario está escribiendo dentro de una zona, espera. {% endcomment %}
+{# Aviso flotante para recargar cuando aparece o desaparece un proyecto #}
 <div id="aviso-en-vivo" hidden role="status"
      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg">
   Hay cambios en los proyectos.
   <button type="button" onclick="location.reload()" class="ml-2 font-semibold underline">Actualizar</button>
 </div>
+{# Consulta las huellas cada 3 s y refresca solo las zonas data-vivo que cambiaron #}
 <script>
   (function () {
     const URL_FIRMAS = "{% url 'proyectos:firmas' %}";
     const INTERVALO = 3000;
     let firmas = null, ocupado = false, temporizador = null;
 
+    {# Pide el panel en segundo plano y copia las zonas data-vivo; espera si el usuario está escribiendo #}
     async function refrescar() {
       const activo = document.activeElement;
       if (activo && activo.closest('[data-vivo]') && activo.matches('input, textarea, select')) return false;
@@ -31,6 +34,7 @@
       return true;
     }
 
+    {# Compara las huellas nuevas con las anteriores y decide si refrescar o mostrar el aviso #}
     async function revisar() {
       if (document.hidden || ocupado) return;
       ocupado = true;
@@ -50,6 +54,7 @@
       finally { ocupado = false; }
     }
 
+    {# Primera revisión al cargar y luego una cada INTERVALO #}
     revisar();
     temporizador = setInterval(revisar, INTERVALO);
   })();

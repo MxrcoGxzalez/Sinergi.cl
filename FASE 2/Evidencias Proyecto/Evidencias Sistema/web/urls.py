@@ -1,6 +1,8 @@
+"""Rutas del sitio público, la API de noticias y su curaduría."""
 from django.urls import path
 from . import views
 
+# Páginas públicas, API de noticias y curaduría del admin
 urlpatterns = [
     path('', views.inicio, name='inicio'),
     path('nosotros/', views.nosotros, name='nosotros'),

@@ -6,6 +6,7 @@
 {# Control de obra: lo usan el empleado a cargo y el admin. El cliente ve el resultado en su portal. #}
 <div class="max-w-6xl mx-auto space-y-6">
 
+  {# Encabezado: volver, datos del proyecto, estado y acciones #}
   <div>
     <a href="{% url 'dashboard' %}?tab={% if user.role == 'ADMIN' %}supervision-hitos{% else %}proyectos{% endif %}" class="text-xs text-slate-500 hover:underline">&larr; Volver al panel</a>
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mt-2 pb-4 border-b border-slate-200">
@@ -19,6 +20,7 @@
           · Encargado: {% if proyecto.empleado_encargado %}{{ proyecto.empleado_encargado.get_full_name|default:proyecto.empleado_encargado.username }}{% else %}<span class="text-[#C52222]">sin asignar</span>{% endif %}
         </p>
       </div>
+      {# Estado y botones: editar, diagrama imprimible y portafolio si está finalizado #}
       <div class="flex flex-wrap gap-2">
         <span class="estado self-center" data-estado="{{ proyecto.estado }}">{{ proyecto.estado }}</span>
         <a href="{% url 'proyectos:editar' proyecto.id %}" class="text-xs bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold px-3 py-1.5 rounded shadow-sm">Editar Datos del Proyecto</a>
@@ -32,6 +34,7 @@
     </div>
   </div>
 
+  {# Mensajes de éxito o error #}
   {% include '_mensajes.html' %}
 
   {# Avance general #}
@@ -47,6 +50,7 @@
 
   {# ==================== FASES Y SUBFASES ==================== #}
   <section class="bg-white border border-slate-200 rounded-lg shadow-sm">
+        {# Título de la sección y botones para cambiar entre lista y diagrama #}
         <div class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Fases y Subfases</h2>
@@ -58,11 +62,14 @@
           </div>
         </div>
 
+        {# Vista diagrama, oculta al inicio #}
         <div id="vista-diagrama" class="p-3 sm:p-5 hidden">
           {% include '_diagrama_fases.html' %}
         </div>
 
+        {# Vista lista: fases editables con sus subfases #}
         <div id="vista-lista" class="p-3 sm:p-5 space-y-4">
+          {# Sin fases: aviso y botón para cargar las 4 fases estándar #}
           {% if not fases %}
           <div class="bg-slate-50 border border-dashed border-slate-300 rounded p-4 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span>Este proyecto aún no tiene fases (avance 0%). Agrégalas abajo o carga las 4 fases estándar como punto de partida.</span>
@@ -73,6 +80,7 @@
           </div>
           {% endif %}
 
+          {# Tarjeta de cada fase con sus datos, botones y subfases #}
           {% for fase in fases %}
           {% with subfases=fase.subfases.all %}
           <div class="border border-slate-200 rounded-lg overflow-hidden">
@@ -87,6 +95,7 @@
                 {% if fase.fecha_inicio or fase.fecha_termino %}<p class="font-mono text-[10px] text-slate-400">{{ fase.fecha_inicio|date:"d M Y"|default:"—" }} → {{ fase.fecha_termino|date:"d M Y"|default:"—" }}</p>{% endif %}
                 {% if fase.descripcion %}<p class="text-[11px] text-slate-500 whitespace-pre-line mt-1">{{ fase.descripcion }}</p>{% endif %}
               </div>
+              {# Botones de la fase; Iniciar y Completar solo si no tiene subfases #}
               <div class="flex items-center gap-1 flex-wrap justify-end">
                 {% if not subfases %}
                   {% if fase.estado != 'EN_CURSO' and fase.estado != 'COMPLETADA' %}{% include '_boton_etapa.html' with tipo='fase' obj_id=fase.id accion='EN_CURSO' texto='Iniciar' %}{% endif %}
@@ -98,6 +107,7 @@
               </div>
             </div>
 
+            {# Subfases con su estado, fecha y botones #}
             <ul class="divide-y divide-slate-100">
               {% for sub in subfases %}
               <li class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -117,6 +127,7 @@
                 </div>
               </li>
               {% endfor %}
+              {# Enlace para agregar una subfase #}
               <li class="px-4 py-2">
                 <a href="{% url 'proyectos:subfase_nueva' fase.id %}" data-ventana class="text-xs font-semibold text-[#1D5B8A] hover:underline">+ Agregar subfase</a>
               </li>
@@ -148,6 +159,7 @@
         </div>
   </section>
 </div>
+{# Menú para publicar el proyecto en el portafolio web, solo si está finalizado #}
 {% if proyecto.estado == 'Finalizado' %}{% include '_modal_portafolio.html' %}{% endif %}
 {% endblock %}
 

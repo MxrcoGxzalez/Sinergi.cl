@@ -11,13 +11,16 @@ CLAVE = 'Clave-segura-123'
 
 
 class RendimientoTests(TestCase):
+    """Consultas y escrituras optimizadas dan los mismos resultados."""
 
     def setUp(self):
+        """Crea la empresa, un ingeniero y un cliente de prueba."""
         self.acme = Empresa.objects.create(razon_social='ACME')
         self.emp = CustomUser.objects.create_user('ing', password=CLAVE, role='EMPLEADO')
         self.cli = Cliente.objects.create_user('cli', password=CLAVE, empresa=self.acme)
 
     def obra(self, nombre, n_bitacora=0, n_docs=0):
+        """Crea una obra con la cantidad indicada de bitácora y documentos."""
         p = Proyecto.objects.create(nombre=nombre, cliente=self.cli, empresa=self.acme, empleado_encargado=self.emp)
         for i in range(n_bitacora):
             ActualizacionProyecto.objects.create(proyecto=p, porcentaje=0, estado='En Curso', comentario=f'c{i}')

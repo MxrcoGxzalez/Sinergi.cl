@@ -19,13 +19,16 @@ NUEVA = 'Mi-clave-propia-789'
 
 @override_settings(SITIO_URL='https://sinergi.test', CELERY_TASK_ALWAYS_EAGER=True)
 class ActivacionCuentaTests(TestCase):
+    """Pruebas del alta sin contraseña y la activación por enlace."""
 
     def setUp(self):
+        """Crea un admin y una empresa, y vacía el buzón de prueba."""
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN', email='jefa@sinergi.cl')
         self.empresa = Empresa.objects.create(razon_social='Bodegas SpA')
         mail.outbox.clear()
 
     def crear(self, tipo='cliente', **datos):
+        """Crea una cuenta desde el panel del admin y cierra su sesión."""
         self.client.force_login(self.admin)
         base = {'cliente': {'empresa': self.empresa.id}, 'personal': {'role': 'EMPLEADO'}}[tipo]
         with self.captureOnCommitCallbacks(execute=True):
@@ -34,10 +37,12 @@ class ActivacionCuentaTests(TestCase):
         return r
 
     def enlace(self, correo=None):
+        """Extrae la ruta de activación del último correo (o del indicado)."""
         correo = correo or mail.outbox[-1]
         return re.search(r'https://sinergi\.test(/usuarios/activar/\S+/)', correo.body).group(1)
 
     def entrar(self, usuario, clave):
+        """Intenta iniciar sesión con usuario y contraseña."""
         return self.client.post(reverse('login'), {'username': usuario, 'password': clave, 'siguiente': '/'})
 
     def test_flujo_completo_desde_una_solicitud_web(self):

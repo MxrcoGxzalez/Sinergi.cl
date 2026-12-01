@@ -44,10 +44,12 @@ MAX_EXTRACTO = 400  # caracteres del primer mensaje de una petición que se copi
 
 
 def _enlace(nombre, *args, consulta=''):
+    """URL absoluta del sitio para la ruta indicada."""
     return f"{settings.SITIO_URL.rstrip('/')}{reverse(nombre, args=args)}{consulta}"
 
 
 def _nombre(cuenta):
+    """Nombre completo de la cuenta o, si no tiene, su usuario."""
     return cuenta.get_full_name() or cuenta.username
 
 
@@ -185,6 +187,7 @@ def _encolar(tarea, *args):
     """Encola cuando la transacción se confirma. Si Celery/Redis no responden, la acción del usuario
     no falla: se registra en el log y se sigue."""
     def encolar():
+        """Envía la tarea a Celery y registra el error si no se puede."""
         try:
             tarea.apply_async(args)
         except Exception as error:
@@ -205,18 +208,21 @@ def avisar_cuenta(cuenta):
 
 
 def clave_avance(proyecto_id):
+    """Clave de caché que agrupa los avisos de avance de un proyecto."""
     return f'avisos:avance:{proyecto_id}'
 
 
 @receiver(post_save, sender=Cliente, dispatch_uid='avisos_cuenta_cliente')
 @receiver(post_save, sender=CustomUser, dispatch_uid='avisos_cuenta_personal')
 def _cuenta_creada(sender, instance, created, raw=False, **kwargs):
+    """Al crear una cuenta con correo (no superusuario), encola su aviso."""
     if created and not raw and not instance.is_superuser and instance.email:
         avisar_cuenta(instance)
 
 
 @receiver(post_save, sender=Peticion, dispatch_uid='avisos_peticion')
 def _peticion_creada(sender, instance, created, raw=False, **kwargs):
+    """Al crear una petición, encola el aviso al otro lado."""
     if created and not raw:
         from .tasks import aviso_peticion
         _encolar(aviso_peticion, instance.pk)
@@ -224,6 +230,7 @@ def _peticion_creada(sender, instance, created, raw=False, **kwargs):
 
 @receiver(post_save, sender=ActualizacionProyecto, dispatch_uid='avisos_avance')
 def _avance_registrado(sender, instance, created, raw=False, **kwargs):
+    """Al anotar un avance en la bitácora, programa el correo agrupado al cliente."""
     if not created or raw:
         return
     from .tasks import aviso_avance
@@ -231,6 +238,7 @@ def _avance_registrado(sender, instance, created, raw=False, **kwargs):
     proyecto_id, desde_id = instance.proyecto_id, instance.id
 
     def programar():
+        """Programa el correo solo si es la primera anotación del lapso."""
         # Solo la primera anotación del lapso programa el correo; las demás quedan incluidas en él.
         # La clave vence sola por si el worker estuvo caído y la tarea nunca corrió.
         if cache.add(clave_avance(proyecto_id), desde_id, espera + 300):

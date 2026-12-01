@@ -19,8 +19,10 @@ CLAVE = 'Clave-segura-123'
 # no tiene efecto, porque la configuración se lee con el prefijo CELERY_)
 @override_settings(SITIO_URL='https://sinergi.test', AVISOS_AGRUPAR_MINUTOS=5, CELERY_TASK_ALWAYS_EAGER=True)
 class AvisosCorreoTests(TestCase):
+    """Correos automáticos de cuenta, peticiones, respuestas y avance de obra."""
 
     def setUp(self):
+        """Limpia la caché y crea admin, ingeniero, cliente y una obra."""
         cache.clear()
         acme = Empresa.objects.create(razon_social='ACME')
         self.admin = CustomUser.objects.create_user('jefa', password=CLAVE, role='ADMIN', email='jefa@sinergi.cl')
@@ -102,6 +104,7 @@ class AvisosCorreoTests(TestCase):
     # ---------- Respuesta con "Enviar por correo electrónico" ----------
 
     def _responder(self, usuario, datos):
+        """Crea una petición y la responde con el usuario y los datos dados."""
         pet = Peticion.objects.create(cliente=self.cli, proyecto=self.obra, tipo='CONSULTA', asunto='Plano piso 3')
         mail.outbox.clear()
         self.client.force_login(usuario)

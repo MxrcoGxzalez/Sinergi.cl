@@ -4,6 +4,7 @@
     <h2 class="font-bold text-xs uppercase tracking-wider text-slate-900">{{ titulo }}</h2>
     <span class="font-mono text-[11px] text-slate-500">{{ items|length }}</span>
   </div>
+  {# Tabla con código, detalle, fecha de archivo, días para eliminar y acciones #}
   <div class="overflow-x-auto">
     <table class="tabla-responsive w-full text-left border-collapse text-xs">
       <thead>
@@ -31,6 +32,7 @@
           <td class="px-5 py-3 text-[11px] text-slate-500">{{ obj.archivado_en|date:"d M Y H:i" }}<br>{{ obj.archivado_por.username|default:"—" }}</td>
           <td class="px-5 py-3 text-[11px]"><span class="font-semibold {% if obj.dias_para_eliminar <= 7 %}text-sinergi-red{% else %}text-slate-700{% endif %}">en {{ obj.dias_para_eliminar }} día(s)</span><br><span class="text-slate-400">{{ obj.eliminacion_programada|date:"d M Y" }}</span></td>
           <td class="px-5 py-3">
+            {# Restaurar, o eliminar definitivo escribiendo el código para confirmar #}
             <div class="flex flex-col sm:flex-row gap-2 justify-end">
               <form method="POST" action="{% url 'proyectos:archivo' tipo obj.id 'restaurar' %}">
                 {% csrf_token %}

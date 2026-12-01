@@ -22,15 +22,18 @@ EMPRESA_DEMO = 'Empresa Demo (SuperAdmin)'
 
 
 class Command(BaseCommand):
+    """Comando que crea el SuperAdmin de demostración y sus cuentas vinculadas."""
     help = 'Crea el SuperAdmin de demostración (cambia entre las vistas Admin, Empleado y Cliente sin cerrar sesión).'
 
     def add_arguments(self, parser):
+        """Define las opciones --password y --proyecto-demo."""
         parser.add_argument('--password', help='Contraseña del SuperAdmin. Si no se indica, se pide por teclado.')
         parser.add_argument('--proyecto-demo', action='store_true',
                             help='Crea una obra de ejemplo del cliente demo, a cargo del empleado demo.')
 
     @transaction.atomic
     def handle(self, *args, password=None, proyecto_demo=False, **opciones):
+        """Crea o actualiza las tres cuentas y, si se pide, la obra de ejemplo."""
         nombres = superadmin.nombres()
         principal = CustomUser.objects.filter(username=nombres['ADMIN']).first()
         if principal and (principal.role != 'ADMIN' or principal.is_superuser):
@@ -82,6 +85,7 @@ class Command(BaseCommand):
             f'Listo. Inicia sesión como "{principal.username}" y usa el selector "Vista" de la barra superior.'))
 
     def _pedir_clave(self):
+        """Pide la contraseña dos veces por teclado y revisa que coincidan."""
         try:
             clave = getpass.getpass('Contraseña del SuperAdmin: ')
             if clave != getpass.getpass('Repite la contraseña: '):

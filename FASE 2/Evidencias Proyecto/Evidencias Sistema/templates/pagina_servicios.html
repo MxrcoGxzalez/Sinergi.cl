@@ -1,5 +1,7 @@
 {% extends "base_paginas.html" %}
+{# Página Nuestros Servicios del sitio público; usa la base base_paginas.html #}
 
+{# Título, descripción e identificador de la página para el menú #}
 {% block title %}Servicios de Ingeniería y Consultoría | Sinergi{% endblock %}
 {% block description %}Desarrollo integral de proyectos de ingeniería de especialidades y Technical Due Diligence. Evaluamos instalaciones existentes y proyectamos nuevas infraestructuras.{% endblock %}
 {% block page_id %}servicios{% endblock %}
@@ -9,6 +11,7 @@
       {# HERO DE LA PÁGINA SERVICIOS                                        #}
       {# ================================================================== #}
       <section class="relative min-h-[58svh] flex items-end overflow-hidden bg-ink-900 text-white">
+        {# Foto de fondo con degradados oscuros encima #}
         <img
           src="https://images.unsplash.com/photo-1541888946425-d0fbb186c5f9?auto=format&fit=crop&w=2400&q=88"
           alt="Ingeniería técnica y consultoría Sinergi"
@@ -17,6 +20,7 @@
         <div class="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/80 to-ink-900/40"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-ink-900/40"></div>
 
+        {# Lema, título y bajada del hero #}
         <div class="relative z-10 w-full max-w-shell mx-auto px-6 sm:px-10 lg:px-12 pb-14 pt-36 sm:pb-16">
           <div class="max-w-4xl">
             <div class="reveal flex items-center gap-3 mb-4">
@@ -43,6 +47,7 @@
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
 
           <div class="grid gap-10 lg:grid-cols-12 lg:gap-14 items-start">
+            {# Descripción del servicio y botón de contacto #}
             <div class="lg:col-span-5 reveal">
               <span class="inline-block font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Servicio 01</span>
               <h2 class="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold leading-tight tracking-tight">
@@ -58,6 +63,7 @@
               </div>
             </div>
 
+            {# Las 4 etapas del desarrollo; se animan al aparecer en pantalla #}
             <div class="lg:col-span-7 reveal">
               <div class="rounded-3xl border border-ink/10 bg-paper p-6 sm:p-10">
                 <h3 class="font-display text-xl font-bold mb-8">Etapas metodológicas del desarrollo</h3>
@@ -99,6 +105,7 @@
           <div class="reveal rounded-[2.5rem] bg-ink p-8 sm:p-14 lg:p-16 text-white shadow-2xl">
             <div class="grid gap-12 lg:grid-cols-12 lg:gap-14 items-center">
               
+              {# Descripción del TDD y causas frecuentes de observaciones #}
               <div class="lg:col-span-5">
                 <span class="inline-block font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick-light">Servicio 02</span>
                 <h2 class="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold leading-tight tracking-tight">
@@ -119,6 +126,7 @@
                 </div>
               </div>
 
+              {# Informe del TDD: niveles de urgencia y botón para solicitar inspección #}
               <div class="lg:col-span-7">
                 <p class="text-base text-white/85 leading-relaxed">
                   Recorremos el edificio completo y entregamos un informe técnico que categoriza las desviaciones y obras requeridas según su nivel de urgencia e impacto financiero:
@@ -162,6 +170,7 @@
       {# ================================================================== #}
       <section class="bg-white py-24 sm:py-32 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
+          {# Título e introducción de las especialidades #}
           <div class="max-w-2xl reveal">
             <span class="font-grotesk text-xs font-bold uppercase tracking-[.2em] text-brick">Cobertura Disciplinaria</span>
             <h2 class="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
@@ -172,6 +181,7 @@
             </p>
           </div>
 
+          {# Tarjetas de especialidades con su color #}
           <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div class="reveal rounded-2xl border border-ink/10 p-6 hover:shadow-md transition">
               <span class="size-3 rounded-full block mb-4" style="background:var(--c-elec)"></span>
@@ -200,6 +210,7 @@
         </div>
       </section>
 
+      {# Banner final que invita a ir al formulario de contacto #}
       {% include '_banner_contacto.html' %}
     
 {% endblock %}

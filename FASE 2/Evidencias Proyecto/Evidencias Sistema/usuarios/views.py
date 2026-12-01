@@ -1,3 +1,4 @@
+"""Vistas de login, 2FA, panel por rol y gestión de usuarios."""
 import time
 
 from django.shortcuts import render, redirect, get_object_or_404
@@ -79,6 +80,7 @@ def vista_login(request):
 
 
 def _iniciar_sesion(request, user, backend):
+    """Abre la sesión, la registra en el log y va al panel."""
     login(request, user, backend)  # rota el ID de sesión (anti session fixation)
     log.info('Login correcto: usuario=%s ip=%s', user.username, ip_cliente(request))
     return redirect('dashboard')
@@ -132,6 +134,7 @@ def _resumen_obras(proyectos):
 
 @login_required(login_url='login')
 def dashboard(request):
+    """Panel según el rol (cliente, empleado o admin) con sus proyectos y datos."""
     peticiones = _bandeja(request.user)  # bandeja "Peticiones & Chat" de cualquiera de los tres paneles
     no_leidas = sum(p.no_leida for p in peticiones)
 
@@ -207,6 +210,7 @@ def dashboard(request):
 
 @require_POST  # por GET, un sitio externo podría cerrar la sesión con un <img> (CSRF)
 def vista_logout(request):
+    """Cierra la sesión (solo por POST) y vuelve al inicio."""
     logout(request)
     return redirect('inicio')
 
@@ -228,6 +232,7 @@ def actualizar_proyecto(request, proyecto_id):
 
 @login_required(login_url='login')
 def eliminar_documento(request, doc_id):
+    """Elimina un documento y su archivo (empleado a cargo o admin)."""
     if request.method == 'POST' and request.user.role in ('EMPLEADO', 'ADMIN'):
         documentos = Documento.objects.select_related('proyecto')
         if request.user.role == 'EMPLEADO':
@@ -261,12 +266,14 @@ FORMS_EDITAR = {'cliente': ClienteEditarForm, 'personal': PersonalEditarForm}
 
 
 def _volver_usuarios():
+    """Redirige a la pestaña Usuarios del panel."""
     return a_pestana('usuarios')
 
 
 @ventana_interna
 @login_required(login_url='login')
 def crear_usuario(request, tipo):
+    """Crea una cuenta de cliente o personal sin contraseña (solo admin)."""
     _usuarios_gestionables(request.user, tipo)
     form = FORMS_CREAR[tipo](request.POST or None, initial={'role': request.GET.get('rol')})  # ?rol= preselecciona
     if request.method == 'POST' and form.is_valid():
@@ -287,6 +294,7 @@ def crear_usuario(request, tipo):
 @ventana_interna
 @login_required(login_url='login')
 def editar_usuario(request, tipo, user_id):
+    """Edita una cuenta de cliente o personal (solo admin)."""
     usuario = get_object_or_404(_usuarios_gestionables(request.user, tipo), pk=user_id)
     form = FORMS_EDITAR[tipo](request.POST or None, instance=usuario)
     if request.method == 'POST' and form.is_valid():
@@ -326,6 +334,7 @@ def reenviar_activacion(request, tipo, user_id):
 @login_required(login_url='login')
 @require_POST
 def eliminar_usuario(request, tipo, user_id):
+    """Elimina una cuenta si no tiene proyectos ni peticiones asociadas."""
     usuario = get_object_or_404(_usuarios_gestionables(request.user, tipo), pk=user_id)
     try:
         usuario.delete()
@@ -343,6 +352,7 @@ def eliminar_usuario(request, tipo, user_id):
 @ventana_interna
 @login_required(login_url='login')
 def gestionar_empresa(request, empresa_id=None):
+    """Crea o edita una empresa mandante (solo admin)."""
     _usuarios_gestionables(request.user)  # solo ADMIN
     empresa = get_object_or_404(Empresa, pk=empresa_id) if empresa_id else None
     form = EmpresaForm(request.POST or None, instance=empresa)

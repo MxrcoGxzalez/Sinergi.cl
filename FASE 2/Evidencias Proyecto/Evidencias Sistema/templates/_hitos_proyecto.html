@@ -12,6 +12,7 @@
     <p class="font-mono text-[11px] text-slate-400">{{ fase.fecha_inicio|date:"d M Y"|default:"—" }} → {{ fase.fecha_termino|date:"d M Y"|default:"—" }}</p>
     {% endif %}
     {% if fase.descripcion %}<p class="text-xs text-slate-500 mt-0.5 whitespace-pre-line">{{ fase.descripcion }}</p>{% endif %}
+    {# Subfases de la fase con su estado y fecha #}
     {% with subfases=fase.subfases.all %}{% if subfases %}
     <ul class="mt-2 space-y-1">
       {% for sub in subfases %}
@@ -29,6 +30,7 @@
   {% endfor %}
 </div>
 {% else %}
+{# Aviso cuando la obra aún no tiene fases #}
 <div class="bg-slate-50 border border-dashed border-slate-300 rounded-lg p-5 text-center text-xs text-slate-500">
   Las fases de esta obra aún no han sido definidas por el equipo Sinergi.
 </div>

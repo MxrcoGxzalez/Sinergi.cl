@@ -1,5 +1,7 @@
 {% extends "base_paginas.html" %}
+{# Página Nuestros Clientes: catálogo de proyectos con filtros y búsqueda; usa base_paginas.html #}
 
+{# Título, descripción e identificador de la página para el menú #}
 {% block title %}Proyectos y Experiencia | Sinergi{% endblock %}
 {% block description %}Catálogo completo de proyectos desarrollados por Sinergi: ingeniería de especialidades, coordinación técnica y Technical Due Diligence en Chile y México.{% endblock %}
 {% block page_id %}proyectos{% endblock %}
@@ -9,6 +11,7 @@
       {# HERO DE LA PÁGINA PROYECTOS                                        #}
       {# ================================================================== #}
       <section class="relative min-h-[58svh] flex items-end overflow-hidden bg-ink-900 text-white">
+        {# Foto de fondo con degradados oscuros encima #}
         <img
           src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2400&q=88"
           alt="Plano y maquetas de ingeniería Sinergi"
@@ -17,6 +20,7 @@
         <div class="absolute inset-0 bg-gradient-to-r from-ink-900/95 via-ink-900/80 to-ink-900/40"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-ink-900 via-transparent to-ink-900/40"></div>
 
+        {# Lema, título y bajada del hero #}
         <div class="relative z-10 w-full max-w-shell mx-auto px-6 sm:px-10 lg:px-12 pb-14 pt-36 sm:pb-16">
           <div class="max-w-4xl">
             <div class="reveal flex items-center gap-3 mb-4">
@@ -44,6 +48,7 @@
 
           {# Barra de filtros y contadores #}
           <div class="reveal flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between pb-10 border-b border-ink/15">
+            {# Botones de filtro por tipo, con la cantidad de proyectos de cada uno #}
             <div class="flex flex-wrap items-center gap-3">
               <button type="button" data-filter="all" class="filter-btn rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white transition shadow-sm">
                 Todos los proyectos (<span id="count-all"></span>)
@@ -103,6 +108,7 @@
         </div>
       </section>
 
+      {# Banner final que invita a ir al formulario de contacto #}
       {% include '_banner_contacto.html' %}
     
 {% endblock %}
@@ -114,12 +120,14 @@
   <script>
     (() => {
       'use strict';
+      {# Atajos para buscar uno o varios elementos en la página #}
       const $ = (s, r = document) => r.querySelector(s);     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
       /* Datos reales de proyectos y especialidades */
       const ALL5 = ['elec', 'pci', 'hvac', 'san', 'seg'];
       const DISC = { elec: 'Eléctrica', pci: 'Incendio', hvac: 'Climatización', san: 'Sanitaria', seg: 'Seguridad' };
 
+      {# Catálogo histórico de proyectos de ingeniería #}
       const PROYECTOS = [
         { c: 'Ripley Los Dominicos', s: 'Proyecto de protección contra incendios: sistemas de detección y extinción.', d: ['pci'], type: 'proy' },
         { c: 'Dupont Pioneer México', s: 'Ingeniería de incendio, intrusión y CCTV para plantas en Guadalajara, Los Mochis, Puerto Vallarta y Culiacán.', d: ['pci', 'seg'], type: 'proy' },
@@ -144,6 +152,7 @@
         { c: 'Sodexo, cliente MSD', s: 'Edificio Capitán Wood: desarrollo técnico integral.', d: [], type: 'proy' }
       ];
 
+      {# Catálogo histórico de Technical Due Diligence #}
       const TDD = [
         { c: 'Penta Las Américas', s: 'Inspección técnica integral de especialidades y auditoría de estado normativo.', d: [], type: 'tdd' },
         { c: 'Sencorp', s: 'Technical Due Diligence de especialidades en edificios corporativos clase A.', d: [], type: 'tdd' },
@@ -176,11 +185,13 @@
       const btnMenos = $('#catalog-less');
       const estado = $('#catalog-status');
 
+      {# Puntos de colores con las especialidades de un proyecto #}
       const dots = d => d.length ? `
         <ul class="mt-3 flex items-center gap-1.5" aria-label="Especialidades: ${d.map(k => DISC[k]).join(', ')}">
           ${d.map(k => `<li title="${DISC[k]}" class="size-2.5 rounded-full" style="background:var(--c-${k})"></li>`).join('')}
         </ul>` : '';
 
+      {# Filtra por tipo y búsqueda, pagina y dibuja la lista con su estado y botones #}
       function renderProjects() {
         let filtered = ALL_PROJECTS;
 
@@ -229,6 +240,7 @@
         `).join('');
       }
 
+      {# Botones de filtro: marcan el elegido y vuelven a la primera página #}
       filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           currentFilter = btn.dataset.filter;
@@ -241,12 +253,14 @@
         });
       });
 
+      {# Buscador: filtra por cliente o alcance mientras se escribe #}
       searchInput.addEventListener('input', (e) => {
         searchQuery = e.target.value.toLowerCase().trim();
         visibles = POR_PAGINA;
         renderProjects();
       });
 
+      {# Mostrar más: agrega otra página de proyectos #}
       btnMas.addEventListener('click', () => {
         const primeroNuevo = visibles;
         visibles += POR_PAGINA;

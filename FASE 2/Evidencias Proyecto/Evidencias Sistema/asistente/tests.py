@@ -1,3 +1,4 @@
+"""Tests del chatbot de clientes: aislamiento de datos, historial, límites y errores."""
 from unittest import mock
 
 from django.core.cache import cache
@@ -17,7 +18,9 @@ URL = '/api/chat/cliente/'
 
 @override_settings(LLM_API_KEY='clave-de-prueba')
 class AsistenteClienteTests(TestCase):
+    """Pruebas de la API del chat de clientes."""
     def setUp(self):
+        """Crea dos clientes con sus proyectos y peticiones, y un empleado."""
         cache.clear()
         acme = Empresa.objects.create(razon_social='ACME')
         otra = Empresa.objects.create(razon_social='OtraCorp')
@@ -86,6 +89,7 @@ class AsistenteClienteTests(TestCase):
 
 
 class LimpiarMarkdownTests(TestCase):
+    """Pruebas de la limpieza de formato Markdown."""
     def test_quita_formato(self):
         self.assertEqual(llm.limpiar_markdown('- **SNG-1** "Obra" – `Aprobado`\n## Nota'),
                          '• SNG-1 "Obra" – Aprobado\nNota')

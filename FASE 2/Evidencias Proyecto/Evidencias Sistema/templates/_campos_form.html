@@ -1,7 +1,10 @@
+{# Campos de un formulario Django con etiqueta, ayuda y errores; se incluye en perfil, panel_form y otros #}
+{# Errores generales del formulario #}
 {% for error in form.non_field_errors %}
   <div class="px-4 py-3 rounded-md text-xs font-semibold border bg-red-50 border-red-300 text-red-800">{{ error }}</div>
 {% endfor %}
 
+{# Un bloque por campo: casilla con etiqueta al lado, o etiqueta arriba del campo #}
 {% for field in form %}
 <div>
   {% if field.widget_type == 'checkbox' %}

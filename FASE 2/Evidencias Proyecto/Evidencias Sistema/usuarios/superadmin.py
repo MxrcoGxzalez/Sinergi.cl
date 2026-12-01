@@ -37,6 +37,7 @@ VISTAS = [('ADMIN', 'Admin'), ('EMPLEADO', 'Empleado'), ('CLIENTE', 'Cliente')]
 
 
 def nombres():
+    """Nombres de usuario de las tres cuentas del SuperAdmin."""
     base = settings.SUPERADMIN_USUARIO
     return {'ADMIN': base, 'EMPLEADO': f'{base}_empleado', 'CLIENTE': f'{base}_cliente'}
 
@@ -58,6 +59,7 @@ def sesion_superadmin(request):
 
 @receiver(user_logged_in, dispatch_uid='superadmin_marca_sesion')
 def _marcar_sesion(sender, request, user, **kwargs):
+    """Marca la sesión cuando inicia sesión la cuenta SuperAdmin."""
     if (request is not None and isinstance(user, CustomUser) and user.role == 'ADMIN'
             and user.username == nombres()['ADMIN']):
         request.session[SESION] = user.pk
@@ -66,6 +68,7 @@ def _marcar_sesion(sender, request, user, **kwargs):
 @login_required(login_url='login')
 @require_POST
 def cambiar_vista(request, rol):
+    """Cambia la sesión SuperAdmin a la cuenta del rol elegido."""
     if not sesion_superadmin(request):
         log.warning('Intento de cambiar de vista sin ser SuperAdmin: usuario=%s', request.user.username)
         raise PermissionDenied

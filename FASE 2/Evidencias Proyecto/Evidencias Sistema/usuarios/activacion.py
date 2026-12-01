@@ -32,6 +32,7 @@ TABLAS = {'cliente': Cliente, 'personal': CustomUser}
 
 
 class TokenActivacion(PasswordResetTokenGenerator):
+    """Token firmado de activación, separado de los demás tokens del sitio."""
     key_salt = 'usuarios.activacion.TokenActivacion'  # distinto de cualquier otro token firmado del sitio
 
 
@@ -39,6 +40,7 @@ token_activacion = TokenActivacion()
 
 
 def tabla(cuenta):
+    """Nombre de la tabla de la cuenta: 'cliente' o 'personal'."""
     return 'cliente' if isinstance(cuenta, Cliente) else 'personal'
 
 

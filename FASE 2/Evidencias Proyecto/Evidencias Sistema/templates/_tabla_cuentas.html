@@ -1,12 +1,14 @@
 {% comment %} Lista de cuentas de un tipo de usuario. Requiere `cuentas`, `tipo` ('personal' o 'cliente'), `titulo` y `boton`;
      `rol` (ADMIN/EMPLEADO) preselecciona el rol al crear personal. {% endcomment %}
 <div class="space-y-3">
+  {# Título con el total de cuentas y botón para crear una nueva #}
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-sm font-bold text-slate-900">{{ titulo }} <span class="font-mono text-xs text-slate-400">({{ cuentas|length }})</span></h2>
     <a href="{% url 'crear_usuario' tipo %}{% if rol %}?rol={{ rol }}{% endif %}" data-ventana class="bg-sinergi-red hover:bg-sinergi-red-hover text-white text-xs font-semibold px-3.5 py-1.5 rounded shadow-sm">
       + {{ boton }}
     </a>
   </div>
+  {# Tabla de cuentas: datos, rol, estado y acciones #}
   <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-x-auto">
     <table class="tabla-responsive w-full text-left border-collapse">
       <thead>
@@ -29,6 +31,7 @@
           <td class="p-3.5">
             <span class="{% if u.role == 'CLIENTE' %}bg-sky-100 text-sky-800{% elif u.role == 'ADMIN' %}bg-red-100 text-sinergi-red{% else %}bg-slate-200 text-slate-800{% endif %} font-semibold px-2 py-0.5 rounded font-mono text-[10px]">{{ u.role }}</span>
           </td>
+          {# Estado: pendiente de activación, activo o inactivo #}
           <td class="p-3.5">
             {% if u.is_active and u.pendiente_activacion %}
             <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded" title="Aún no crea su contraseña desde el enlace del correo">Pendiente de activación</span>
@@ -38,6 +41,7 @@
             <span class="bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded">Inactivo</span>
             {% endif %}
           </td>
+          {# Acciones: reenviar enlace de activación, editar en ventana y eliminar #}
           <td class="p-3.5 text-right">
             <div class="flex flex-wrap items-center md:justify-end gap-1">
             {% if u.is_active and u.pendiente_activacion %}

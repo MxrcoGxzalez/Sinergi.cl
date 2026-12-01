@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+{# Correo HTML de avisos de la plataforma; lo arma proyectos/notificaciones.py junto a aviso.txt #}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,15 +11,18 @@
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E9EDF2;padding:24px 12px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #d5dce4;">
+        {# Encabezado oscuro con el nombre Sinergi #}
         <tr><td style="background:#11151B;padding:18px 24px;border-bottom:4px solid #C52222;">
           <span style="color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:1px;">SINERGI</span>
           <span style="color:#9aa5b1;font-size:12px;"> · Engineering &amp; Consultancy</span>
         </td></tr>
+        {# Cuerpo: título y párrafos del aviso #}
         <tr><td style="padding:24px;">
           <h1 style="margin:0 0 16px;font-size:20px;color:#11151B;">{{ titulo }}</h1>
           {% for p in parrafos %}
           <p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#334155;white-space:pre-line;">{{ p }}</p>
           {% endfor %}
+          {# Lista opcional de detalle: fecha y texto por fila #}
           {% if detalle %}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;border-left:3px solid #1D5B8A;background:#EBF3FA;">
             {% for fecha, texto in detalle %}
@@ -28,6 +32,7 @@
             {% endfor %}
           </table>
           {% endif %}
+          {# Botón opcional: boton.0 es el texto y boton.1 el enlace #}
           {% if boton %}
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 4px;">
             <tr><td style="background:#C52222;border-radius:4px;">
@@ -36,6 +41,7 @@
           </table>
           {% endif %}
         </td></tr>
+        {# Pie: aviso automático con enlace al sitio #}
         <tr><td style="padding:14px 24px;background:#f6f8fa;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;line-height:1.5;">
           Aviso automático de la plataforma Sinergi (<a href="{{ sitio }}" style="color:#1D5B8A;">{{ sitio }}</a>). No respondas este correo: escríbenos desde la plataforma.
         </td></tr>

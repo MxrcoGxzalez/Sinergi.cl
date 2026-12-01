@@ -4,6 +4,7 @@
   <div id="correction-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-lg border border-slate-200 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
 
+      {# Cabecera del modal con la obra y botón de cerrar #}
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
         <div>
           <h3 class="text-sm font-bold text-slate-900">Solicitar Revisión / Corrección al Cliente</h3>
@@ -42,6 +43,7 @@
   {# ==================== LOGICA JAVASCRIPT ==================== #}
 
   <script>
+    {# Abre el modal con los datos del documento observado #}
     function requestCorrection(docName, projectId, docId) {
       document.getElementById('modal-corr-documento').value = docId;
       document.getElementById('modal-corr-doc').textContent = docName;
@@ -51,6 +53,7 @@
       document.getElementById('correction-modal').classList.remove('hidden');
     }
 
+    {# Cierra el modal y limpia el motivo escrito #}
     function closeCorrectionModal() {
       document.getElementById('correction-modal').classList.add('hidden');
       document.getElementById('modal-corr-reason').value = '';
