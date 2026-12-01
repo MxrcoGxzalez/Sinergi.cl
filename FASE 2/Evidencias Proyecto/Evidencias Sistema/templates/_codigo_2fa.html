@@ -1,4 +1,4 @@
-<!-- Formulario del código de 6 dígitos (login, activar y desactivar 2FA). `accion`: URL destino; vacío = la misma página. -->
+{# Formulario del código de 6 dígitos (login, activar y desactivar 2FA). `accion`: URL destino; vacío = la misma página. #}
 <form method="POST"{% if accion %} action="{{ accion }}"{% endif %} class="mt-5 space-y-3">
   {% csrf_token %}
   <input type="text" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"

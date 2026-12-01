@@ -3,7 +3,7 @@
 {% block title %}Control de Obra {{ proyecto.codigo }} | Sinergi{% endblock %}
 
 {% block content %}
-<!-- Control de obra: lo usan el empleado a cargo y el admin. El cliente ve el resultado en su portal. -->
+{# Control de obra: lo usan el empleado a cargo y el admin. El cliente ve el resultado en su portal. #}
 <div class="max-w-6xl mx-auto space-y-6">
 
   <div>
@@ -34,7 +34,7 @@
 
   {% include '_mensajes.html' %}
 
-  <!-- Avance general -->
+  {# Avance general #}
   <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
     <div class="flex justify-between items-end gap-3 mb-2">
       <span class="font-mono text-[11px] uppercase font-bold text-slate-500">Avance general · calculado automáticamente desde las fases y subfases</span>
@@ -45,7 +45,7 @@
     </div>
   </div>
 
-  <!-- ==================== FASES Y SUBFASES ==================== -->
+  {# ==================== FASES Y SUBFASES ==================== #}
   <section class="bg-white border border-slate-200 rounded-lg shadow-sm">
         <div class="px-4 sm:px-5 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
           <div>
@@ -125,7 +125,7 @@
           {% endwith %}
           {% endfor %}
 
-          <!-- Alta rápida de fase -->
+          {# Alta rápida de fase #}
           <form method="POST" action="{% url 'proyectos:fase_nueva' proyecto.id %}" class="bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs">
             {% csrf_token %}
             <input type="hidden" name="estado" value="PENDIENTE">

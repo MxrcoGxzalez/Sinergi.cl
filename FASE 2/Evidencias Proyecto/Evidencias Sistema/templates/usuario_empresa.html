@@ -4,7 +4,7 @@
 {% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Ingeniería' menu=True %}
 {% endblock %}
 {% block menu %}
-      <!-- Ficha de Empleado -->
+      {# Ficha de Empleado #}
       <div class="flex items-center gap-3 pb-4 border-b border-slate-200">
         <div class="w-10 h-10 rounded bg-slate-800 text-white font-bold flex items-center justify-center text-sm shadow-sm font-mono shrink-0">
           {{ user.first_name|default:user.username|slice:":2"|upper }}
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <!-- Menú de Navegación -->
+      {# Menú de Navegación #}
       <nav class="flex flex-col gap-1 text-sm font-medium">
         <button data-inicio onclick="switchTab('inicio', this)" class="nav-btn tab-active w-full flex items-center gap-3 px-3 py-2.5 rounded text-slate-700 hover:bg-slate-100 transition-colors">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
@@ -54,9 +54,9 @@
 
       {% include '_inicio.html' with pestana='proyectos' %}
 
-      <!-- ======================================================== -->
-      <!-- VISTA 1: MI PERFIL Y PERMISOS                            -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 1: MI PERFIL Y PERMISOS                            #}
+      {# ======================================================== #}
       <section id="view-perfil" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Perfil Operativo</h1>
@@ -96,9 +96,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 2: PROYECTOS ASIGNADOS                             -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 2: PROYECTOS ASIGNADOS                             #}
+      {# ======================================================== #}
       <section id="view-proyectos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div>
@@ -115,7 +115,7 @@
         </div>
 
         {% if proyectos %}
-        <!-- Selector de Proyectos en Tarjetas -->
+        {# Selector de Proyectos en Tarjetas #}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {% for proyecto in proyectos %}
           <div data-id="{{ proyecto.id }}" data-status="{{ proyecto.estado }}" data-vivo="tarjeta-{{ proyecto.id }}" onclick="selectProject('{{ proyecto.id }}')" class="p-card {% if forloop.first %}p-card-selected{% endif %} bg-white border border-slate-200 rounded-lg p-5 cursor-pointer hover:border-slate-400 shadow-sm transition-all hover:shadow-md">
@@ -133,7 +133,7 @@
           {% endfor %}
         </div>
 
-        <!-- Detalle técnico por proyecto -->
+        {# Detalle técnico por proyecto #}
         {% for proyecto in proyectos %}
         <div data-id="{{ proyecto.id }}" data-vivo="detalle-{{ proyecto.id }}" class="p-detail bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-6 {% if not forloop.first %}hidden{% endif %}">
           <div class="flex flex-col xl:flex-row xl:items-center justify-between pb-4 border-b border-slate-200 gap-3">
@@ -177,7 +177,7 @@
               </div>
             </div>
 
-            <!-- Ficha Operativa Lateral -->
+            {# Ficha Operativa Lateral #}
             <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 space-y-4 h-fit">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Ficha de la Obra</h3>
               {% include '_ficha_proyecto.html' %}
@@ -196,9 +196,9 @@
         {% endif %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 3: VERIFICACIÓN DOCUMENTAL                         -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 3: VERIFICACIÓN DOCUMENTAL                         #}
+      {# ======================================================== #}
       <section id="view-documentos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Verificación y Control Documental</h1>
@@ -225,7 +225,7 @@
               {% endfor %}
             </div>
 
-            <!-- Carga de Entregable Oficial -->
+            {# Carga de Entregable Oficial #}
             <form method="POST" action="{% url 'proyectos:subir_documento' %}" enctype="multipart/form-data" data-subida class="mt-4 p-4 border-2 border-dashed border-slate-300 rounded-lg bg-slate-50 space-y-3">
               {% csrf_token %}
               <input type="hidden" name="proyecto" value="{{ proyecto.id }}">
@@ -250,9 +250,9 @@
         {% endfor %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 4: PETICIONES & CHAT                               -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 4: PETICIONES & CHAT                               #}
+      {# ======================================================== #}
       <section id="view-chat" class="tab-content hidden space-y-6">
         {% include '_peticiones.html' %}
       </section>

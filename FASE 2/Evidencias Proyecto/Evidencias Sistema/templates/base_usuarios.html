@@ -4,35 +4,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Dentro de la ventana sobrepuesta del panel (_ventana.html) se oculta la barra superior y el pie -->
+    {# Dentro de la ventana sobrepuesta del panel (_ventana.html) se oculta la barra superior y el pie #}
     <script>if (window.top !== window.self) document.documentElement.classList.add('en-ventana');</script>
     <title>{% block title %}Sinergi — Plataforma de Proyectos{% endblock %}</title>
 
-    <!-- Tipografías técnicas: IBM Plex Sans + IBM Plex Mono -->
+    {# Tipografías técnicas: IBM Plex Sans + IBM Plex Mono #}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
+    {# Tailwind CSS #}
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
-    <!-- CSS del panel de usuarios -->
+    {# CSS del panel de usuarios #}
     <link rel="stylesheet" href="{% static 'css/style_usuarios.css' %}?v={{ VERSION_CSS }}">
     {% block extra_head %}{% endblock %}
     <link rel="icon" type="image/png" href="{% static 'loader.png' %}">
 </head>
 <body class="bg-[#E9EDF2] text-[#1B222C] min-h-screen flex flex-col">
 
-    <!-- BARRA SUPERIOR GLOBAL -->
+    {# BARRA SUPERIOR GLOBAL #}
   {% include '_header_portal.html' %}
 
-    <!-- CONTENEDOR PRINCIPAL -->
+    {# CONTENEDOR PRINCIPAL #}
     <div class="portal-contenido flex-grow max-w-[1400px] mx-auto w-full p-4 sm:p-6 lg:p-8">
         {% block content %}
         {% endblock %}
     </div>
 
-    <!-- FOOTER TÉCNICO -->
+    {# FOOTER TÉCNICO #}
     <footer class="bg-white border-t border-[#DEE1DC] py-4 text-center text-xs text-[#5B6470] mt-auto">
         <div class="max-w-[1400px] mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
             <span class="font-mono text-[11px]">© 2006 - 2026 Sinergi SpA — Sistema de Gestión y Technical Due Diligence</span>

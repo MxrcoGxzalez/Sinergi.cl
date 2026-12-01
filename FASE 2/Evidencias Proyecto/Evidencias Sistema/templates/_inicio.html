@@ -1,12 +1,12 @@
-<!-- ======================================================== -->
-<!-- INICIO DEL PORTAL (cliente, empleado y admin)             -->
-<!-- ======================================================== -->
-<!-- Requiere `proyectos`, `resumen` (cuadro 2x2) y `peticiones_no_leidas`. `pestana`: pestaña donde se ven los proyectos
+{# ======================================================== #}
+{# INICIO DEL PORTAL (cliente, empleado y admin)             #}
+{# ======================================================== #}
+{% comment %} Requiere `proyectos`, `resumen` (cuadro 2x2) y `peticiones_no_leidas`. `pestana`: pestaña donde se ven los proyectos
      ('proyectos' o 'supervision-hitos'). Los accesos rápidos se arman solos desde el menú lateral
-     (#portal-menu nav): si se agrega o quita una opción del menú, aparece o desaparece aquí también. -->
+     (#portal-menu nav): si se agrega o quita una opción del menú, aparece o desaparece aquí también. {% endcomment %}
 <section id="view-inicio" class="tab-content block space-y-6">
 
-  <!-- Saludo y tarjeta de perfil (lleva a Mi perfil: foto, datos, contraseña y 2FA) -->
+  {# Saludo y tarjeta de perfil (lleva a Mi perfil: foto, datos, contraseña y 2FA) #}
   <div class="inicio-cabecera bg-white border border-slate-200 rounded-lg shadow-sm p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
     <div class="min-w-0">
       <p class="font-mono text-[11px] uppercase tracking-widest text-slate-500">
@@ -31,7 +31,7 @@
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Proyectos del usuario: clic lleva a la obra en su pestaña -->
+    {# Proyectos del usuario: clic lleva a la obra en su pestaña #}
     <div class="lg:col-span-2 bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col">
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-slate-900">
@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <!-- Resumen 2x2 de las obras (usuarios.views._resumen_obras): completados + en curso + pendientes = total -->
+    {# Resumen 2x2 de las obras (usuarios.views._resumen_obras): completados + en curso + pendientes = total #}
     <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200">
         <h2 class="text-sm font-bold text-slate-900">Resumen de obras</h2>
@@ -107,7 +107,7 @@
     </div>
   </div>
 
-  <!-- Accesos rápidos: uno por opción del menú lateral (se arman abajo con JavaScript) -->
+  {# Accesos rápidos: uno por opción del menú lateral (se arman abajo con JavaScript) #}
   <div>
     <h2 class="text-sm font-bold text-slate-900 mb-3">Accesos rápidos</h2>
     <div id="inicio-accesos" class="inicio-accesos"></div>

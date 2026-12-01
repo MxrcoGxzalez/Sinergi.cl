@@ -1,4 +1,4 @@
-<!-- Ventana sobrepuesta del panel: abre una página interna encima del panel, sin salir de él.
+{% comment %} Ventana sobrepuesta del panel: abre una página interna encima del panel, sin salir de él.
      Uso: <a href="..." data-ventana> (ventana centrada), data-ventana="lateral" (panel lateral, el chat) o
      data-ventana="ancha" (centrada y más ancha). Ctrl+clic o clic central siguen abriendo otra pestaña.
      - La página se carga en un iframe del mismo sitio, así funciona igual que sola (chat, validaciones, avisos).
@@ -7,7 +7,7 @@
      - Al guardar un formulario, la vista responde ventana_cerrar.html con el destino: la ventana se cierra y el
        panel completo va ahí (recarga con el aviso de "guardado").
      - Si la ventana termina en una página que no se puede enmarcar (sesión vencida...), se cierra y recarga.
-     - Al cerrarla sin guardar se actualiza la bandeja de peticiones (data-vivo="bandeja-peticiones") y su aviso. -->
+     - Al cerrarla sin guardar se actualiza la bandeja de peticiones (data-vivo="bandeja-peticiones") y su aviso. {% endcomment %}
 <div id="ventana" class="ventana" hidden>
   <div class="ventana-fondo" data-cerrar-ventana></div>
   <div id="ventana-caja" class="ventana-caja" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">

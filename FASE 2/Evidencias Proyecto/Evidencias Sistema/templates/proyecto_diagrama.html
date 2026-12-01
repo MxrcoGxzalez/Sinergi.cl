@@ -3,7 +3,7 @@
 {% block title %}Diagrama {{ proyecto.codigo }} | Sinergi{% endblock %}
 
 {% block content %}
-<!-- Diagrama del proyecto: foto del estado actual de fases y subfases, imprimible o guardable como PDF -->
+{# Diagrama del proyecto: foto del estado actual de fases y subfases, imprimible o guardable como PDF #}
 <div class="max-w-6xl mx-auto space-y-4">
   <div class="no-print flex flex-wrap justify-between items-center gap-2">
     {% if user.role == 'CLIENTE' %}

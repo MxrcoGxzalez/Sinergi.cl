@@ -1,6 +1,6 @@
-<!-- Observar un documento: abre una petición de tipo "documento" al cliente de la obra.
-     Usado por el empleado y el admin. Botón: requestCorrection(nombre, proyecto_id, documento_id). -->
-  <!-- ==================== MODAL: SOLICITAR CORRECCIÓN TÉCNICA ==================== -->
+{% comment %} Observar un documento: abre una petición de tipo "documento" al cliente de la obra.
+     Usado por el empleado y el admin. Botón: requestCorrection(nombre, proyecto_id, documento_id). {% endcomment %}
+  {# ==================== MODAL: SOLICITAR CORRECCIÓN TÉCNICA ==================== #}
   <div id="correction-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-lg border border-slate-200 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
 
@@ -12,7 +12,7 @@
         <button onclick="closeCorrectionModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
       </div>
 
-      <!-- La observación se envía al cliente como una petición de tipo "documento" -->
+      {# La observación se envía al cliente como una petición de tipo "documento" #}
       <form method="POST" action="{% url 'proyectos:nueva_peticion' %}" class="p-5 space-y-4">
         {% csrf_token %}
         <input type="hidden" name="proyecto" id="modal-corr-proyecto">
@@ -39,7 +39,7 @@
     </div>
   </div>
 
-  <!-- ==================== LOGICA JAVASCRIPT ==================== -->
+  {# ==================== LOGICA JAVASCRIPT ==================== #}
 
   <script>
     function requestCorrection(docName, projectId, docId) {

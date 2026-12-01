@@ -1,4 +1,4 @@
-<!-- Selector de estado de una petición (solo personal Sinergi). Requiere `p`; `volver` opcional ('bandeja'). -->
+{# Selector de estado de una petición (solo personal Sinergi). Requiere `p`; `volver` opcional ('bandeja'). #}
 <form method="POST" action="{% url 'proyectos:estado_peticion' p.id %}" class="inline">
   {% csrf_token %}
   {% if volver %}<input type="hidden" name="volver" value="{{ volver }}">{% endif %}

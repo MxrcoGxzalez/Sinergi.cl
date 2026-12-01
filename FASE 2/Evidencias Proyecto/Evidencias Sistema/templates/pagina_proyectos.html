@@ -4,10 +4,10 @@
 {% block description %}Catálogo completo de proyectos desarrollados por Sinergi: ingeniería de especialidades, coordinación técnica y Technical Due Diligence en Chile y México.{% endblock %}
 {% block page_id %}proyectos{% endblock %}
 {% block content %}
-  <!-- Contenido principal: proyectos y experiencia -->
-      <!-- ================================================================== -->
-      <!-- HERO DE LA PÁGINA PROYECTOS                                        -->
-      <!-- ================================================================== -->
+  {# Contenido principal: proyectos y experiencia #}
+      {# ================================================================== #}
+      {# HERO DE LA PÁGINA PROYECTOS                                        #}
+      {# ================================================================== #}
       <section class="relative min-h-[58svh] flex items-end overflow-hidden bg-ink-900 text-white">
         <img
           src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2400&q=88"
@@ -36,13 +36,13 @@
         </div>
       </section>
 
-      <!-- ================================================================== -->
-      <!-- CATÁLOGO COMPLETO DE PROYECTOS CON FILTROS                         -->
-      <!-- ================================================================== -->
+      {# ================================================================== #}
+      {# CATÁLOGO COMPLETO DE PROYECTOS CON FILTROS                         #}
+      {# ================================================================== #}
       <section class="bg-plan py-24 sm:py-32 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
 
-          <!-- Barra de filtros y contadores -->
+          {# Barra de filtros y contadores #}
           <div class="reveal flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between pb-10 border-b border-ink/15">
             <div class="flex flex-wrap items-center gap-3">
               <button type="button" data-filter="all" class="filter-btn rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-white transition shadow-sm">
@@ -56,7 +56,7 @@
               </button>
             </div>
 
-            <!-- Buscador en tiempo real -->
+            {# Buscador en tiempo real #}
             <div class="relative w-full max-w-xs">
               <input
                 type="text"
@@ -70,7 +70,7 @@
             </div>
           </div>
 
-          <!-- Leyenda de colores -->
+          {# Leyenda de colores #}
           <div class="reveal mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink/70">
             <span class="font-bold text-ink uppercase tracking-wider text-[11px]">Especialidades:</span>
             <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full" style="background:var(--c-elec)"></span>Eléctrica</span>
@@ -80,14 +80,14 @@
             <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-full" style="background:var(--c-seg)"></span>Seguridad</span>
           </div>
 
-          <!-- Lista completa de proyectos -->
+          {# Lista completa de proyectos #}
           <div class="mt-8 rounded-3xl border border-ink/15 bg-white shadow-xl shadow-ink/5 overflow-hidden">
             <ul id="catalog-list" class="scroll-mt-32 divide-y divide-ink/10">
-              <!-- Renderizado dinámico vía JavaScript: portafolio publicado desde el sistema + catálogo histórico -->
+              {# Renderizado dinámico vía JavaScript: portafolio publicado desde el sistema + catálogo histórico #}
             </ul>
           </div>
 
-          <!-- Paginación: se muestran de a POR_PAGINA proyectos -->
+          {# Paginación: se muestran de a POR_PAGINA proyectos #}
           <div class="mt-8 flex flex-col items-center gap-3">
             <p id="catalog-status" class="text-xs text-ink/60" aria-live="polite"></p>
             <div class="flex flex-wrap justify-center gap-3">
@@ -108,9 +108,9 @@
 {% endblock %}
 
 {% block extra_scripts %}
-  <!-- Proyectos finalizados publicados desde el panel ("Mostrar en portafolio") -->
+  {# Proyectos finalizados publicados desde el panel ("Mostrar en portafolio") #}
   {{ portafolio|json_script:"portafolio-data" }}
-  <!-- JavaScript específico: se conserva para animaciones e interacciones de esta página -->
+  {# JavaScript específico: se conserva para animaciones e interacciones de esta página #}
   <script>
     (() => {
       'use strict';

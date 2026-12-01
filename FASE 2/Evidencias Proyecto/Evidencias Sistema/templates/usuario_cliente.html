@@ -4,7 +4,7 @@
 {% block header %}  {% include '_header_portal.html' with etiqueta='Portal de Clientes' menu=True %}
 {% endblock %}
 {% block menu %}
-      <!-- Ficha de Usuario en Sidebar -->
+      {# Ficha de Usuario en Sidebar #}
       <div class="flex items-center gap-3 pb-4 border-b border-slate-200">
         <div class="w-10 h-10 rounded bg-slate-900 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
           {{ user.first_name|default:user.username|slice:":2"|upper }}
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <!-- Menú Lateral -->
+      {# Menú Lateral #}
       <nav class="flex flex-col gap-1 text-sm font-medium">
         <button data-inicio onclick="switchTab('inicio', this)" class="nav-btn tab-active w-full flex items-center gap-3 px-3 py-2.5 rounded text-slate-700 hover:bg-slate-100 transition-colors">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
@@ -64,9 +64,9 @@
 
       {% include '_inicio.html' with pestana='proyectos' %}
 
-      <!-- ======================================================== -->
-      <!-- VISTA 1: MI PERFIL                                       -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 1: MI PERFIL                                       #}
+      {# ======================================================== #}
       <section id="view-perfil" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Perfil de Cliente</h1>
@@ -74,7 +74,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Tarjeta Datos de Cuenta -->
+          {# Tarjeta Datos de Cuenta #}
           <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <span>Datos de la Cuenta</span>
@@ -115,7 +115,7 @@
             </div>
           </div>
 
-          <!-- Tarjeta Proyectos Asociados y Privacidad -->
+          {# Tarjeta Proyectos Asociados y Privacidad #}
           <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-100">
               Proyectos Vinculados a su Cuenta
@@ -139,9 +139,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 2: MIS PROYECTOS                                   -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 2: MIS PROYECTOS                                   #}
+      {# ======================================================== #}
       <section id="view-proyectos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -152,7 +152,7 @@
         </div>
 
         {% if proyectos %}
-        <!-- Tarjetas Selectoras de Proyectos -->
+        {# Tarjetas Selectoras de Proyectos #}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {% for proyecto in proyectos %}
           <div data-id="{{ proyecto.id }}" data-vivo="tarjeta-{{ proyecto.id }}" onclick="selectProject('{{ proyecto.id }}')" class="p-card {% if forloop.first %}p-card-selected{% endif %} bg-white border border-slate-200 rounded-lg p-5 cursor-pointer hover:border-slate-400 shadow-sm transition-all hover:shadow-md">
@@ -170,7 +170,7 @@
           {% endfor %}
         </div>
 
-        <!-- Detalle por proyecto -->
+        {# Detalle por proyecto #}
         {% for proyecto in proyectos %}
         <div data-id="{{ proyecto.id }}" data-vivo="detalle-{{ proyecto.id }}" class="p-detail bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm {% if not forloop.first %}hidden{% endif %}">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-2 mb-6">
@@ -183,13 +183,13 @@
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8">
-            <!-- Timeline de Hitos -->
+            {# Timeline de Hitos #}
             <div class="xl:col-span-2 space-y-6">
               <h3 class="text-sm font-bold uppercase tracking-wider font-mono text-slate-500">Fases de la Obra</h3>
               {% include '_hitos_proyecto.html' %}
             </div>
 
-            <!-- Ficha Técnica Lateral del Proyecto -->
+            {# Ficha Técnica Lateral del Proyecto #}
             <div class="bg-slate-50 p-5 rounded-lg border border-slate-200 h-fit space-y-4">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Ficha de la Obra</h3>
               {% include '_ficha_proyecto.html' %}
@@ -217,9 +217,9 @@
         {% endif %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 3: DOCUMENTOS POR PROYECTO                         -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 3: DOCUMENTOS POR PROYECTO                         #}
+      {# ======================================================== #}
       <section id="view-documentos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Documentos por Proyecto</h1>
@@ -253,16 +253,16 @@
         {% endfor %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 4: PETICIONES & CHAT                               -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 4: PETICIONES & CHAT                               #}
+      {# ======================================================== #}
       <section id="view-chat" class="tab-content hidden space-y-6">
         {% include '_peticiones.html' %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 5: MIS SOLICITUDES DE PROYECTO                     -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 5: MIS SOLICITUDES DE PROYECTO                     #}
+      {# ======================================================== #}
       <section id="view-solicitudes" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

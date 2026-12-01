@@ -5,9 +5,9 @@
 {% block page_id %}home{% endblock %}
 
 {% block content %}
-    <!-- ================================================================== -->
-    <!-- 1. HERO: textos del slider de sinergi.cl y engranajes del logo     -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 1. HERO: textos del slider de sinergi.cl y engranajes del logo     #}
+    {# ================================================================== #}
     <section id="inicio" class="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-ink-900 text-white">
       <img
         src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2400&q=80"
@@ -19,11 +19,11 @@
       >
       <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-900 via-ink-900/90 to-ink-900/40"></div>
 
-      <!-- Engranajes del logo Sinergi, engranados: mismo paso de diente (16, 8 y 6 dientes); el chico gira 2 veces y el
+      {% comment %} Engranajes del logo Sinergi, engranados: mismo paso de diente (16, 8 y 6 dientes); el chico gira 2 veces y el
            mini 16/6 veces más rápido que el grande (decorativo). Cuerpo macizo y dientes cortos trapezoidales; en todo el giro
            queda holgura entre dientes (no se traslapan). Van DEBAJO del degradado (-z-[15]): el degradado los oscurece detrás
            del texto en cualquier ancho, así no hace falta cambiar su opacidad por breakpoint (antes saltaba en 1280 px).
-           Posición continua: right = min(16vw − 256px, −4vw) → −194 px en 390, −4 % desde 1280 px, sin saltos. -->
+           Posición continua: right = min(16vw − 256px, −4vw) → −194 px en 390, −4 % desde 1280 px, sin saltos. {% endcomment %}
       <svg aria-hidden="true" viewBox="0 0 600 640" class="pointer-events-none absolute right-[min(calc(16vw_-_256px),-4vw)] top-1/2 -z-[15] w-[min(120vw,780px)] -translate-y-1/2">
         <path class="engranaje" fill="#FF0000" fill-rule="evenodd" d="M230.5 231.2L220.2 204.9A182 182 0 0 1 238.0 193.0L258.3 212.6A155 155 0 0 1 283.6 202.1L284.0 173.9A182 182 0 0 1 305.1 169.7L316.3 195.6A155 155 0 0 1 343.7 195.6L354.9 169.7A182 182 0 0 1 376.0 173.9L376.4 202.1A155 155 0 0 1 401.7 212.6L422.0 193.0A182 182 0 0 1 439.8 204.9L429.5 231.2A155 155 0 0 1 448.8 250.5L475.1 240.2A182 182 0 0 1 487.0 258.0L467.4 278.3A155 155 0 0 1 477.9 303.6L506.1 304.0A182 182 0 0 1 510.3 325.1L484.4 336.3A155 155 0 0 1 484.4 363.7L510.3 374.9A182 182 0 0 1 506.1 396.0L477.9 396.4A155 155 0 0 1 467.4 421.7L487.0 442.0A182 182 0 0 1 475.1 459.8L448.8 449.5A155 155 0 0 1 429.5 468.8L439.8 495.1A182 182 0 0 1 422.0 507.0L401.7 487.4A155 155 0 0 1 376.4 497.9L376.0 526.1A182 182 0 0 1 354.9 530.3L343.7 504.4A155 155 0 0 1 316.3 504.4L305.1 530.3A182 182 0 0 1 284.0 526.1L283.6 497.9A155 155 0 0 1 258.3 487.4L238.0 507.0A182 182 0 0 1 220.2 495.1L230.5 468.8A155 155 0 0 1 211.2 449.5L184.9 459.8A182 182 0 0 1 173.0 442.0L192.6 421.7A155 155 0 0 1 182.1 396.4L153.9 396.0A182 182 0 0 1 149.7 374.9L175.6 363.7A155 155 0 0 1 175.6 336.3L149.7 325.1A182 182 0 0 1 153.9 304.0L182.1 303.6A155 155 0 0 1 192.6 278.3L173.0 258.0A182 182 0 0 1 184.9 240.2L211.2 250.5A155 155 0 0 1 230.5 231.2ZM414.0 350.0A84 84 0 1 0 246.0 350.0A84 84 0 1 0 414.0 350.0Z"/>
         <path class="engranaje inverso" fill="#FFFFFF" fill-rule="evenodd" opacity=".55" d="M208.6 207.4L225.9 229.7A97 97 0 0 1 209.7 245.9L187.4 228.6A70 70 0 0 1 164.7 238.1L161.1 266.0A97 97 0 0 1 138.3 266.0L134.7 238.1A70 70 0 0 1 111.9 228.6L89.6 245.9A97 97 0 0 1 73.5 229.7L90.7 207.4A70 70 0 0 1 81.3 184.7L53.4 181.1A97 97 0 0 1 53.4 158.3L81.3 154.7A70 70 0 0 1 90.7 131.9L73.5 109.6A97 97 0 0 1 89.6 93.5L111.9 110.7A70 70 0 0 1 134.7 101.3L138.3 73.4A97 97 0 0 1 161.1 73.4L164.7 101.3A70 70 0 0 1 187.4 110.7L209.7 93.5A97 97 0 0 1 225.9 109.6L208.6 131.9A70 70 0 0 1 218.1 154.7L246.0 158.3A97 97 0 0 1 246.0 181.1L218.1 184.7A70 70 0 0 1 208.6 207.4ZM187.7 169.7A38 38 0 1 0 111.7 169.7A38 38 0 1 0 187.7 169.7Z"/>
@@ -40,7 +40,7 @@
             Ingeniería de especialidades técnicas
           </h1>
 
-          <!-- Las tres frases del slider de sinergi.cl, rotando -->
+          {# Las tres frases del slider de sinergi.cl, rotando #}
           <div id="frases" class="reveal mt-9 max-w-2xl border-l-[3px] border-brick-vivo pl-6" style="--i:2">
             <div class="grid">
               <div class="frase is-active">
@@ -94,7 +94,7 @@
       </div>
     </section>
 
-    <!-- Marquee de clientes -->
+    {# Marquee de clientes #}
     <div class="border-b border-black/5 bg-white py-5">
       <div class="mx-auto flex max-w-shell items-center gap-6 px-6 sm:px-10">
         <p class="shrink-0 text-xs font-bold uppercase tracking-widest text-gris">Nuestros Clientes</p>
@@ -104,9 +104,9 @@
       </div>
     </div>
 
-    <!-- ================================================================== -->
-    <!-- 1b. QUIÉNES SOMOS: textos de sinergi.cl                            -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 1b. QUIÉNES SOMOS: textos de sinergi.cl                            #}
+    {# ================================================================== #}
     <section id="somos" class="bg-white py-24 sm:py-32">
       <div class="mx-auto grid max-w-shell gap-12 px-6 sm:px-10 lg:grid-cols-12 lg:gap-16 lg:px-12">
         <div class="lg:col-span-7">
@@ -148,9 +148,9 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- 2. PLANO SVG COMPLETO ORIGINAL CON TODAS SUS CAPAS Y RÓTULO        -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 2. PLANO SVG COMPLETO ORIGINAL CON TODAS SUS CAPAS Y RÓTULO        #}
+    {# ================================================================== #}
     <section id="plano-coordinacion" class="bg-plan py-24 sm:py-32 border-b border-ink/10">
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
@@ -210,7 +210,7 @@
                   <text x="572" y="383" class="tx sm">3.50</text>
                   <text x="572" y="503" class="tx sm">3.50</text>
                 </g>
-                <!-- Red Eléctrica -->
+                {# Red Eléctrica #}
                 <g class="sys sys-elec ln" style="stroke:var(--c-elec)">
                   <path class="dr" pathLength="1" style="--d:0.90s" d="M132,552 V92" stroke-width="2.2"/>
                   <path class="dr" pathLength="1" style="--d:1.00s" d="M120,516 V552 H144 V516 Z M136,522 l-6,12 h8 l-6,12" stroke-width="1.8"/>
@@ -223,7 +223,7 @@
                   <path class="dr" pathLength="1" style="--d:1.47s" d="M132,100 H488" stroke-width="2.2"/>
                   <path class="dr" pathLength="1" style="--d:1.67s" d="M196,100 v6 M187,107 h18 M284,100 v6 M275,107 h18 M372,100 v6 M363,107 h18 M460,100 v6 M451,107 h18" stroke-width="2"/>
                 </g>
-                <!-- Red Contra Incendio (PCI) -->
+                {# Red Contra Incendio (PCI) #}
                 <g class="sys sys-pci ln" style="stroke:var(--c-pci)">
                   <path class="dr" pathLength="1" style="--d:1.40s" d="M500,526 V92" stroke-width="2.4"/>
                   <g class="pp" style="--d:1.40s"><circle cx="500" cy="538" r="11" stroke-width="2"/><path d="M494,538 h12 M500,532 v12" stroke-width="1.6"/></g>
@@ -252,7 +252,7 @@
                   <circle class="pp" style="--d:2.57s" cx="318" cy="128" r="3" stroke-width="1.6"/>
                   <circle class="pp" style="--d:2.62s" cx="270" cy="128" r="3" stroke-width="1.6"/>
                 </g>
-                <!-- Climatización (HVAC) -->
+                {# Climatización (HVAC) #}
                 <g class="sys sys-hvac ln" style="stroke:var(--c-hvac)">
                   <path class="dr" pathLength="1" style="--d:1.90s" d="M228,552 V80 M244,552 V80" stroke-width="1.8"/>
                   <path class="dr" pathLength="1" style="--d:2.20s" d="M244,66 H250 M250,80 V52 H330 V80" stroke-width="1.8"/>
@@ -266,7 +266,7 @@
                   <path class="dr" pathLength="1" style="--d:2.47s" d="M244,140 H440 V154 H244" stroke-width="1.8"/>
                   <path class="dr" pathLength="1" style="--d:2.72s" d="M300,154 v5 M290,159 h20 M360,154 v5 M350,159 h20 M420,154 v5 M410,159 h20" stroke-width="1.8"/>
                 </g>
-                <!-- Red Sanitaria -->
+                {# Red Sanitaria #}
                 <g class="sys sys-san ln" style="stroke:var(--c-san)">
                   <path class="dr" pathLength="1" style="--d:2.40s" d="M168,552 V64" stroke-width="2.2"/>
                   <path class="dr" pathLength="1" style="--d:2.70s" d="M150,80 V56 H206 V80 M150,66 H206" stroke-width="1.8"/>
@@ -287,7 +287,7 @@
                   <circle class="pp" style="--d:3.42s" cx="380" cy="173" r="3" stroke-width="1.6"/>
                   <circle class="pp" style="--d:3.47s" cx="440" cy="173" r="3" stroke-width="1.6"/>
                 </g>
-                <!-- Seguridad Electrónica -->
+                {# Seguridad Electrónica #}
                 <g class="sys sys-seg ln" style="stroke:var(--c-seg)">
                   <path class="fi cone" style="--d:3.20s" d="M122,464 L198,550 L216,498 Z"/>
                   <path class="dr" pathLength="1" style="--d:2.90s" d="M106,458 h10 v9 h-10 z M116,460 l6,-2 v13 l-6,-2" stroke-width="1.8"/>
@@ -302,7 +302,7 @@
                   <path class="dr" pathLength="1" style="--d:3.32s" d="M106,98 h10 v9 h-10 z M116,100 l6,-2 v13 l-6,-2" stroke-width="1.8"/>
                   <path class="fi dash" style="--d:3.62s" d="M122,104 L198,198 M122,104 L216,138"/>
                 </g>
-                <!-- Rótulo del Plano -->
+                {# Rótulo del Plano #}
                 <g class="fi ln st" style="--d:3.6s">
                   <path d="M340,596 H600 V634 H340 Z"/><path class="thin" d="M340,612 H600"/>
                   <text x="350" y="608" class="tx bold">Plano de coordinación de especialidades</text>
@@ -312,7 +312,7 @@
                 </g>
               </svg>
 
-              <!-- Leyenda interactiva -->
+              {# Leyenda interactiva #}
               <div class="mt-4 pt-4">
                 <p class="text-center text-xs text-ink/60 mb-3">Cada red tiene su color. Pase el cursor por una para verla sola.</p>
                 <ul id="plan-legend" class="flex flex-wrap justify-center gap-2">
@@ -330,9 +330,9 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- 3. CARRUSEL A PANTALLA COMPLETA                                    -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 3. CARRUSEL A PANTALLA COMPLETA                                    #}
+    {# ================================================================== #}
     <section id="especialidades" aria-roledescription="carrusel" aria-label="Especialidades de ingeniería"
       class="relative h-[100svh] min-h-[660px] overflow-hidden bg-ink-900 text-white" style="--accent:#FF0000">
 
@@ -362,9 +362,9 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- 4. SECCIÓN PROYECTOS                                               -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 4. SECCIÓN PROYECTOS                                               #}
+    {# ================================================================== #}
     <section id="proyectos" class="bg-white py-24 sm:py-32">
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
@@ -407,16 +407,16 @@
 
           <div class="lg:col-span-8">
             <ul id="proj-container" class="divide-y divide-ink/15 border-y border-ink/15">
-              <!-- Render dinámico vía JS -->
+              {# Render dinámico vía JS #}
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- 5. NOTICIAS TÉCNICAS Y ARTÍCULOS                                   -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 5. NOTICIAS TÉCNICAS Y ARTÍCULOS                                   #}
+    {# ================================================================== #}
     <section id="noticias" class="bg-paper py-24 sm:py-32 border-t border-ink/10">
       <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
@@ -441,8 +441,8 @@
         </div>
 
         {% if noticias %}
-        <!-- Se actualizan cada 6 horas (web/noticias.py). Primero una por fuente; se muestran 3 y el resto con "Ver más".
-             Las mismas noticias, en JSON: /api/noticias/ -->
+        {% comment %} Se actualizan cada 6 horas (web/noticias.py). Primero una por fuente; se muestran 3 y el resto con "Ver más".
+             Las mismas noticias, en JSON: /api/noticias/ {% endcomment %}
         <div id="noticias-lista" class="grid gap-6 lg:grid-cols-3 mt-4">
           {% for n in noticias %}
           <article class="noticia reveal tarjeta-roja overflow-hidden rounded-xl border border-black/5 bg-white p-7 transition hover:shadow-lg flex flex-col{% if forloop.counter > 3 %} hidden{% endif %}">
@@ -487,9 +487,9 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- 6. CONTÁCTANOS: franja roja (el footer de sinergi.cl es rojo)      -->
-    <!-- ================================================================== -->
+    {# ================================================================== #}
+    {# 6. CONTÁCTANOS: franja roja (el footer de sinergi.cl es rojo)      #}
+    {# ================================================================== #}
     <section class="relative isolate overflow-hidden bg-brick text-white">
       <svg aria-hidden="true" viewBox="0 0 200 200" class="pointer-events-none absolute -right-24 top-1/2 -z-10 w-[420px] -translate-y-1/2 opacity-[.12]">
         <path class="engranaje" fill="#FFFFFF" fill-rule="evenodd" d="M91.6 23L94.6 9.2A91 91 0 0 1 105.4 9.2L108.4 23A77.5 77.5 0 0 1 121.8 25.6L129.8 14A91 91 0 0 1 139.7 18.1L137.2 32A77.5 77.5 0 0 1 148.6 39.6L160.4 32A91 91 0 0 1 168 39.6L160.4 51.4A77.5 77.5 0 0 1 168 62.8L181.9 60.3A91 91 0 0 1 186 70.2L174.4 78.2A77.5 77.5 0 0 1 177 91.6L190.8 94.6A91 91 0 0 1 190.8 105.4L177 108.4A77.5 77.5 0 0 1 174.4 121.8L186 129.8A91 91 0 0 1 181.9 139.7L168 137.2A77.5 77.5 0 0 1 160.4 148.6L168 160.4A91 91 0 0 1 160.4 168L148.6 160.4A77.5 77.5 0 0 1 137.2 168L139.7 181.9A91 91 0 0 1 129.8 186L121.8 174.4A77.5 77.5 0 0 1 108.4 177L105.4 190.8A91 91 0 0 1 94.6 190.8L91.6 177A77.5 77.5 0 0 1 78.2 174.4L70.2 186A91 91 0 0 1 60.3 181.9L62.8 168A77.5 77.5 0 0 1 51.4 160.4L39.6 168A91 91 0 0 1 32 160.4L39.6 148.6A77.5 77.5 0 0 1 32 137.2L18.1 139.7A91 91 0 0 1 14 129.8L25.6 121.8A77.5 77.5 0 0 1 23 108.4L9.2 105.4A91 91 0 0 1 9.2 94.6L23 91.6A77.5 77.5 0 0 1 25.6 78.2L14 70.2A91 91 0 0 1 18.1 60.3L32 62.8A77.5 77.5 0 0 1 39.6 51.4L32 39.6A91 91 0 0 1 39.6 32L51.4 39.6A77.5 77.5 0 0 1 62.8 32L60.3 18.1A91 91 0 0 1 70.2 14L78.2 25.6A77.5 77.5 0 0 1 91.6 23ZM142 100A42 42 0 1 0 58 100A42 42 0 1 0 142 100Z"/>

@@ -4,7 +4,7 @@
 {% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Administración' menu=True %}
 {% endblock %}
 {% block menu %}
-      <!-- Ficha del Administrador -->
+      {# Ficha del Administrador #}
       <div class="flex items-center gap-3 pb-4 border-b border-slate-200">
         <div class="w-10 h-10 rounded bg-sinergi-red text-white font-bold flex items-center justify-center text-sm shadow-sm font-mono shrink-0">
           AD
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <!-- Menú de Navegación del Administrador -->
+      {# Menú de Navegación del Administrador #}
       <nav class="flex flex-col gap-1 text-sm font-medium">
         <button data-inicio onclick="switchTab('inicio', this)" class="nav-btn tab-active w-full flex items-center gap-3 px-3 py-2.5 rounded text-slate-700 hover:bg-slate-100 transition-colors">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
@@ -79,7 +79,7 @@
 
       <div class="mt-auto pt-4 border-t border-slate-200 space-y-3">
         {% if user.is_superuser %}
-        <!-- Django Admin: exclusivo del superusuario -->
+        {# Django Admin: exclusivo del superusuario #}
         <a href="{% url 'admin:index' %}" target="_blank" class="w-full block text-center border border-slate-300 py-2 rounded text-xs font-mono font-bold text-slate-800 hover:bg-slate-100 transition">
           Base de Datos (Django Admin)
         </a>
@@ -95,9 +95,9 @@
 
       {% include '_inicio.html' with pestana='supervision-hitos' %}
 
-      <!-- ======================================================== -->
-      <!-- VISTA 1: MI PERFIL (ADMINISTRADOR)                       -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 1: MI PERFIL (ADMINISTRADOR)                       #}
+      {# ======================================================== #}
       <section id="view-perfil" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Perfil de Administración</h1>
@@ -137,9 +137,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 2: GESTIÓN DE USUARIOS                             -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 2: GESTIÓN DE USUARIOS                             #}
+      {# ======================================================== #}
       <section id="view-usuarios" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
@@ -151,16 +151,16 @@
         {% include '_tabla_cuentas.html' with cuentas=clientes tipo='cliente' titulo='Clientes (usuarios de la página web)' boton='Nuevo Cliente' %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 3: SOLICITUDES DE PROYECTOS                        -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 3: SOLICITUDES DE PROYECTOS                        #}
+      {# ======================================================== #}
       <section id="view-solicitudes-proyectos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Bandeja de Solicitudes de Proyectos</h1>
           <p class="text-sm text-slate-500 mt-1"><strong>Contacto web:</strong> sin cuenta, asigna un usuario cliente para aprobarla y luego registra el proyecto. <strong>Portal cliente:</strong> el cliente ya tiene cuenta, registra el proyecto directamente.</p>
         </div>
 
-        <!-- Pendientes -->
+        {# Pendientes #}
         <h2 class="font-bold text-xs uppercase tracking-wider text-slate-900">Pendientes de revisión · {{ solicitudes_pendientes|length }}</h2>
         {% for sol in solicitudes_pendientes %}
         <div class="bg-white border border-slate-200 border-l-4 border-l-sinergi-red rounded-lg shadow-sm p-4 sm:p-5 space-y-3">
@@ -199,7 +199,7 @@
         </div>
         {% endfor %}
 
-        <!-- Historial -->
+        {# Historial #}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 flex justify-between items-center">
             <h2 class="font-bold text-xs uppercase tracking-wider text-slate-900">Historial de Solicitudes Revisadas</h2>
@@ -254,9 +254,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 4: SUPERVISIÓN DE PROYECTOS (KPIs + MONITOR)       -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 4: SUPERVISIÓN DE PROYECTOS (KPIs + MONITOR)       #}
+      {# ======================================================== #}
       <section id="view-supervision-hitos" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -268,7 +268,7 @@
           </a>
         </div>
 
-        <!-- Indicadores Clave (KPIs) -->
+        {# Indicadores Clave (KPIs) #}
         <div data-vivo="indicadores" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white border border-slate-200 border-l-4 border-l-slate-900 p-4 rounded-lg shadow-sm">
             <span class="font-mono text-[10px] uppercase font-bold text-slate-500">Clientes Activos</span>
@@ -284,7 +284,7 @@
           </div>
         </div>
 
-        <!-- Tabla General de Proyectos -->
+        {# Tabla General de Proyectos #}
         <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 flex justify-between items-center">
             <h2 class="font-bold text-xs uppercase tracking-wider text-slate-900">Visión General Operativa</h2>
@@ -349,9 +349,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 5: AUDITORÍA DOCUMENTAL                            -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 5: AUDITORÍA DOCUMENTAL                            #}
+      {# ======================================================== #}
       <section id="view-documentos-admin" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Auditoría y Gestión Documental</h1>
@@ -381,16 +381,16 @@
         {% endfor %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 6: PETICIONES & CHAT                               -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 6: PETICIONES & CHAT                               #}
+      {# ======================================================== #}
       <section id="view-chat-admin" class="tab-content hidden space-y-6">
         {% include '_peticiones.html' %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 7: EMPRESAS                                        -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 7: EMPRESAS                                        #}
+      {# ======================================================== #}
       <section id="view-empresas" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -431,9 +431,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 8: ARCHIVADOS                                      -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 8: ARCHIVADOS                                      #}
+      {# ======================================================== #}
       <section id="view-archivados" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Archivados</h1>
@@ -444,9 +444,9 @@
         {% with tipo='solicitud' items=solicitudes_archivadas titulo='Solicitudes archivadas' %}{% include '_archivados.html' %}{% endwith %}
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 9: REGISTRO DE ACTIVIDAD                           -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 9: REGISTRO DE ACTIVIDAD                           #}
+      {# ======================================================== #}
       <section id="view-actividad" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Registro de Actividad</h1>
@@ -480,9 +480,9 @@
         </div>
       </section>
 
-      <!-- ======================================================== -->
-      <!-- VISTA 10: CURADURÍA DE NOTICIAS                          -->
-      <!-- ======================================================== -->
+      {# ======================================================== #}
+      {# VISTA 10: CURADURÍA DE NOTICIAS                          #}
+      {# ======================================================== #}
       <section id="view-noticias" class="tab-content hidden space-y-6">
         <div class="pb-4 border-b border-slate-200">
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Noticias de la Portada</h1>
@@ -531,7 +531,7 @@
 
 {% endblock %}
 {% block final %}
-  <!-- ==================== LOGICA JAVASCRIPT ==================== -->
+  {# ==================== LOGICA JAVASCRIPT ==================== #}
   {% include '_modal_observar.html' %}
 
 {% endblock %}

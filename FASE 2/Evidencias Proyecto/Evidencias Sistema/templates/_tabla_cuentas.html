@@ -1,5 +1,5 @@
-<!-- Lista de cuentas de un tipo de usuario. Requiere `cuentas`, `tipo` ('personal' o 'cliente'), `titulo` y `boton`;
-     `rol` (ADMIN/EMPLEADO) preselecciona el rol al crear personal. -->
+{% comment %} Lista de cuentas de un tipo de usuario. Requiere `cuentas`, `tipo` ('personal' o 'cliente'), `titulo` y `boton`;
+     `rol` (ADMIN/EMPLEADO) preselecciona el rol al crear personal. {% endcomment %}
 <div class="space-y-3">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-sm font-bold text-slate-900">{{ titulo }} <span class="font-mono text-xs text-slate-400">({{ cuentas|length }})</span></h2>

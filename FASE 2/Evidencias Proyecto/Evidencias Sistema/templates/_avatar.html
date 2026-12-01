@@ -1,4 +1,4 @@
-<!-- Foto de perfil o, si no tiene, sus iniciales. `clases`: tamaño y texto (ej. "w-8 h-8 text-[10px]"). -->
+{# Foto de perfil o, si no tiene, sus iniciales. `clases`: tamaño y texto (ej. "w-8 h-8 text-[10px]"). #}
 {% if cuenta.foto %}
   <img src="{{ cuenta.foto_url }}" alt="" class="{{ clases }} rounded-full object-cover shrink-0">
 {% else %}

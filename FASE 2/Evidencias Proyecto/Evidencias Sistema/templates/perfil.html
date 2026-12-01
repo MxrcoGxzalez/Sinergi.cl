@@ -3,7 +3,7 @@
 {% block title %}Mi perfil | Sinergi{% endblock %}
 
 {% block content %}
-<!-- Mi perfil (usuarios/perfil.py). Lo que cada rol puede cambiar está en la tabla al inicio de ese archivo. -->
+{# Mi perfil (usuarios/perfil.py). Lo que cada rol puede cambiar está en la tabla al inicio de ese archivo. #}
 <div class="max-w-5xl mx-auto">
   <a href="{% url 'dashboard' %}" class="text-xs text-slate-500 hover:underline">&larr; Volver al panel</a>
   <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Mi perfil</h1>
@@ -13,7 +13,7 @@
 
   <div class="grid gap-6 lg:grid-cols-3 items-start">
 
-    <!-- FOTO -->
+    {# FOTO #}
     <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm text-center">
       {% include '_avatar.html' with cuenta=user clases="w-28 h-28 text-3xl mx-auto" %}
       <h2 class="font-bold text-slate-900 mt-4 break-words">{{ user.get_full_name|default:user.username }}</h2>
@@ -41,7 +41,7 @@
 
     <div class="lg:col-span-2 space-y-6">
 
-      <!-- 2FA: primero, es lo más importante para la seguridad -->
+      {# 2FA: primero, es lo más importante para la seguridad #}
       <section class="bg-white border rounded-lg p-5 sm:p-6 shadow-sm {% if es_personal and not user.tiene_2fa %}border-[#C52222] ring-1 ring-[#C52222]/20{% else %}border-slate-200{% endif %}">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-slate-900">Verificación en dos pasos (2FA)</h2>
@@ -70,7 +70,7 @@
         {% endif %}
       </section>
 
-      <!-- CORREO -->
+      {# CORREO #}
       <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-slate-900">Correo electrónico</h2>
@@ -101,7 +101,7 @@
         {% endif %}
       </section>
 
-      <!-- DATOS -->
+      {# DATOS #}
       <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm">
         <h2 class="font-bold text-slate-900">Datos de la cuenta</h2>
         {% if datos_form %}
@@ -123,7 +123,7 @@
         {% endif %}
       </section>
 
-      <!-- CONTRASEÑA -->
+      {# CONTRASEÑA #}
       <section class="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 shadow-sm">
         <h2 class="font-bold text-slate-900">Contraseña</h2>
         {% if clave_form %}

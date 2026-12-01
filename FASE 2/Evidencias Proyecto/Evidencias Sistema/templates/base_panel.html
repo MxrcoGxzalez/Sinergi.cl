@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{% endblock %}</title>
 
-  <!-- Tailwind CSS CDN -->
+  {# Tailwind CSS CDN #}
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -32,7 +32,7 @@
     }
   </script>
 
-  <!-- Fuentes Corporativas -->
+  {# Fuentes Corporativas #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,14 +42,14 @@
 </head>
 <body class="bg-sinergi-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- ==================== HEADER SUPERIOR ==================== -->
+  {# ==================== HEADER SUPERIOR ==================== #}
 {% block header %}{% endblock %}
   <div class="flex-1 flex flex-col lg:flex-row">
-    <!-- ==================== SIDEBAR LATERAL ==================== -->
+    {# ==================== SIDEBAR LATERAL ==================== #}
     <aside id="portal-menu" class="portal-menu bg-white border-r border-slate-200 p-4 flex flex-col gap-6" aria-label="Menú del panel">
 {% block menu %}{% endblock %}    </aside>
 
-    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    {# ==================== CONTENIDO PRINCIPAL ==================== #}
     <main class="{% block clase_main %}flex-1 min-w-0 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8{% endblock %}">
 {% block contenido %}{% endblock %}    </main>
   </div>

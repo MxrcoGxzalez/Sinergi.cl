@@ -8,7 +8,7 @@
   <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Asignar Cliente a SOL-{{ solicitud.id }}</h1>
   <p class="text-sm text-slate-500 mt-1">Crea una cuenta de cliente con los datos de la solicitud o vincúlala a un cliente que ya existe.</p>
 
-  <!-- Resumen de la solicitud -->
+  {# Resumen de la solicitud #}
   <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 mt-6 shadow-sm grid break-words sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
     <div><span class="text-slate-500">Contacto:</span> <strong>{{ solicitud.nombre_contacto }}</strong></div>
     <div><span class="text-slate-500">Empresa:</span> <strong>{{ solicitud.empresa }}</strong></div>
@@ -19,7 +19,7 @@
   </div>
 
   <div class="grid lg:grid-cols-2 gap-6 mt-6 items-start">
-    <!-- Opción A: cuenta nueva -->
+    {# Opción A: cuenta nueva #}
     <form method="POST" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-4 shadow-sm">
       {% csrf_token %}
       <input type="hidden" name="accion" value="nuevo">
@@ -29,7 +29,7 @@
       <button type="submit" class="w-full px-5 py-2 text-xs bg-[#C52222] hover:bg-[#A71D1D] text-white font-semibold rounded shadow-sm uppercase tracking-wider">Crear Cliente y Aprobar</button>
     </form>
 
-    <!-- Opción B: cliente existente -->
+    {# Opción B: cliente existente #}
     <form method="POST" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-4 shadow-sm">
       {% csrf_token %}
       <input type="hidden" name="accion" value="existente">

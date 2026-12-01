@@ -3,7 +3,7 @@
 {% block title %}{{ peticion.codigo }} {{ peticion.asunto }} | Sinergi{% endblock %}
 
 {% block content %}
-<!-- Conversación de una petición. Los mensajes se cargan y actualizan solos cada pocos segundos. -->
+{# Conversación de una petición. Los mensajes se cargan y actualizan solos cada pocos segundos. #}
 <div class="max-w-3xl mx-auto" data-ventana-tipo="lateral">
   <a data-fuera-ventana href="{% url 'dashboard' %}?tab={% if user.role == 'ADMIN' %}chat-admin{% else %}chat{% endif %}" class="text-xs text-slate-500 hover:underline">&larr; Volver a Peticiones</a>
 
@@ -19,7 +19,7 @@
     <div class="flex items-center gap-2 self-start shrink-0">
       <span id="pet-estado" class="pet-estado" data-estado="{{ peticion.estado }}">{{ peticion.get_estado_display }}</span>
       {% if not es_cliente %}{% include '_estado_peticion.html' with p=peticion %}{% endif %}
-      <!-- Eliminar chat SOLO para mí (como WhatsApp): el otro lado la sigue viendo -->
+      {# Eliminar chat SOLO para mí (como WhatsApp): el otro lado la sigue viendo #}
       <form method="POST" action="{% url 'proyectos:borrar_peticion' peticion.id %}" onsubmit="return confirm('¿Eliminar {{ peticion.codigo }} de tus conversaciones?\n\nSe elimina solo para ti: la otra parte la seguirá viendo completa. Si llega un mensaje nuevo, volverá a aparecer solo con lo nuevo.')">
         {% csrf_token %}
         <button type="submit" title="Eliminar esta conversación solo para mí" class="flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-700 border border-slate-200 hover:border-red-300 rounded px-2 py-1 bg-white">

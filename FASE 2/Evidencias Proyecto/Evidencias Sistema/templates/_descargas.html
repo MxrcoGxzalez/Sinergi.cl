@@ -1,8 +1,8 @@
-<!-- Barra de descargas de los documentos de una obra (paneles de cliente, empleado y admin). Requiere `proyecto`.
+{% comment %} Barra de descargas de los documentos de una obra (paneles de cliente, empleado y admin). Requiere `proyecto`.
      Cada fila de documento lleva <input type="checkbox" data-descarga="URL" data-proyecto="ID">.
      - Descargar seleccionados: cada archivo por separado, en su formato original (como en Drive).
      - Descargar todo (ZIP): lo arma celery-worker (proyectos.views.preparar_zip) y se descarga al estar listo.
-     El comportamiento está en _portal_responsivo.html. -->
+     El comportamiento está en _portal_responsivo.html. {% endcomment %}
 <form method="POST" action="{% url 'proyectos:preparar_zip' proyecto.id %}" data-descargas="{{ proyecto.id }}" class="px-3.5 py-2.5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
   {% csrf_token %}
   <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">

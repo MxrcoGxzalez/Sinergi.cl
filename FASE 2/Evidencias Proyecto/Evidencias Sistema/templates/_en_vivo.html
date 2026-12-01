@@ -1,10 +1,10 @@
-<!-- Actualización automática de los paneles (Definición 2.2: estado y avance de hitos cada ~3 s, sin recargar).
+{% comment %} Actualización automática de los paneles (Definición 2.2: estado y avance de hitos cada ~3 s, sin recargar).
      1. Cada 3 s pide la huella de cada proyecto (proyectos:firmas): una consulta liviana que solo devuelve JSON.
      2. Si cambió la de algún proyecto, pide este mismo panel en segundo plano y reemplaza el contenido de los
         elementos marcados con data-vivo="..." por el nuevo. Nada más se toca: la pestaña abierta, el proyecto
         seleccionado, los filtros y los formularios a medio llenar quedan como estaban.
      3. Si aparece o desaparece un proyecto, muestra un aviso para recargar en vez de reordenar la página sola.
-     No consulta con la pestaña oculta, y si el usuario está escribiendo dentro de una zona, espera. -->
+     No consulta con la pestaña oculta, y si el usuario está escribiendo dentro de una zona, espera. {% endcomment %}
 <div id="aviso-en-vivo" hidden role="status"
      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg">
   Hay cambios en los proyectos.

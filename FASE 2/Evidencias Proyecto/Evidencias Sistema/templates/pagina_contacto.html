@@ -4,10 +4,10 @@
 {% block description %}Inicie su requerimiento técnico de ingeniería o Technical Due Diligence con Sinergi. Pedro Aguirre Cerda #885, Ñuñoa, Santiago de Chile.{% endblock %}
 {% block page_id %}contacto{% endblock %}
 {% block content %}
-  <!-- Contenido principal: formulario y datos de contacto -->
-      <!-- ================================================================== -->
-      <!-- HERO HEADER DE CONTACTO                                            -->
-      <!-- ================================================================== -->
+  {# Contenido principal: formulario y datos de contacto #}
+      {# ================================================================== #}
+      {# HERO HEADER DE CONTACTO                                            #}
+      {# ================================================================== #}
       <section class="relative min-h-[48svh] flex items-end overflow-hidden bg-ink-900 text-white">
         <img
           src="https://images.unsplash.com/photo-1541888946425-d0fbb186c5f9?auto=format&fit=crop&w=2400&q=88"
@@ -36,9 +36,9 @@
         </div>
       </section>
 
-      <!-- ================================================================== -->
-      <!-- SECCIÓN CÓMO FUNCIONA EL CONTACTO                                  -->
-      <!-- ================================================================== -->
+      {# ================================================================== #}
+      {# SECCIÓN CÓMO FUNCIONA EL CONTACTO                                  #}
+      {# ================================================================== #}
       <section class="bg-white py-14 sm:py-18 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
           <div class="max-w-3xl reveal">
@@ -79,14 +79,14 @@
         </div>
       </section>
 
-      <!-- ================================================================== -->
-      <!-- SECCIÓN PRINCIPAL: FORMULARIO Y CANALES DIRECTOS                   -->
-      <!-- ================================================================== -->
+      {# ================================================================== #}
+      {# SECCIÓN PRINCIPAL: FORMULARIO Y CANALES DIRECTOS                   #}
+      {# ================================================================== #}
       <section class="bg-plan py-20 sm:py-28 border-b border-ink/10">
         <div class="mx-auto max-w-shell px-6 sm:px-10 lg:px-12">
           <div class="grid gap-12 lg:grid-cols-12 lg:gap-14 items-start">
 
-            <!-- Columna Izquierda: Información de contacto y recomendación telefónica -->
+            {# Columna Izquierda: Información de contacto y recomendación telefónica #}
             <div class="lg:col-span-5 reveal">
               <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight leading-[1.05] text-ink">
                 Hablemos de su próximo proyecto.
@@ -95,7 +95,7 @@
                 Cuéntenos brevemente sobre su faena o requerimiento técnico. El equipo de operaciones de Sinergi coordinará una primera reunión o visita a terreno.
               </p>
 
-              <!-- Tarjeta destacada de llamada prioritaria -->
+              {# Tarjeta destacada de llamada prioritaria #}
               <div class="mt-8 rounded-3xl border-2 border-brick/30 bg-brick/5 p-6 shadow-sm">
                 <div class="flex items-center gap-3">
                   <span class="flex size-3 rounded-full bg-brick animate-pulse"></span>
@@ -112,7 +112,7 @@
                 </a>
               </div>
 
-              <!-- Tarjeta de canales directos -->
+              {# Tarjeta de canales directos #}
               <div class="mt-6 rounded-3xl border border-ink/15 bg-white p-6 sm:p-7 shadow-sm space-y-6">
                 <div class="flex items-start gap-4">
                   <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-paper text-brick">
@@ -145,7 +145,7 @@
                 </div>
               </div>
 
-              <!-- Recuadro informativo de seguridad y reglas de acceso -->
+              {# Recuadro informativo de seguridad y reglas de acceso #}
               <div class="mt-6 rounded-2xl border border-ink/15 bg-white/70 p-5 shadow-sm text-xs leading-relaxed text-ink/75 font-mono">
                 <span class="font-bold text-ink flex items-center gap-1.5 mb-1.5">
                   <svg class="size-4 text-brick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -155,13 +155,13 @@
               </div>
             </div>
 
-            <!-- Columna Derecha: Formulario de Requerimiento (Captura de Lead) -->
+            {# Columna Derecha: Formulario de Requerimiento (Captura de Lead) #}
             <div class="lg:col-span-7 reveal">
               <form id="lead-contact-form" method="POST" action="{% url 'contacto' %}#lead-contact-form" novalidate class="rounded-[2.5rem] border border-ink/15 bg-white p-7 sm:p-12 shadow-xl shadow-ink/5">
                 {% csrf_token %}
-                <!-- Honeypot antispam: oculto para personas -->
+                {# Honeypot antispam: oculto para personas #}
                 <input type="text" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-                <!-- Trampa de tiempo firmada: detecta envíos automáticos instantáneos -->
+                {# Trampa de tiempo firmada: detecta envíos automáticos instantáneos #}
                 <input type="hidden" name="ts" value="{{ form.ts.value }}">
                 <div class="grid gap-6 sm:grid-cols-2">
                   <div>
@@ -227,7 +227,7 @@
                   </div>
                 </div>
 
-                <!-- Selector de Especialidad -->
+                {# Selector de Especialidad #}
                 <div class="mt-6">
                   <label for="c-specialty" class="block font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold mb-2">
                     Especialidad Principal o Tipo de Servicio
@@ -249,7 +249,7 @@
                   </div>
                 </div>
 
-                <!-- Mensaje / Requerimiento -->
+                {# Mensaje / Requerimiento #}
                 <div class="mt-6">
                   <label for="c-message" class="block font-mono text-[10px] uppercase tracking-wider text-ink/60 font-bold mb-2">
                     Descripción Breve del Requerimiento <span class="text-brick">*</span>
@@ -265,7 +265,7 @@
                   >{{ form.descripcion.value|default:'' }}</textarea>
                 </div>
 
-                <!-- Estado de validación -->
+                {# Estado de validación #}
                 {% if enviado %}
                 <div id="c-status" class="mt-6 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold block">
                   Solicitud recibida. El equipo de Sinergi revisará los antecedentes y se contactará a la brevedad.
@@ -283,7 +283,7 @@
                 <div id="c-status" class="hidden mt-6 rounded-xl px-4 py-3 text-xs font-semibold"></div>
                 {% endif %}
 
-                <!-- Footer del formulario -->
+                {# Footer del formulario #}
                 <div class="mt-8 pt-6 border-t border-ink/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <span class="text-[11px] font-mono text-ink/60 leading-tight">
                     La solicitud ingresará al panel de administración para su asignación.
@@ -305,7 +305,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-  <!-- JavaScript específico: se conserva para animaciones e interacciones de esta página -->
+  {# JavaScript específico: se conserva para animaciones e interacciones de esta página #}
   <script>
     (() => {
       'use strict';

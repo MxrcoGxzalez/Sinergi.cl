@@ -3,7 +3,7 @@
 {% block title %}{{ titulo }} | Sinergi{% endblock %}
 
 {% block content %}
-<!-- Formulario genérico del panel: alta/edición de proyectos y usuarios -->
+{# Formulario genérico del panel: alta/edición de proyectos y usuarios #}
 <div class="max-w-2xl mx-auto">
   <a data-fuera-ventana href="{% if volver %}{{ volver }}{% else %}{% url 'dashboard' %}{% endif %}" class="text-xs text-slate-500 hover:underline">&larr; Volver</a>
   <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">{{ titulo }}</h1>
