@@ -202,7 +202,7 @@
         <!-- Tarjetas Selectoras de Proyectos -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {% for proyecto in proyectos %}
-          <div data-id="{{ proyecto.id }}" data-vivo="tarjeta-{{ proyecto.id }}" onclick="selectProjectCard('{{ proyecto.id }}')" class="p-card {% if forloop.first %}p-card-selected{% endif %} bg-white border border-slate-200 rounded-lg p-5 cursor-pointer hover:border-slate-400 shadow-sm transition-all hover:shadow-md">
+          <div data-id="{{ proyecto.id }}" data-vivo="tarjeta-{{ proyecto.id }}" onclick="selectProject('{{ proyecto.id }}')" class="p-card {% if forloop.first %}p-card-selected{% endif %} bg-white border border-slate-200 rounded-lg p-5 cursor-pointer hover:border-slate-400 shadow-sm transition-all hover:shadow-md">
             <div class="flex justify-between items-start">
               <span class="font-mono text-xs text-slate-500">SNG-{{ proyecto.id }}{% if proyecto.es_nuevo %} <span class="badge-nuevo">NUEVO</span>{% endif %}</span>
               <span class="estado" data-estado="{{ proyecto.estado }}">{{ proyecto.estado }}</span>
@@ -368,28 +368,6 @@
   </div>
 
 
-  <!-- ==================== LOGICA JAVASCRIPT ==================== -->
-  <script>
-    function switchTab(targetView, element) {
-      document.querySelectorAll('.tab-content').forEach(view => view.classList.add('hidden'));
-      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('tab-active'));
-
-      const activeView = document.getElementById('view-' + targetView);
-      if (activeView) activeView.classList.remove('hidden');
-
-      if (element && !element.classList.contains('bg-sinergi-red')) {
-        element.classList.add('tab-active');
-      }
-    }
-
-    const tabInicial = new URLSearchParams(location.search).get('tab');
-    if (tabInicial) switchTab(tabInicial, document.querySelector(`.nav-btn[onclick*="'${CSS.escape(tabInicial)}'"]`));
-
-    function selectProjectCard(id) {
-      document.querySelectorAll('.p-card').forEach(c => c.classList.toggle('p-card-selected', c.dataset.id === id));
-      document.querySelectorAll('.p-detail').forEach(d => d.classList.toggle('hidden', d.dataset.id !== id));
-    }
-  </script>
   {% include '_asistente_cliente.html' %}
   {% include '_en_vivo.html' %}
   {% include '_ventana.html' %}

@@ -1,17 +1,11 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 
-from proyectos.forms import INPUT_CSS
+from proyectos.forms import _estilizar
 from .models import Cliente, CustomUser, Empresa, nombre_usuario_ocupado, normalizar_rut
 
 CAMPOS_PERSONAL = ['username', 'first_name', 'last_name', 'email', 'role']
 CAMPOS_CLIENTE = ['username', 'first_name', 'last_name', 'email', 'empresa']
-
-
-def _estilizar(form):
-    for field in form.fields.values():
-        if not isinstance(field.widget, forms.CheckboxInput):
-            field.widget.attrs['class'] = INPUT_CSS
 
 
 class EmpresaForm(forms.ModelForm):

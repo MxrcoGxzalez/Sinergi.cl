@@ -49,9 +49,13 @@ def _personal(usuario):
     return None if usuario.role == 'CLIENTE' else usuario
 
 
-def _volver_panel(usuario):
-    tab = 'supervision-hitos' if usuario.role == 'ADMIN' else 'proyectos'
+def a_pestana(tab):
+    """Vuelve al panel abriendo la pestaña indicada."""
     return redirect(f"{reverse('dashboard')}?tab={tab}")
+
+
+def _volver_panel(usuario):
+    return a_pestana('supervision-hitos' if usuario.role == 'ADMIN' else 'proyectos')
 
 
 @login_required(login_url='login')
@@ -147,7 +151,7 @@ def gestionar_archivo(request, tipo, pk, accion):
         obj.archivar(request.user)
         RegistroActividad.anotar('ARCHIVAR', etiqueta, request.POST.get('motivo', '').strip()[:500], request)
         messages.warning(request, f'{obj.codigo} archivado. Se eliminará en {obj.dias_para_eliminar} días si no se restaura.')
-        return redirect(f"{reverse('dashboard')}?tab={tab_origen}")
+        return a_pestana(tab_origen)
     if accion == 'restaurar' and obj.archivado_en:
         obj.restaurar()
         RegistroActividad.anotar('RESTAURAR', etiqueta, request=request)
@@ -160,7 +164,7 @@ def gestionar_archivo(request, tipo, pk, accion):
             messages.warning(request, f'{obj.codigo} eliminado definitivamente.')
     else:
         raise Http404
-    return redirect(f"{reverse('dashboard')}?tab=archivados")
+    return a_pestana('archivados')
 
 
 # ==================== SOLICITUDES DE PROYECTOS ====================
@@ -169,7 +173,7 @@ def gestionar_archivo(request, tipo, pk, accion):
 # Portal: cliente con cuenta solicita -> PENDIENTE -> el admin registra el proyecto directo.
 
 def _volver_solicitudes():
-    return redirect(f"{reverse('dashboard')}?tab=solicitudes-proyectos")
+    return a_pestana('solicitudes-proyectos')
 
 
 @ventana_interna
@@ -194,7 +198,7 @@ def solicitar_proyecto(request):
             solicitud.save()
             RegistroActividad.anotar('SOLICITAR', f'{solicitud.codigo} {solicitud.nombre_proyecto}', request=request)
             messages.success(request, f'Solicitud {solicitud.codigo} enviada. El equipo Sinergi la revisará a la brevedad.')
-            return redirect(f"{reverse('dashboard')}?tab=solicitudes")
+            return a_pestana('solicitudes')
     return render(request, 'panel_form.html', {
         'form': form,
         'titulo': 'Solicitar Nuevo Proyecto',
@@ -443,22 +447,28 @@ def _respuesta(error):
     return JsonResponse({'ok': not error, 'error': error}, status=400 if error else 200)
 
 
+def _no_modificable(mensaje, usuario, accion, limite, plazo):
+    """Motivo por el que el usuario no puede editar o eliminar para todos este mensaje; None si puede."""
+    if not mensaje.es_de(usuario) or mensaje.eliminado_en:
+        return f'Solo puedes {accion} tus propios mensajes.'
+    if mensaje.peticion.estado == Peticion.CERRADA:
+        return 'La petición está cerrada.'
+    if timezone.now() > limite:
+        return plazo
+    return None
+
+
 @login_required(login_url='login')
 @require_POST
 def editar_mensaje(request, mensaje_id):
     """Editar un mensaje propio (como WhatsApp): solo su autor, durante EDITAR_MINUTOS y con la petición abierta."""
     mensaje = _mensaje_visible(request, mensaje_id)
     texto = request.POST.get('texto', '').strip()[:3000]
-    if not mensaje.es_de(request.user) or mensaje.eliminado_en:
-        error = 'Solo puedes editar tus propios mensajes.'
-    elif mensaje.peticion.estado == Peticion.CERRADA:
-        error = 'La petición está cerrada.'
-    elif timezone.now() > mensaje.editable_hasta:
-        error = f'Un mensaje solo se puede editar durante {MensajePeticion.EDITAR_MINUTOS} minutos después de enviarlo.'
-    elif not texto:
+    error = _no_modificable(mensaje, request.user, 'editar', mensaje.editable_hasta,
+                            f'Un mensaje solo se puede editar durante {MensajePeticion.EDITAR_MINUTOS} minutos después de enviarlo.')
+    if not error and not texto:
         error = 'El mensaje no puede quedar vacío.'
-    else:
-        error = None
+    elif not error:
         if texto != mensaje.texto:
             mensaje.texto, mensaje.editado_en = texto, timezone.now()
             mensaje.save(update_fields=['texto', 'editado_en', 'actualizado_en'])
@@ -474,13 +484,9 @@ def eliminar_mensaje(request, mensaje_id):
     mensaje = _mensaje_visible(request, mensaje_id)
     error = None
     if request.POST.get('para') == 'todos':
-        if not mensaje.es_de(request.user) or mensaje.eliminado_en:
-            error = 'Solo puedes eliminar para todos tus propios mensajes.'
-        elif mensaje.peticion.estado == Peticion.CERRADA:
-            error = 'La petición está cerrada.'
-        elif timezone.now() > mensaje.eliminable_hasta:
-            error = f'Un mensaje solo se puede eliminar para todos durante {MensajePeticion.ELIMINAR_HORAS} horas.'
-        else:
+        error = _no_modificable(mensaje, request.user, 'eliminar para todos', mensaje.eliminable_hasta,
+                                f'Un mensaje solo se puede eliminar para todos durante {MensajePeticion.ELIMINAR_HORAS} horas.')
+        if not error:
             mensaje.texto, mensaje.eliminado_en = '', timezone.now()
             mensaje.save(update_fields=['texto', 'eliminado_en', 'actualizado_en'])
     elif request.user.role == 'CLIENTE':
@@ -499,7 +505,7 @@ def borrar_peticion(request, peticion_id):
     peticion = get_object_or_404(peticiones_visibles(request.user), id=peticion_id)
     peticion.borrar_para(request.user)
     messages.success(request, f'{peticion.codigo} se eliminó de tus conversaciones. La otra parte la sigue viendo.')
-    return redirect(f"{reverse('dashboard')}?tab={'chat-admin' if request.user.role == 'ADMIN' else 'chat'}")
+    return a_pestana('chat-admin' if request.user.role == 'ADMIN' else 'chat')
 
 
 @login_required(login_url='login')
@@ -522,7 +528,7 @@ def estado_peticion(request, peticion_id):
     RegistroActividad.anotar(accion, f'{peticion.codigo} {peticion.asunto}', f'Estado: {peticion.get_estado_display()}', request)
     messages.success(request, f'{peticion.codigo}: {peticion.get_estado_display()}.')
     if request.POST.get('volver') == 'bandeja':
-        return redirect(f"{reverse('dashboard')}?tab={'chat-admin' if request.user.role == 'ADMIN' else 'chat'}")
+        return a_pestana('chat-admin' if request.user.role == 'ADMIN' else 'chat')
     return redirect('proyectos:peticion', peticion.id)
 
 
@@ -596,11 +602,8 @@ def portafolio_proyecto(request, proyecto_id):
 def diagrama_proyecto(request, proyecto_id):
     """Diagrama de fases y subfases (foto del momento, imprimible). Lo ve el cliente dueño,
     el empleado a cargo y el admin."""
-    if request.user.role == 'CLIENTE':
-        proyectos = Proyecto.objects.activos().filter(cliente=request.user)
-    else:
-        proyectos = _proyectos_editables(request.user)
-    proyecto = get_object_or_404(proyectos.select_related('empresa', 'empleado_encargado'), id=proyecto_id)
+    proyecto = get_object_or_404(proyectos_visibles(request.user).select_related('empresa', 'empleado_encargado'),
+                                 id=proyecto_id)
     return render(request, 'proyecto_diagrama.html', {
         'proyecto': proyecto,
         'fases': proyecto.fases.prefetch_related('subfases'),
@@ -749,7 +752,7 @@ def subir_documento(request):
         messages.success(request, '¡Archivo subido y enviado al cliente correctamente!')
     else:
         messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
-    return redirect(f"{reverse('dashboard')}?tab=documentos")
+    return a_pestana('documentos')
 
 # ==================== DESCARGA PROTEGIDA DE DOCUMENTOS ====================
 

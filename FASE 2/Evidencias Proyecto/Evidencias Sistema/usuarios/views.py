@@ -14,7 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from proyectos import notificaciones
 from proyectos.models import Proyecto, Documento, RegistroActividad, SolicitudProyecto
-from proyectos.views import _bandeja, _proyectos_editables
+from proyectos.views import _bandeja, _proyectos_editables, _volver_panel, a_pestana
 from .forms import ClienteCrearForm, ClienteEditarForm, EmpresaForm, PersonalCrearForm, PersonalEditarForm
 from . import dos_factores
 from .models import Cliente, CustomUser, Empresa
@@ -132,19 +132,21 @@ def _resumen_obras(proyectos):
 
 @login_required(login_url='login')
 def dashboard(request):
+    peticiones = _bandeja(request.user)  # bandeja "Peticiones & Chat" de cualquiera de los tres paneles
+    no_leidas = sum(p.no_leida for p in peticiones)
+
     # 1. CLIENTE
     if request.user.role == 'CLIENTE':
         proyectos_del_cliente = (Proyecto.objects.activos().filter(cliente=request.user)
                                  .select_related('empleado_encargado', 'cliente', 'empresa')
                                  .prefetch_related('documentos', 'actualizaciones', 'fases__subfases'))
 
-        peticiones = _bandeja(request.user)
         contexto = {
             'proyectos': proyectos_del_cliente,
             'solicitudes': (SolicitudProyecto.objects.activos().filter(cliente=request.user)
                             .select_related('proyecto')),
             'peticiones': peticiones,
-            'peticiones_no_leidas': sum(p.no_leida for p in peticiones),
+            'peticiones_no_leidas': no_leidas,
             'resumen': _resumen_obras(proyectos_del_cliente),
         }
         return render(request, 'usuario_cliente.html', contexto)
@@ -154,9 +156,8 @@ def dashboard(request):
         proyectos_del_empleado = (Proyecto.objects.activos().filter(empleado_encargado=request.user)
                                   .select_related('cliente', 'empresa', 'empleado_encargado')
                                   .prefetch_related('documentos__subido_por', 'actualizaciones', 'fases__subfases'))
-        peticiones = _bandeja(request.user)
         contexto = {'proyectos': proyectos_del_empleado, 'resumen': _resumen_obras(proyectos_del_empleado),
-                    'peticiones': peticiones, 'peticiones_no_leidas': sum(p.no_leida for p in peticiones)}
+                    'peticiones': peticiones, 'peticiones_no_leidas': no_leidas}
         return render(request, 'usuario_empresa.html', contexto)
 
     # 3. ADMIN (admin de la empresa y superusuario Django; ambos tienen role ADMIN)
@@ -164,7 +165,6 @@ def dashboard(request):
         proyectos_todos = (Proyecto.objects.activos()
                            .select_related('cliente', 'empresa', 'empleado_encargado').prefetch_related('documentos'))
         solicitudes = SolicitudProyecto.objects.activos()
-        peticiones = _bandeja(request.user)
         resumen = _resumen_obras(proyectos_todos)  # recorre la lista una vez; los totales salen de ahí
 
         contexto = {
@@ -186,7 +186,7 @@ def dashboard(request):
             'solicitudes_archivadas': SolicitudProyecto.objects.archivados().select_related('archivado_por'),
             'dias_archivo': settings.DIAS_ARCHIVO,
             'peticiones': peticiones,
-            'peticiones_no_leidas': sum(p.no_leida for p in peticiones),
+            'peticiones_no_leidas': no_leidas,
             'actividad': RegistroActividad.objects.all()[:150],
         }
         # Curaduría del feed de noticias: todo lo guardado, marcando lo que el admin ocultó
@@ -217,7 +217,7 @@ def actualizar_proyecto(request, proyecto_id):
             messages.success(request, f'Proyecto "{proyecto.nombre}": {estado} ({proyecto.porcentaje_avance}%).')
 
     # Vuelve a la pestaña de proyectos (sin ?tab= el panel abre en Inicio)
-    return redirect(f"{reverse('dashboard')}?tab={'supervision-hitos' if request.user.role == 'ADMIN' else 'proyectos'}")
+    return _volver_panel(request.user)
 
 @login_required(login_url='login')
 def eliminar_documento(request, doc_id):
@@ -230,7 +230,7 @@ def eliminar_documento(request, doc_id):
         documento.archivo.delete()
         documento.delete()
         messages.warning(request, 'Archivo eliminado correctamente de la plataforma.')
-        return redirect(f"{reverse('dashboard')}?tab={'documentos-admin' if request.user.role == 'ADMIN' else 'documentos'}")
+        return a_pestana('documentos-admin' if request.user.role == 'ADMIN' else 'documentos')
 
     return redirect('dashboard')
 
@@ -254,7 +254,7 @@ FORMS_EDITAR = {'cliente': ClienteEditarForm, 'personal': PersonalEditarForm}
 
 
 def _volver_usuarios():
-    return redirect(f"{reverse('dashboard')}?tab=usuarios")
+    return a_pestana('usuarios')
 
 
 @ventana_interna
@@ -343,7 +343,7 @@ def gestionar_empresa(request, empresa_id=None):
         empresa = form.save()
         RegistroActividad.anotar('EDITAR' if empresa_id else 'CREAR', f'Empresa {empresa}', ', '.join(form.changed_data), request)
         messages.success(request, f'Empresa "{empresa}" guardada.')
-        return redirect(f"{reverse('dashboard')}?tab=empresas")
+        return a_pestana('empresas')
     return render(request, 'panel_form.html', {
         'form': form,
         'titulo': f'Editar Empresa: {empresa}' if empresa else 'Registrar Empresa',

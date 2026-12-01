@@ -67,6 +67,26 @@ class DocumentoForm(forms.ModelForm):
 INPUT_CSS = 'w-full text-xs border border-slate-300 rounded p-2.5 bg-white outline-none focus:border-[#1D5B8A]'
 
 
+def _estilizar(form):
+    """Aplica el estilo del panel a todos los campos del formulario, salvo las casillas."""
+    for field in form.fields.values():
+        if not isinstance(field.widget, forms.CheckboxInput):
+            field.widget.attrs['class'] = INPUT_CSS
+
+
+def _fecha():
+    """Selector de fecha nativo del navegador (formato que entiende <input type=date>)."""
+    return forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')
+
+
+def _descripcion_minima(texto):
+    """La descripción de una solicitud debe tener al menos 20 caracteres."""
+    texto = texto.strip()
+    if len(texto) < 20:
+        raise ValidationError('Describa su requerimiento con al menos 20 caracteres.')
+    return texto
+
+
 class ProyectoForm(forms.ModelForm):
     """Registro/edición de proyectos por el personal de Sinergi (Admin o Empleado)."""
 
@@ -76,8 +96,8 @@ class ProyectoForm(forms.ModelForm):
                   'fecha_inicio', 'fecha_termino_estimada', 'estado']
         widgets = {
             'descripcion': forms.Textarea(attrs={'rows': 3}),
-            'fecha_inicio': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'fecha_termino_estimada': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'fecha_inicio': _fecha(),
+            'fecha_termino_estimada': _fecha(),
         }
 
     def __init__(self, *args, usuario=None, **kwargs):
@@ -88,8 +108,7 @@ class ProyectoForm(forms.ModelForm):
         # El empleado registra/edita proyectos a su cargo: no puede reasignarlos.
         if usuario is not None and usuario.role == 'EMPLEADO':
             del self.fields['empleado_encargado']
-        for field in self.fields.values():
-            field.widget.attrs['class'] = INPUT_CSS
+        _estilizar(self)
 
     def clean(self):
         datos = super().clean()
@@ -180,9 +199,7 @@ class SolicitudPublicaForm(forms.ModelForm):
         return telefono
 
     def clean_descripcion(self):
-        descripcion = self.cleaned_data['descripcion'].strip()
-        if len(descripcion) < 20:
-            raise ValidationError('Describa su requerimiento con al menos 20 caracteres.')
+        descripcion = _descripcion_minima(self.cleaned_data['descripcion'])
         if len(RE_URL.findall(descripcion)) > MAX_ENLACES:
             raise ValidationError(f'La descripción no puede contener más de {MAX_ENLACES} enlaces.')
         return descripcion
@@ -206,7 +223,7 @@ class SolicitudPortalForm(forms.ModelForm):
         model = SolicitudProyecto
         fields = ['nombre_proyecto', 'especialidad', 'ubicacion', 'sucursal', 'fecha_tentativa', 'descripcion']
         widgets = {
-            'fecha_tentativa': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'fecha_tentativa': _fecha(),
             'descripcion': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Metros cuadrados, equipamiento existente, plazos...'}),
         }
 
@@ -214,14 +231,10 @@ class SolicitudPortalForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['nombre_proyecto'].required = True
         self.fields['especialidad'].required = True
-        for field in self.fields.values():
-            field.widget.attrs['class'] = INPUT_CSS
+        _estilizar(self)
 
     def clean_descripcion(self):
-        descripcion = self.cleaned_data['descripcion'].strip()
-        if len(descripcion) < 20:
-            raise ValidationError('Describa su requerimiento con al menos 20 caracteres.')
-        return descripcion
+        return _descripcion_minima(self.cleaned_data['descripcion'])
 
 
 class PeticionForm(forms.ModelForm):
@@ -248,8 +261,7 @@ class PeticionForm(forms.ModelForm):
                 queryset=Cliente.objects.filter(is_active=True).select_related('empresa'),
                 required=False, label='Cliente (solo si no hay proyecto)')
         self.fields['proyecto'].queryset = proyectos
-        for field in self.fields.values():
-            field.widget.attrs['class'] = INPUT_CSS
+        _estilizar(self)
 
     def clean(self):
         datos = super().clean()
@@ -271,8 +283,7 @@ class EtapaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['descripcion'].widget = forms.Textarea(attrs={'rows': 2})
-        for field in self.fields.values():
-            field.widget.attrs['class'] = INPUT_CSS
+        _estilizar(self)
 
 
 class FaseForm(EtapaForm):
@@ -280,8 +291,8 @@ class FaseForm(EtapaForm):
         model = Fase
         fields = ['nombre', 'descripcion', 'fecha_inicio', 'fecha_termino', 'estado']
         widgets = {
-            'fecha_inicio': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
-            'fecha_termino': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'fecha_inicio': _fecha(),
+            'fecha_termino': _fecha(),
         }
 
     def __init__(self, *args, **kwargs):
@@ -302,4 +313,4 @@ class SubfaseForm(EtapaForm):
     class Meta:
         model = Subfase
         fields = ['nombre', 'descripcion', 'fecha_limite', 'estado']
-        widgets = {'fecha_limite': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
+        widgets = {'fecha_limite': _fecha()}

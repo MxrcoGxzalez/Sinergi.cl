@@ -174,8 +174,7 @@
       const id = boton.dataset.inicioProyecto;
       const nav = document.querySelector(`#portal-menu .nav-btn[onclick*="'${CSS.escape(PESTANA_PROYECTOS)}'"]`);
       if (nav) nav.click();
-      if (typeof selectProjectCard === 'function') selectProjectCard(id);
-      if (typeof selectEmployeeProject === 'function') selectEmployeeProject(id);
+      selectProject(id);
       const destino = document.querySelector(`[data-vivo="tarjeta-${id}"], [data-vivo="fila-${id}"]`);
       if (destino) {
         destino.scrollIntoView({block: 'center', behavior: 'smooth'});

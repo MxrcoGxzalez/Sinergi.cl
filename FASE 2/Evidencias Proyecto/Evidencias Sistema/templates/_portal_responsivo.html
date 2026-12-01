@@ -2,8 +2,32 @@
      - Menú lateral deslizable en móvil/tablet (botón #portal-menu-boton del header, aside #portal-menu).
      - Etiquetas de columna (data-label) para que las .tabla-responsive se lean como tarjetas en celular.
      - Formularios de subida (form[data-subida]): animación de carga mientras se sube y el antivirus analiza.
-     - Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP. -->
+     - Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP.
+     - Pestañas (switchTab), obra elegida (selectProject) y pestaña inicial (?tab=). -->
 <div id="portal-menu-fondo" class="portal-menu-fondo" hidden></div>
+
+<script>
+  // Pestañas del panel: muestra la sección elegida y marca su botón en el menú lateral
+  function switchTab(targetView, element) {
+    document.querySelectorAll('.tab-content').forEach(view => view.classList.add('hidden'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('tab-active'));
+
+    const activeView = document.getElementById('view-' + targetView);
+    if (activeView) activeView.classList.remove('hidden');
+
+    if (element) element.classList.add('tab-active');
+  }
+
+  // Obra elegida (cliente y empleado): resalta su tarjeta y muestra su detalle
+  function selectProject(id) {
+    document.querySelectorAll('.p-card').forEach(c => c.classList.toggle('p-card-selected', c.dataset.id === id));
+    document.querySelectorAll('.p-detail').forEach(d => d.classList.toggle('hidden', d.dataset.id !== id));
+  }
+
+  // ?tab=... en la dirección abre esa pestaña al cargar
+  const tabInicial = new URLSearchParams(location.search).get('tab');
+  if (tabInicial) switchTab(tabInicial, document.querySelector(`.nav-btn[onclick*="'${CSS.escape(tabInicial)}'"]`));
+</script>
 
 <script>
   (() => {

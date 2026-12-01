@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from proyectos.forms import SolicitudPublicaForm
 from proyectos.models import ESPECIALIDADES, Proyecto, RegistroActividad
+from proyectos.views import a_pestana
 from sinergi.seguridad import ip_cliente, registrar, superado
 from . import noticias
 from .models import NoticiaOculta
@@ -121,7 +122,7 @@ def curar_noticia(request):
             messages.success(request, f'Noticia visible otra vez: «{oculta}».')
     else:
         raise Http404
-    return redirect(f"{reverse('dashboard')}?tab=noticias")
+    return a_pestana('noticias')
 
 
 # ==================== API PÚBLICA DE NOTICIAS ====================

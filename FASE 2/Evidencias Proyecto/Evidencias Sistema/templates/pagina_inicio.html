@@ -518,33 +518,6 @@
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
     /* ===================================================================
-       1. HEADER REDUCTION AL SCROLL (DE 96px A 60px)
-       =================================================================== */
-    const header = $('#site-header');
-    const headerContainer = $('#header-container');
-    const logoIcon = $('#logo-icon');
-
-    const onScroll = () => {
-      if (window.scrollY > 30) {
-        header.classList.add('shadow-xl', 'border-black/10');
-        header.classList.remove('border-black/5');
-        headerContainer.classList.add('h-[60px]');
-        headerContainer.classList.remove('h-24');
-        logoIcon.classList.add('size-8');
-        logoIcon.classList.remove('size-10');
-      } else {
-        header.classList.remove('shadow-xl', 'border-black/10');
-        header.classList.add('border-black/5');
-        headerContainer.classList.remove('h-[60px]');
-        headerContainer.classList.add('h-24');
-        logoIcon.classList.remove('size-8');
-        logoIcon.classList.add('size-10');
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    /* ===================================================================
        1b. FRASES DEL HERO (slider de sinergi.cl) Y CONTADORES
        =================================================================== */
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -598,24 +571,6 @@
 
     sections.forEach(sec => spyObserver.observe(sec));
 
-    /* ===================================================================
-       3. REVEAL ON SCROLL
-       =================================================================== */
-    const revObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-visible');
-          revObserver.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    $$('.reveal').forEach(el => revObserver.observe(el));
-
-    /* ===================================================================
-       4. MENÚ MÓVIL
-       =================================================================== */
-    const mOpen = $('#menu-open');
-    const mMenu = $('#mobile-menu');     mOpen.addEventListener('click', () => mMenu.classList.toggle('is-open'));     $$('.m-link', mMenu).forEach(a => a.addEventListener('click', () => mMenu.classList.remove('is-open')));
 
     /* ===================================================================
        5. CLIENTES MARQUEE
@@ -836,13 +791,6 @@
     });
 
     renderProjList();
-
-    /* ===================================================================
-       9. MODAL PORTAL DE CLIENTES
-       =================================================================== */
-    const pDlg = $('#portal-dialog');
-    $$('[data-open-portal]').forEach(b => b.addEventListener('click', () => {       mMenu.classList.remove('is-open');       pDlg.showModal();     }));     $$
-('[data-close-portal]').forEach(b => b.addEventListener('click', () => pDlg.close()));
   })();
   </script>
 {% endblock %}
