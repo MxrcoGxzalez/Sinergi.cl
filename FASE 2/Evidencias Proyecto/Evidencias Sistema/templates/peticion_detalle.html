@@ -287,7 +287,9 @@
     }
 
     cargar();
-    setInterval(cargar, 4000);
+    // Con la pestaña oculta no consulta; al volver a verla, actualiza de inmediato
+    setInterval(() => { if (!document.hidden) cargar(); }, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
   })();
 </script>
 {% endblock %}

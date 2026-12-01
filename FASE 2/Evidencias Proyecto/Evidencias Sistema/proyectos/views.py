@@ -11,6 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.db import transaction
 from django.db.models import BooleanField, Case, Count, F, Max, OuterRef, Q, Subquery, When
+from django.db.models.functions import Coalesce
 from django.http import FileResponse, Http404, JsonResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -22,7 +23,7 @@ from usuarios.models import Cliente, Empresa
 from . import notificaciones
 from .forms import (DocumentoForm, FaseForm, PeticionForm, PortafolioForm, ProyectoForm, SolicitudPortalForm,
                     SubfaseForm)
-from .models import (Documento, Fase, MensajePeticion, Peticion, PeticionBorrada, Proyecto, RegistroActividad,
+from .models import (ActualizacionProyecto, Documento, Fase, MensajePeticion, Peticion, PeticionBorrada, Proyecto, RegistroActividad,
                      SolicitudProyecto, Subfase)
 
 log = logging.getLogger('sinergi.seguridad')
@@ -710,15 +711,22 @@ def proyectos_visibles(usuario):
     return _proyectos_editables(usuario)
 
 
+def _agregado(modelo, funcion):
+    """Max/Count de un modelo hijo por proyecto, como subconsulta (0 si no tiene filas)."""
+    return Coalesce(Subquery(modelo.objects.filter(proyecto=OuterRef('pk')).order_by()
+                             .values('proyecto').annotate(v=funcion).values('v')), 0)
+
+
 @login_required(login_url='login')
 @require_GET
 def firmas_proyectos(request):
     """Huella de cada proyecto visible para el usuario. Cambia con todo lo que se ve en los paneles:
     datos del proyecto (actualizado_en), estado, fases y subfases (cada cambio deja una anotación en la
     bitácora) y documentos (subidos o eliminados). Es una consulta liviana: no arma ningún HTML."""
+    # Una subconsulta por relación: unir bitácora y documentos a la vez multiplicaba las filas (bitácora × documentos)
     filas = proyectos_visibles(request.user).annotate(
-        bitacora=Max('actualizaciones__id'), ultimo_doc=Max('documentos__id'),
-        n_docs=Count('documentos', distinct=True),
+        bitacora=_agregado(ActualizacionProyecto, Max('id')), ultimo_doc=_agregado(Documento, Max('id')),
+        n_docs=_agregado(Documento, Count('id')),
     ).values_list('id', 'actualizado_en', 'bitacora', 'ultimo_doc', 'n_docs')
     return JsonResponse({'firmas': {
         str(pk): f'{actualizado.timestamp()}:{bitacora or 0}:{ultimo_doc or 0}:{n_docs}'

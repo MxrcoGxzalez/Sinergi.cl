@@ -135,7 +135,7 @@ def dashboard(request):
     # 1. CLIENTE
     if request.user.role == 'CLIENTE':
         proyectos_del_cliente = (Proyecto.objects.activos().filter(cliente=request.user)
-                                 .select_related('empleado_encargado')
+                                 .select_related('empleado_encargado', 'cliente', 'empresa')
                                  .prefetch_related('documentos', 'actualizaciones', 'fases__subfases'))
 
         peticiones = _bandeja(request.user)
@@ -165,13 +165,14 @@ def dashboard(request):
                            .select_related('cliente', 'empresa', 'empleado_encargado').prefetch_related('documentos'))
         solicitudes = SolicitudProyecto.objects.activos()
         peticiones = _bandeja(request.user)
+        resumen = _resumen_obras(proyectos_todos)  # recorre la lista una vez; los totales salen de ahí
 
         contexto = {
-            'total_proyectos': proyectos_todos.count(),
-            'proyectos_activos': proyectos_todos.filter(estado='En Curso').count(),
+            'total_proyectos': resumen['total'],
+            'proyectos_activos': sum(p.estado == 'En Curso' for p in proyectos_todos),
             'total_clientes': Cliente.objects.filter(is_active=True).count(),
             'proyectos': proyectos_todos,
-            'resumen': _resumen_obras(proyectos_todos),
+            'resumen': resumen,
             'administradores': _usuarios_gestionables(request.user).filter(role='ADMIN').order_by('username'),
             'empleados': _usuarios_gestionables(request.user).filter(role='EMPLEADO').order_by('username'),
             'clientes': _usuarios_gestionables(request.user, 'cliente').select_related('empresa'),

@@ -155,6 +155,8 @@ FILE_UPLOAD_PERMISSIONS = 0o640
 # Con REDIS_URL el límite se comparte entre procesos de gunicorn; sin ella es por proceso.
 if env('REDIS_URL', default=''):
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': env('REDIS_URL')}}
+    # Sesiones leídas desde Redis (y guardadas también en la BD): el polling se ahorra una consulta por petición
+    SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
 
 # Registro de eventos de seguridad (logins fallidos, bloqueos, spam, accesos denegados).
 LOGGING = {
@@ -227,6 +229,9 @@ WSGI_APPLICATION = 'sinergi.wsgi.application'
 DATABASES = {
     'default': env.db('DATABASE_URL')
 }
+# Conexiones persistentes (60 s) con chequeo de salud: cada consulta del polling no abre una conexión nueva
+DATABASES['default']['CONN_MAX_AGE'] = 60
+DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 
 # Password validation

@@ -686,7 +686,7 @@
     slidesEl.innerHTML = ESPECIALIDADES.map((s, i) => `
       <article class="slide${i === 0 ? ' is-active' : ''}" data-i="${i}" style="--accent:${s.accent}" role="group">
         <div class="slide-bg absolute inset-0 overflow-hidden bg-ink-900">
-          <img class="slide-img absolute inset-0 h-full w-full object-cover" src="${unsplash(s.img)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+          <img class="slide-img absolute inset-0 h-full w-full object-cover" src="${unsplash(s.img)}" alt="" ${i === 0 ? '' : 'loading="lazy"'} decoding="async">
           <div class="absolute inset-0 opacity-20 mix-blend-multiply" style="background:${s.accent}"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-ink-900 via-ink-900/80 to-transparent"></div>
           <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-900 to-transparent"></div>

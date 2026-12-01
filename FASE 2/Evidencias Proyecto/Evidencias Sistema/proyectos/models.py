@@ -7,6 +7,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.text import slugify
 
+from sinergi.seguridad import ip_cliente
 from .antivirus import validar_sin_virus
 
 ESPECIALIDADES = [
@@ -559,7 +560,7 @@ class RegistroActividad(models.Model):
             usuario=None if es_cliente else usuario, cliente=usuario if es_cliente else None,
             usuario_nombre=usuario.username if usuario else 'sistema',
             accion=accion, objeto=str(objeto)[:255], detalle=detalle,
-            ip=request.META.get('REMOTE_ADDR') or None if request else None,
+            ip=ip_cliente(request) if request else None,  # IP real también detrás del proxy (Caddy)
         )
 
     def __str__(self):
