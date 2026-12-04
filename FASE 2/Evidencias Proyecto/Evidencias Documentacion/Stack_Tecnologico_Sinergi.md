@@ -1,7 +1,7 @@
 # Stack Tecnológico — Proyecto Sinergi
 
-**Versión:** 4 — 14 de noviembre de 2026
-**Documento relacionado:** `Definicion_completa_proyecto.md` (v4), con el detalle funcional de cada decisión. Los cambios aprobados durante el desarrollo se registran en la Matriz de Control de Cambio.
+**Versión:** 5 — 3 de diciembre de 2026
+**Documento relacionado:** `Definicion_completa_proyecto.md` (v5), con el detalle funcional de cada decisión. Los cambios aprobados durante el desarrollo se registran en la Matriz de Control de Cambio.
 
 ---
 
@@ -13,22 +13,24 @@ Backend completo del sistema. Maneja lógica de negocio, autenticación (login �
 Organizado en cuatro apps: `usuarios`, `proyectos`, `web` y `asistente`.
 
 **Django REST Framework (DRF)**
-Expone como API el asistente IA del portal de clientes (`/api/chat/cliente/`) y las noticias (`/api/noticias/`). Solo acepta autenticación por sesión con token CSRF (sin HTTP Basic). La actualización periódica de la interfaz (peticiones y avisos) se hace con `fetch()` desde JavaScript vanilla.
+Expone como API el asistente IA del portal de clientes (`/api/chat/cliente/`) y las noticias (`/api/noticias/`). Solo acepta autenticación por sesión con token CSRF (sin HTTP Basic). La actualización periódica de la interfaz (peticiones, avisos y estado de los proyectos) se hace con `fetch()` desde JavaScript vanilla.
 
 ---
 
 ## 2. Tareas en segundo plano
 
 **Celery**
-Procesa en segundo plano todo lo que no debe bloquear la respuesta al usuario: descarga y filtrado de noticias, eliminación automática de lo archivado y, una vez implementados, el envío de correos (link de activación y notificaciones), la conversión de documentos a PDF y la generación de archivos ZIP.
+Procesa en segundo plano todo lo que no debe bloquear la respuesta al usuario: envío de correos (link de activación, notificaciones y verificación de correo), generación de archivos ZIP, descarga y filtrado de noticias y eliminaciones automáticas. Ninguna tarea guarda un resultado que se lea después (`CELERY_TASK_IGNORE_RESULT`).
 
 **Celery Beat**
 Programa las tareas periódicas automáticas:
 - `actualizar_noticias`: a las 00:00, 06:00, 12:00 y 18:00 (hora de Chile).
 - `purgar_archivados`: todos los días a las 03:30; elimina lo que lleva más de 60 días archivado (configurable con `DIAS_ARCHIVO`).
+- `purgar_chats`: todos los días a las 03:45; elimina las peticiones con más de 60 días sin actividad (configurable con `DIAS_CHAT`).
+- `limpiar_zips`: cada hora (minuto 20); borra los ZIP de descarga con más de una hora.
 
 **Redis**
-*Broker* de mensajes entre Django y Celery, caché de las noticias y almacén de los contadores de bloqueo por fuerza bruta (compartidos entre procesos). Se agrega como un servicio más en Docker Compose.
+*Broker* de mensajes entre Django y Celery, caché de las noticias, de las sesiones (`cached_db`) y del estado de los ZIP, y almacén de los contadores de bloqueo por fuerza bruta (compartidos entre procesos). Se agrega como un servicio más en Docker Compose.
 
 ---
 
@@ -40,29 +42,29 @@ No se implementa WebSockets/tiempo real estricto. Se usa **polling** vía JavaSc
 |---|---|
 | Conversación de una petición (chat cliente–Sinergi) | cada 4 segundos |
 | Aviso de mensajes nuevos en el menú del panel | cada 30 segundos |
-| Avance de la obra en el portal del cliente | ~2-3 segundos (pendiente de implementación) |
+| Estado de los proyectos en los paneles del cliente, del empleado y del administrador (`/proyectos/en-vivo/`) | cada 3 segundos; si la huella de un proyecto cambió, se reemplazan solo las zonas afectadas |
 
-Estos valores se ajustan según el volumen real de peticiones, sin que eso implique reabrir la decisión — es tuning operativo.
+Ninguna consulta se hace con la pestaña oculta. Estos valores se pueden ajustar según el volumen real de uso.
 
 ---
 
 ## 4. Notificaciones y correo
 
 - **Proveedor de envío de correo (SMTP): Brevo** (300 correos/día en el plan gratuito, SMTP relay compatible con `EMAIL_BACKEND` de Django y con plantillas visuales). El servidor SMTP se configura por variables de entorno (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`); sin `EMAIL_HOST` el correo se imprime en la consola (solo desarrollo).
-- **Implementado:** verificación del correo desde "Mi perfil", con enlace firmado que vence en 48 horas (máximo 3 envíos por hora).
-- **Pendiente de implementación:** `django signals` detectan los cambios relevantes y encolan una tarea Celery que envía el correo vía Brevo, nunca de forma síncrona. Casos de uso:
-  - Link de activación de cuenta nueva (único, de un solo uso, vence en 48 horas; la contraseña nunca se envía por correo).
-  - Aviso de cambio de estado del proyecto.
-  - Aviso de fase completada.
-  - Aviso de nueva petición o respuesta en una petición.
-  - Aviso al administrador de una nueva solicitud de proyecto.
+- **Flujo:** `django signal → tarea Celery → SMTP`. La señal encola la tarea al confirmarse la transacción; el correo nunca se envía de forma síncrona. Si el SMTP falla, la tarea reintenta a los 1, 2 y 4 minutos. Correos en texto y HTML (`templates/correos/`), uno por destinatario. `SITIO_URL` define la dirección de los enlaces.
+- **Casos de uso:**
+  - Link de activación de cuenta nueva (firmado, de un solo uso, vence en 48 horas; la contraseña nunca se envía por correo).
+  - Aviso de petición nueva al ingeniero a cargo (o a los administradores) o al cliente, según quién la abra.
+  - Respuesta de Sinergi en una petición, cuando se marca "Enviar por correo electrónico".
+  - Avance de la obra (proyecto registrado, cambio de estado, fases y subfases), agrupado en un correo cada 5 minutos (`AVISOS_AGRUPAR_MINUTOS`).
+  - Verificación del correo desde "Mi perfil" (enlace que vence en 48 horas, máximo 3 envíos por hora).
 
 ---
 
 ## 5. Base de datos
 
 **PostgreSQL 16**
-Base de datos única del sistema, accedida mediante el ORM de Django y versionada con migraciones. Almacena empresas, personal (admin y empleado), clientes (en tabla separada), solicitudes de proyecto, proyectos, fases y subfases, metadatos de documentos, bitácora de avance, peticiones y mensajes, registro de actividad, y los datos de perfil y 2FA de cada cuenta. Las noticias no se guardan en la base de datos: viven en la caché de Redis.
+Base de datos única del sistema, accedida mediante el ORM de Django y versionada con migraciones. Almacena empresas, personal (admin y empleado), clientes (en tabla separada), solicitudes de proyecto, proyectos, fases y subfases, metadatos de documentos, bitácora de avance, peticiones y mensajes (con su edición, eliminación y las conversaciones eliminadas por cada persona), noticias ocultas por el administrador, registro de actividad, y los datos de perfil y 2FA de cada cuenta. Las noticias en sí no se guardan en la base de datos: viven en la caché de Redis. Usa conexiones persistentes (`CONN_MAX_AGE=60`) para que el polling no abra una conexión nueva en cada consulta.
 
 ---
 
@@ -83,8 +85,8 @@ Base de datos única del sistema, accedida mediante el ORM de Django y versionad
 ## 7. Frontend
 
 - **Django Templates + HTML**: sitio público, formularios, paneles de cliente, empleado y administrador.
-- **Tailwind CSS** (versión `3.4.17`, fijada): estilos y diseño responsive, con los colores corporativos de sinergi.cl. Pendiente: compilar el CSS dentro de la imagen en lugar de cargarlo desde su CDN.
-- **JavaScript (vanilla)**: polling de peticiones, menú lateral deslizable, tablas como tarjetas en celular, diagrama del proyecto, "Mostrar más" del catálogo y validaciones.
+- **Tailwind CSS** (versión `3.4.17`, fijada, cargada desde su CDN): estilos y diseño responsive, con los colores corporativos de sinergi.cl.
+- **JavaScript (vanilla)**: polling de peticiones y del estado de los proyectos, ventanas sobrepuestas para peticiones y formularios, descargas múltiples, menú lateral deslizable, tablas como tarjetas en celular, diagrama del proyecto, "Mostrar más" del catálogo y validaciones.
 
 ---
 
@@ -108,9 +110,9 @@ Protecciones nativas de Django: protección CSRF, protección XSS en templates, 
 ## 9. Entornos
 
 3 entornos: desarrollo, staging y producción.
-- **Desarrollo:** Docker en el computador de cada integrante (`http://localhost:8000`).
+- **Desarrollo:** Docker en el computador de cada integrante (`http://localhost:8000`). Como alternativa sin Docker, el proyecto corre con Python y SQLite (Celery en el mismo proceso y sin antivirus), solo para desarrollo.
 - **Staging:** VPS propio del equipo (gama económica).
-- **Producción:** VPS con acceso root/SSH compatible con Docker, por confirmar con Sinergi junto con el dominio (un hosting compartido con cPanel tradicional **no es compatible**).
+- **Producción:** VPS con acceso root/SSH compatible con Docker (un hosting compartido con cPanel tradicional **no es compatible**). La configuración está lista y se publica cuando Sinergi disponga del hosting y del dominio.
 - Un mismo `Dockerfile` para los tres entornos; configuración diferenciada vía `.env` y `docker-compose.prod.yml` (gunicorn + Caddy).
 - Todo entorno expuesto a internet (incluido staging) aplica las mismas medidas de seguridad que producción.
 
@@ -118,7 +120,7 @@ Protecciones nativas de Django: protección CSRF, protección XSS en templates, 
 
 ## 10. Infraestructura
 
-- **Docker + Docker Compose**: uso obligatorio, tanto en desarrollo local como en el despliegue final. Servicios: `web` (Django), `db` (PostgreSQL 16), `redis`, `celery-worker`, `celery-beat`, `clamav` y `respaldos`; en producción, además, `caddy` (reverse proxy HTTPS) y `web` con **gunicorn**.
+- **Docker + Docker Compose**: uso obligatorio, tanto en desarrollo local como en el despliegue final. Servicios: `web` (Django), `db` (PostgreSQL 16), `redis`, `celery-worker`, `celery-beat`, `clamav` y `respaldos`; en producción, además, `caddy` (reverse proxy HTTPS) y `web` con **gunicorn** (3 procesos con 4 hilos cada uno, para que una consulta al asistente o una descarga no bloqueen el sitio).
 - **Respaldos automáticos** (servicio `respaldos`, script `scripts/respaldo.sh`): base de datos (`pg_dump`) y `/media/`, diario a las 03:00, semanal cada domingo y semanal anterior.
 - **Git + GitHub**: control de versiones del proyecto.
 - **VS Code**: editor de desarrollo.
@@ -129,7 +131,7 @@ Protecciones nativas de Django: protección CSRF, protección XSS en templates, 
 
 - **Asistente IA del portal de clientes:** proveedor **Groq** mediante API compatible con OpenAI (modelo por defecto `openai/gpt-oss-120b`; configurable con `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` y `LLM_TIMEOUT`), sin librerías adicionales. Responde sobre los proyectos propios de cada cliente autenticado, con aislamiento estricto de información por cliente como requisito crítico de diseño. Límite de 20 mensajes cada 10 minutos.
 - **Sitio público:** centro de ayuda de preguntas frecuentes, **sin IA** (por el costo de tokens).
-- El mismo proveedor de IA traduce al español los títulos de las noticias de NFPA.
+- El mismo proveedor de IA traduce al español los títulos de las noticias internacionales (NFPA, CSE y CIBSE Journal).
 
 Alcance funcional detallado en `Definicion_completa_proyecto.md` (Módulo 4).
 
@@ -141,15 +143,17 @@ Alcance funcional detallado en `Definicion_completa_proyecto.md` (Módulo 4).
 |---|---|
 | Proveedor de correo SMTP | Brevo |
 | Almacenamiento de archivos | `/media/` local en el VPS, descarga protegida |
-| Hosting | VPS del equipo para staging; producción en VPS con root/SSH, por confirmar con Sinergi |
+| Hosting | VPS del equipo para staging; producción en VPS con root/SSH cuando Sinergi disponga del hosting |
 | HTTPS | Caddy + Let's Encrypt, gunicorn en producción |
-| Polling | Chat 4 s, avisos 30 s, avance de obra ~2-3 s |
+| Polling | Chat 4 s, avisos 30 s, estado de los proyectos 3 s |
 | Contraseñas | Argon2id |
 | Fuerza bruta | Implementación propia con contadores en Redis |
 | 2FA | TOTP (pyotp), opcional para todos, muy recomendable para el personal |
 | Antivirus | ClamAV, antes de guardar el archivo |
 | IA | Groq para el asistente del portal; centro de ayuda sin IA en el sitio público |
-| Noticias | Ley Chile, SEC y NFPA, filtro automático por temas |
+| Noticias | Ley Chile, SEC, NFPA, CSE y CIBSE Journal; filtro automático por temas y curaduría del admin |
+| Correo | Activación de cuentas, notificaciones y verificación vía Celery |
+| Descargas | Individual, varios seleccionados o todo en ZIP (Celery) |
 | Respaldos | Servicio `respaldos`: diario, semanal y semanal anterior |
 
 No quedan puntos abiertos en el stack técnico. Cambios futuros se registran en la Matriz de Control de Cambio.

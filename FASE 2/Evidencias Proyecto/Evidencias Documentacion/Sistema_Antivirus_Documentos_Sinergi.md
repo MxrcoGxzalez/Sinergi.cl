@@ -64,7 +64,7 @@ Para prevenir la suplantación de extensiones, el almacenamiento de scripts mali
 - **Contenedor `web` (Django):** ejecuta las cuatro capas de validación y guarda el archivo.
 - **Contenedor `clamav`:** imagen oficial `clamav/clamav:1.4`, con el demonio `clamd` escuchando en el puerto interno 3310 (solo alcanzable dentro de la red de Docker). Tarda unos 45 segundos en quedar listo al arrancar y usa cerca de 1 GB de RAM.
 - **Volumen `clamav_firmas`:** guarda las firmas de virus, que se actualizan solas.
-- **Volumen `/media/`:** directorio persistente donde se guardan los documentos aprobados, con permisos `0640`. No se sirve públicamente: toda descarga pasa por la vista `descargar_documento`, que exige sesión y permiso por rol y dueño.
+- **Volumen `/media/`:** directorio persistente donde se guardan los documentos aprobados, con permisos `0640`. No se sirve públicamente: toda descarga pasa por la vista `descargar_documento`, que exige sesión y permiso por rol y dueño. La descarga de varios documentos y la descarga en ZIP aplican el mismo permiso; el ZIP solo lo puede bajar quien lo pidió y se elimina después de una hora.
 - **Configuración:** `CLAMAV_HOST` (por defecto `clamav`), `CLAMAV_PORT` (3310) y `CLAMAV_TIMEOUT` (30 s) en `.env`.
 
 ## 4. Diagrama de Flujo (PlantUML)
