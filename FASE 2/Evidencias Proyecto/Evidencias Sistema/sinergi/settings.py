@@ -55,7 +55,7 @@ LLM_TIMEOUT = env.int('LLM_TIMEOUT', default=25)
 
 # Correo saliente (verificación de correo en "Mi perfil"). Sin EMAIL_HOST el correo NO sale a internet:
 # se imprime en la terminal de runserver (solo desarrollo). Ej. Gmail: smtp.gmail.com + "contraseña de
-# aplicación"; Brevo: smtp-relay.brevo.com. Ver .env.example.
+# aplicación"; Brevo: smtp-relay.brevo.com. El .env no está en el repo: lo entrega aparte el responsable del proyecto.
 EMAIL_HOST = env('EMAIL_HOST', default='')
 EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
                  else 'django.core.mail.backends.console.EmailBackend')

@@ -315,7 +315,7 @@ cd "Sinergi.cl\FASE 2\Evidencias Proyecto\Evidencias Sistema"
 python -m venv venv
 venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env
+# El .env NO está en el repositorio: pídelo al responsable del proyecto y déjalo en esta carpeta
 docker compose up --build
 # en otra terminal:
 docker compose exec web python manage.py createsuperuser
@@ -352,8 +352,8 @@ Ver el log: `docker compose logs respaldos` · respaldar ahora: `docker compose 
 Vive en un volumen de Docker, independiente de la carpeta del proyecto. Solo se pierde con `docker compose down -v`. Cada integrante tiene su propia base de datos de desarrollo.
 
 ### Qué se sube a GitHub y qué no
-Se sube: código de las apps, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `Caddyfile`, `.env.example` (plantilla sin secretos reales), migraciones y `scripts/`.
-No se sube: `venv/`, `__pycache__/`, `.env`, `media/` (documentos reales de obras), `respaldos/`, `staticfiles/`, `celerybeat-schedule` ni `*.sqlite3`.
+Se sube: código de las apps, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `Caddyfile`, migraciones y `scripts/`.
+No se sube: `venv/`, `__pycache__/`, ningún archivo de entorno (`.env`, `.env.*`, `*.env`: el `.env` lo entrega aparte el responsable del proyecto), `media/` (documentos reales de obras), `respaldos/`, `staticfiles/`, `celerybeat-schedule` ni `*.sqlite3`.
 
 ---
 

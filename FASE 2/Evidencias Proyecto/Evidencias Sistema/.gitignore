@@ -2,7 +2,10 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+# Variables de entorno (secretos): nunca a git ni a la imagen; el .env lo entrega aparte el responsable del proyecto
 .env
+.env.*
+*.env
 *.sqlite3
 celerybeat-schedule
 # Respaldos: contienen la BD (hashes, datos de clientes) y sus documentos. Nunca a git.
