@@ -1,421 +1,397 @@
-# Graph Report - Evidencias Sistema  (2026-11-30)
+# Graph Report - Evidencias Sistema  (2026-12-10)
 
 ## Corpus Check
-- 84 files · ~67,309 words
+- 99 files · ~77,138 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1269 nodes · 2453 edges · 117 communities (60 shown, 57 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 283 edges (avg confidence: 0.93)
-- Token cost: 131,691 input · 0 output
+- 1714 nodes · 3162 edges · 159 communities (50 shown, 109 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 335 edges (avg confidence: 0.93)
+- Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Tests de 2FA, perfil y separación
-- Avisos por correo (notificaciones)
+- Vistas de proyectos
+- Modelos de usuarios y tests del chatbot
+- Perfil, seguridad y vistas de usuarios
+- Registro de actividad (auditoría)
+- Tests de 2FA
+- Sitio público y asistentes
+- Formularios de fases y subfases
 - Docker Compose
-- Admin de proyectos, fases y mensajes
-- Vistas web, seguridad y asistente
-- Suites de tests por app
-- Mi perfil (foto, 2FA, correo)
-- Modelos y formularios de proyectos
-- Registro de actividad y gestión
-- Modelo de usuarios, empresa y superadmin
-- Noticias NFPA
-- Vistas de peticiones y mensajes
-- Plantillas del portal (cliente/empleado)
-- Tests de noticias y fuentes
-- Vistas de proyectos y control de obra
-- Verificación en dos pasos (TOTP)
-- Django Admin de usuarios
-- Migraciones de datos (proyectos)
-- Tests de documentos y páginas por rol
-- Tabla Cliente y backend de login
-- Login y límite de intentos
-- Antivirus ClamAV
-- Modelo Proyecto y avance
-- Tests editar/eliminar mensajes
-- Tests de seguridad y antispam
-- Dashboard y curaduría de noticias
-- SuperAdmin de demostración
-- Migraciones iniciales
-- Peticiones y borrado de chats
-- Dependencias (requirements)
-- AppConfigs
-- Tests base (TestCase)
-- Formularios de cuentas
-- URLs y vistas de usuarios
-- Formulario público de contacto
-- Tests de peticiones
-- Panel admin y tablas de cuentas
-- Migraciones de esquema
-- Solicitudes de proyecto
-- Plantillas internas (base_usuarios)
-- Chat de petición (JS)
+- Descarga de documentos en ZIP
+- Contexto del chatbot del cliente
+- Formularios de panel y 2FA
+- Formulario de contacto antispam
 - Cliente LLM (Groq)
-- Noticias Ley Chile y SEC
-- Bandeja de peticiones
-- Páginas públicas (inicio/servicios)
-- Contexto de plantillas y NoticiaOculta
-- Asistente IA y ayuda pública
-- Plantillas de proyecto y fases
-- Tests de diagrama y perfiles
-- Tests del asistente IA
-- Ventana sobrepuesta (vistas)
-- Layout público y contacto
-- Parciales de peticiones y modales
-- Formularios de fases
-- Archivado
-- Ventana sobrepuesta (plantillas)
-- Mixins de empresa
-- Usuario único entre tablas
-- Tests de curaduría
-- Migraciones automáticas en desarrollo
-- Tests del estado en vivo
-- Tests de solicitudes
-- Formularios de alta de cuentas
-- Validación RUT
-- Tests SuperAdmin
-- Modelo CustomUser
-- Admin de cuentas y 2FA
-- Tests de archivado
-- Tests de control de obra
-- Respaldos automáticos
-- Catálogo de proyectos y TDD
-- Contexto del chatbot
-- Comando crear_superadmin
+- Formularios de cuentas
+- Lector de noticias
+- Tests de autenticación
+- Configuración de apps
+- SuperAdmin de demostración
+- Modelo Proyecto
+- Tests de mensajes del chat
+- Actualización en vivo de paneles
+- Noticias guardadas y portada
+- Activación de cuentas por enlace
+- Antivirus ClamAV
+- Modelo Petición
+- Tests antispam de contacto
+- Utilidades de autenticación de Django
+- Migraciones de proyectos (datos)
+- Tests de avisos por correo
+- Paneles responsivos y descargas
+- Control de obra (fases sin recargar)
+- Migraciones iniciales de proyectos
+- Tests de peticiones
+- Tests de perfil
+- Tests de noticias
+- Documentos y peticiones en paneles
+- Archivados en el panel admin
+- Construcción de avisos por correo
+- Migraciones de usuarios
+- Señales de notificaciones
+- Admin de Django: proyectos
+- Modelo archivable
+- Dos factores (TOTP)
 - Portafolio web
-- Tests ficha y bitácora
-- Tests de portafolio
-- Tests de ventana
-- Revisión de solicitudes (admin)
-- API de mensajes en vivo
-- Celery y tarea de noticias
-- Paneles en vivo (polling)
-- Feed visible de noticias
+- Purga de archivados
+- Dependencias (requirements)
+- Chat de peticiones (JS)
+- Modelos de noticias
+- Base de tests y limpieza Markdown
+- Tests de estado en vivo
+- Tests de bitácora
+- RUT de empresas
+- Curaduría de noticias
+- Comando crear_superadmin
+- Admin de Django: usuarios
+- Encolado de avisos
+- Tests de rendimiento
+- Tests de control de obra
+- Tests de solicitudes
+- Editar y eliminar mensajes
+- Formulario de usuario en el admin
+- Tests del SuperAdmin
+- Ficha, bitácora e hitos de obra
+- Formulario de documentos
+- Modelo MensajePeticion
+- Migraciones automáticas en desarrollo
+- Auditoría de solo lectura en el admin
+- Modelo Etapa
+- Tests de ficha y bitácora
+- Celery y tareas de noticias
+- Modelo Fase
+- Modelo Subfase
+- Consultas de archivables
+- Tests de diagrama y perfiles
+- Tests de ventana sobrepuesta
+- Script de respaldos
+- Tests de fuentes de noticias
+- Aviso de petición nueva
+- Tests de solicitud desde el portal
+- Ajustes para plantillas
+- Login de clientes (backend)
+- Manager de clientes
 - Migración copiar clientes
 - manage.py
-- Formulario de petición
-- QuerySet de archivados
-- Tests de solicitud portal
-- Antispam del formulario
-- Modelo Perfil
-- Portada y portafolio público
-- Página Quiénes Somos
-- Migración empresa_cliente
-- Grupo menor 92
-- Grupo menor 93
-- Grupo menor 94
-- Grupo menor 95
-- Grupo menor 96
-- Grupo menor 97
-- Grupo menor 98
-- Grupo menor 99
-- Grupo menor 100
-- Grupo menor 101
-- Grupo menor 104
-- Grupo menor 105
-- Grupo menor 106
-- Grupo menor 107
-- Grupo menor 111
+- Formulario del portafolio
+- Tareas de correo
+- Resumen 2x2 de inicio
+- Admin de fases
+- Admin de proyectos
+- Cliente de pruebas
+- Enlaces de activación
+- Migración empresa del cliente
+- Reiniciar 2FA desde el admin
+- Migración empresa existente
+- Migración avance automático
+- Cabeceras de seguridad
+- Logo de Sinergi
+- Plantillas de correo
+- Migración separar superusuario
+- Migración quitar clientes del personal
+- API de noticias
+- Selector de fecha
+- Ruta de documentos
+- Indicador de carga
+- Contador de no leídas
+- Campo nueva contraseña
+- Casilla reiniciar 2FA
+- Alta de cliente (campos)
+- Edición de cliente (campos)
+- Datos de perfil (campos)
+- Campos de empresa
+- Alta de personal (campos)
+- Edición de personal (campos)
+- Orden de clientes en el admin
+- Reglas del personal
+- Orden de empresas
+- Modelo abstracto de usuario
+- Verificar correo
+- Archivado con restauración
+- Menú móvil del sitio
+- Lista o diagrama de fases
 
 ## God Nodes (most connected - your core abstractions)
-1. `Cliente` - 69 edges
-2. `Proyecto` - 67 edges
-3. `CustomUser` - 61 edges
-4. `TestCase` - 46 edges
-5. `RegistroActividad` - 41 edges
-6. `Peticion` - 33 edges
-7. `SolicitudProyecto` - 29 edges
-8. `Empresa` - 28 edges
-9. `MensajesComoWhatsAppTests` - 24 edges
-10. `AvisosCorreoTests` - 22 edges
+1. `Cliente` - 79 edges
+2. `Proyecto` - 73 edges
+3. `CustomUser` - 68 edges
+4. `TestCase` - 54 edges
+5. `RegistroActividad` - 46 edges
+6. `Peticion` - 34 edges
+7. `Empresa` - 34 edges
+8. `SolicitudProyecto` - 31 edges
+9. `Documento` - 25 edges
+10. `AvisosCorreoTests` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `construir_system_prompt()` --uses--> `Peticion`  [INFERRED]
-  asistente/contexto.py → proyectos/models.py
+- `refrescarBandeja()` --references--> `peticiones_no_leidas()`  [INFERRED]
+  templates/_ventana.html → proyectos/views.py
+- `Formulario Portafolio Web (publicar/quitar)` --references--> `portafolio_proyecto()`  [INFERRED]
+  templates/_modal_portafolio.html → proyectos/views.py
+- `Ventana sobrepuesta (iframe same-origin con data-ventana)` --references--> `ventana_interna()`  [EXTRACTED]
+  templates/_ventana.html → sinergi/seguridad.py
 - `proyectos_del_cliente()` --uses--> `Proyecto`  [INFERRED]
   asistente/contexto.py → proyectos/models.py
-- `AsistenteClienteTests` --uses--> `Peticion`  [INFERRED]
-  asistente/tests.py → proyectos/models.py
-- `AsistenteClienteTests` --uses--> `Proyecto`  [INFERRED]
-  asistente/tests.py → proyectos/models.py
-- `AsistenteClienteTests` --uses--> `Cliente`  [INFERRED]
-  asistente/tests.py → usuarios/models.py
+- `construir_system_prompt()` --uses--> `Peticion`  [INFERRED]
+  asistente/contexto.py → proyectos/models.py
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Burbujas flotantes de ayuda (FAQ publica vs asistente IA)** — templates__ayuda_publica, templates__asistente_cliente, groq_llm_api [INFERRED 0.75]
-- **Parciales compartidos que renderizan un Proyecto** — templates__ficha_proyecto, templates__bitacora, templates__diagrama_fases, templates__hitos_proyecto, modelo_proyecto [INFERRED 0.85]
-- **Public site pages extending base_paginas.html** — templates_base_paginas, templates_pagina_inicio, templates_pagina_nosotros, templates_pagina_servicios, templates_pagina_proyectos, templates_pagina_contacto [EXTRACTED 1.00]
-- **Contact form anti-spam defenses** — templates_pagina_contacto_lead_contact_form, templates_pagina_contacto_honeypot_antispam, templates_pagina_contacto_signed_time_trap, templates_pagina_contacto_rate_limit_block [EXTRACTED 1.00]
-- **Two-factor (TOTP) login flow** — templates_base_paginas_portal_dialog, templates_login_2fa, templates_codigo_2fa, requirements_pyotp [INFERRED 0.85]
-- **Portales por rol comparten parciales (header, inicio, peticiones, en vivo, ventana, responsivo)** — templates_usuario_admin, templates_usuario_cliente, templates_usuario_empresa, templates_inicio, templates_peticiones, templates_en_vivo, templates_ventana, templates_portal_responsivo [EXTRACTED 1.00]
-- **Flujo ventana sobrepuesta: abrir iframe, _ventana=1, ventana_cerrar, cerrar** — templates_ventana_abrir, templates_ventana_cerrar, templates_base_usuarios_cerrar_ventana_postmessage, templates_ventana_ventana_sobrepuesta [EXTRACTED 1.00]
-- **Refresco en segundo plano sin recargar (firmas, bandeja, badge, chat)** — templates_en_vivo_revisar, templates_en_vivo_refrescar, templates_ventana_refrescarbandeja, templates_peticiones_poll_badge_peticiones, templates_peticion_detalle_cargar [INFERRED 0.85]
+- **Flujo de actualización en vivo (data-vivo + X-En-Vivo)** — templates__en_vivo, templates__inicio, templates__peticiones, templates__mensajes, concept_actualizacion_en_vivo [INFERRED 0.85]
+- **Gestión de documentos de obra (descarga, observación)** — templates__fila_documento, templates__descargas, templates__modal_observar, concept_documento [INFERRED 0.85]
+- **Burbujas flotantes de ayuda (IA y FAQ)** — templates__asistente_cliente, templates__ayuda_publica, templates__asistente_cliente_abrir, templates__ayuda_publica_abrir [INFERRED 0.75]
+- **Flujo de verificación en dos pasos (2FA)** — templates_perfil_seccion_2fa, templates_perfil_2fa, templates_login_2fa [INFERRED 0.85]
+- **Cinco páginas públicas sobre base_paginas.html** — templates_base_paginas, templates_pagina_inicio, templates_pagina_nosotros, templates_pagina_servicios, templates_pagina_proyectos, templates_pagina_contacto [EXTRACTED 1.00]
+- **Paneles por rol (admin, cliente, empleado) sobre base_panel** — templates_usuario_admin, templates_usuario_cliente, templates_usuario_empresa, templates_base_panel [EXTRACTED 1.00]
+- **Flujo de aprobación de solicitud de contacto web** — templates_usuario_admin_view_solicitudes_proyectos, templates_solicitud_asignar, templates_solicitud_asignar_form_nuevo, templates_solicitud_asignar_form_existente [INFERRED 0.85]
+- **Gestión documental por rol vía _fila_documento** — templates_usuario_admin_view_documentos_admin, templates_usuario_cliente_view_documentos, templates_usuario_empresa_view_documentos, templates__fila_documento [EXTRACTED 1.00]
+- **Refresco sin recarga tras guardar en ventana sobrepuesta** — templates__ventana_cerrar, templates_proyecto_control_sinergirefrescar, templates_proyecto_control_refrescar, templates_proyecto_control_mostrar, templates_proyecto_control_aplicarvista [EXTRACTED 1.00]
+- **Control de obra compuesto por lista, diagrama y portafolio** — templates_proyecto_control, templates__diagrama_fases, templates__modal_portafolio, templates__ventana [INFERRED 0.85]
 
-## Communities (117 total, 57 thin omitted)
+## Communities (159 total, 109 thin omitted)
 
-### Community 0 - "Tests de 2FA, perfil y separación"
+### Community 0 - "Vistas de proyectos"
 Cohesion: 0.05
-Nodes (6): DosFactoresTests, empresa(), InicioPortalTests, PerfilTests, SeparacionAdminTests, SeparacionClientesPersonalTests
+Nodes (27): PeticionBorrada, Meta, accion_etapa(), asignar_cliente_solicitud(), _bandeja(), borrar_peticion(), cargar_fases_estandar(), con_no_leidas() (+19 more)
 
-### Community 1 - "Avisos por correo (notificaciones)"
-Cohesion: 0.07
-Nodes (19): _avance_registrado(), programar(), avisar_mensaje(), aviso_avance(), aviso_cuenta(), aviso_mensaje(), aviso_peticion(), clave_avance() (+11 more)
+### Community 1 - "Modelos de usuarios y tests del chatbot"
+Cohesion: 0.09
+Nodes (7): Documento, SolicitudProyecto, Meta, Cliente, CustomUser, Empresa, Perfil
 
-### Community 2 - "Docker Compose"
+### Community 2 - "Perfil, seguridad y vistas de usuarios"
+Cohesion: 0.06
+Nodes (15): ip_cliente(), registrar(), superado(), clave_fallos(), usar_codigo(), activar_2fa(), _codigo_correcto(), desactivar_2fa() (+7 more)
+
+### Community 3 - "Registro de actividad (auditoría)"
+Cohesion: 0.06
+Nodes (26): RegistroActividad, Meta, a_pestana(), crear_proyecto(), detalle_peticion(), estado_peticion(), nueva_peticion(), _personal() (+18 more)
+
+### Community 4 - "Tests de 2FA"
+Cohesion: 0.06
+Nodes (5): DosFactoresTests, empresa(), InicioPortalTests, SeparacionAdminTests, SeparacionClientesPersonalTests
+
+### Community 5 - "Sitio público y asistentes"
+Cohesion: 0.06
+Nodes (46): Activación de cuenta por enlace único (sin registro abierto), base_paginas.html (sitio público), Endpoint asistente:chat_cliente (/api/chat/cliente/), Technical Due Diligence, URL contacto (formulario de contacto), Alta de cuenta por enlace de activacion (sin registro abierto), _asistente_cliente.html — Asistente IA del Portal de Clientes, abrir() (+38 more)
+
+### Community 6 - "Formularios de fases y subfases"
+Cohesion: 0.05
+Nodes (10): _estilizar(), EtapaForm, FaseForm, Meta, PeticionForm, Meta, ProyectoForm, Meta (+2 more)
+
+### Community 7 - "Docker Compose"
 Cohesion: 0.04
 Nodes (44): build, command, depends_on, env_file, restart, volumes, build, command (+36 more)
 
-### Community 3 - "Admin de proyectos, fases y mensajes"
+### Community 8 - "Descarga de documentos en ZIP"
+Cohesion: 0.05
+Nodes (15): carpeta_zip(), limpiar_zips(), preparar_zip(), DescargaZipTests, _agregado(), clave_zip(), descargar_zip(), diagrama_proyecto() (+7 more)
+
+### Community 9 - "Contexto del chatbot del cliente"
 Cohesion: 0.06
-Nodes (19): DocumentoInline, FaseAdmin, FaseInline, MensajeInline, PeticionAdmin, ProyectoAdmin, RegistroActividadAdmin, SolicitudProyectoAdmin (+11 more)
+Nodes (7): _bloque_proyecto(), construir_system_prompt(), _fecha(), proyectos_del_cliente(), AsistenteClienteTests, ChatClienteAPI, EsCliente
 
-### Community 4 - "Vistas web, seguridad y asistente"
+### Community 10 - "Formularios de panel y 2FA"
 Cohesion: 0.10
-Nodes (3): ChatClienteAPI, cabeceras_seguridad(), NoticiasAPI
+Nodes (26): Autenticación de dos factores (2FA), _campos_form.html — Campos de formulario Django, _codigo_2fa.html — Formulario de código 2FA, _tabla_cuentas.html (lista de cuentas), Estado de cuenta: pendiente de activación / activo / inactivo, abrir(), cerrar(), refrescarBandeja() (+18 more)
 
-### Community 5 - "Suites de tests por app"
-Cohesion: 0.14
-Nodes (3): purgar_archivados(), Client, rss_wordpress()
+### Community 11 - "Formulario de contacto antispam"
+Cohesion: 0.07
+Nodes (5): _descripcion_minima(), SolicitudPortalForm, Meta, SolicitudPublicaForm, Meta
 
-### Community 6 - "Mi perfil (foto, 2FA, correo)"
-Cohesion: 0.11
-Nodes (8): FotoPerfilForm, _cuenta(), desactivar_2fa(), foto_perfil(), _guardar_foto(), perfil(), verificar_correo(), imagen()
-
-### Community 7 - "Modelos y formularios de proyectos"
-Cohesion: 0.11
-Nodes (6): DocumentoClienteForm, Meta, DocumentoForm, Meta, validar_archivo(), Documento
-
-### Community 8 - "Registro de actividad y gestión"
-Cohesion: 0.17
-Nodes (14): ProyectoForm, Meta, RegistroActividad, Meta, crear_proyecto(), editar_proyecto(), _volver_panel(), crear_usuario() (+6 more)
-
-### Community 9 - "Modelo de usuarios, empresa y superadmin"
+### Community 12 - "Cliente LLM (Groq)"
 Cohesion: 0.10
-Nodes (3): ClienteManager, Empresa, Meta
+Nodes (8): completar(), limpiar_markdown(), LLMError, LLMNoConfigurado, _campos_nfpa(), traducir(), pagina_nfpa(), rss_wordpress()
 
-### Community 10 - "Noticias NFPA"
-Cohesion: 0.17
-Nodes (8): articulos_nfpa(), _campos_nfpa(), _clave(), _descargar(), _detalle_nfpa(), _tema_nfpa(), traducir(), pagina_nfpa()
+### Community 13 - "Formularios de cuentas"
+Cohesion: 0.11
+Nodes (12): AltaSinContrasenaMixin, ClienteCrearForm, ClienteEditarForm, DatosPerfilForm, EdicionCuentaMixin, EmpresaClienteMixin, FotoPerfilForm, NuevaPasswordMixin (+4 more)
 
-### Community 11 - "Vistas de peticiones y mensajes"
-Cohesion: 0.16
-Nodes (12): borrar_peticion(), cargar_fases_estandar(), detalle_peticion(), editar_mensaje(), eliminar_mensaje(), estado_peticion(), _mensaje_visible(), nueva_peticion() (+4 more)
-
-### Community 12 - "Plantillas del portal (cliente/empleado)"
-Cohesion: 0.15
-Nodes (14): #portal-menu-boton, abrir() menu lateral, Boton menu movil #portal-menu-boton, Selector de vistas SuperAdmin (cambiar_vista), armarAccesos() accesos rapidos desde menu, Menu lateral deslizable movil, Animacion de subida form[data-subida] (antivirus), switchAdminTab (+6 more)
-
-### Community 13 - "Tests de noticias y fuentes"
-Cohesion: 0.15
-Nodes (4): descargar_falso(), descargar(), FuentesHvacSanitariaTests, NoticiasTests
-
-### Community 14 - "Vistas de proyectos y control de obra"
-Cohesion: 0.14
-Nodes (9): accion_etapa(), control_proyecto(), descargar_documento(), diagrama_proyecto(), firmas_proyectos(), _proyectos_editables(), proyectos_visibles(), ClienteExistenteForm (+1 more)
-
-### Community 15 - "Verificación en dos pasos (TOTP)"
-Cohesion: 0.15
-Nodes (7): clave_fallos(), nuevo_secreto(), paso_valido(), qr_svg(), usar_codigo(), activar_2fa(), _codigo_correcto()
-
-### Community 16 - "Django Admin de usuarios"
+### Community 14 - "Lector de noticias"
 Cohesion: 0.12
-Nodes (6): CustomUserChangeForm, EmpresaAdmin, reiniciar_2fa(), ResumenHashWidget, EmpresaForm, Meta
+Nodes (11): actualizar(), articulos_nfpa(), _clave(), _descargar(), _detalle_nfpa(), leyes_relevantes(), noticias_rss(), noticias_sec() (+3 more)
 
-### Community 17 - "Migraciones de datos (proyectos)"
+### Community 15 - "Tests de autenticación"
+Cohesion: 0.07
+Nodes (5): AutenticacionTests, DocumentosTests, empresa(), PaginasPorRolTests, SeguridadApiYProxyTests
+
+### Community 16 - "Configuración de apps"
+Cohesion: 0.08
+Nodes (4): AsistenteConfig, ProyectosConfig, UsuariosConfig, WebConfig
+
+### Community 17 - "SuperAdmin de demostración"
+Cohesion: 0.11
+Nodes (6): cambiar_vista(), contexto(), cuenta(), _marcar_sesion(), nombres(), sesion_superadmin()
+
+### Community 20 - "Actualización en vivo de paneles"
+Cohesion: 0.12
+Nodes (22): usuarios.views._resumen_obras (cuadro 2x2), selectProject() (JS del panel), Selector de vistas SuperAdmin (usuarios/superadmin.py), URL proyectos:firmas (huellas de proyectos), _avatar.html — Avatar de cuenta (foto o iniciales), _en_vivo.html — Actualización en vivo de paneles, refrescar() — reemplaza zonas data-vivo, revisar() — compara huellas cada 3 s (+14 more)
+
+### Community 21 - "Noticias guardadas y portada"
+Cohesion: 0.10
+Nodes (6): actualizado(), recientes(), todas(), visibles(), ActualizacionAutomaticaTests, inicio()
+
+### Community 23 - "Antivirus ClamAV"
+Cohesion: 0.12
+Nodes (5): AntivirusNoDisponible, escanear(), validar_sin_virus(), Migration, AntivirusTests
+
+### Community 24 - "Modelo Petición"
+Cohesion: 0.12
+Nodes (4): Peticion, Meta, purgar_chats(), BorradoChatsTests
+
+### Community 25 - "Tests antispam de contacto"
+Cohesion: 0.13
+Nodes (4): AntispamContactoTests, datos_contacto(), InyeccionYXSSTests, ts()
+
+### Community 26 - "Utilidades de autenticación de Django"
+Cohesion: 0.12
+Nodes (4): activar_cuenta(), _cuenta_del_enlace(), EmpresaAdmin, EmpresaForm
+
+### Community 27 - "Migraciones de proyectos (datos)"
 Cohesion: 0.11
 Nodes (8): Migration, Migration, Migration, Migration, Migration, Migration, Migration, Migration
 
-### Community 18 - "Tests de documentos y páginas por rol"
-Cohesion: 0.11
-Nodes (4): AutenticacionTests, DocumentosTests, empresa(), PaginasPorRolTests
-
-### Community 19 - "Tabla Cliente y backend de login"
-Cohesion: 0.13
-Nodes (3): ClienteBackend, Cliente, Meta
-
-### Community 20 - "Login y límite de intentos"
-Cohesion: 0.19
-Nodes (8): ip_cliente(), registrar(), superado(), enviar_verificacion(), _iniciar_sesion(), vista_2fa(), vista_login(), contacto()
-
-### Community 21 - "Antivirus ClamAV"
+### Community 29 - "Paneles responsivos y descargas"
 Cohesion: 0.16
-Nodes (5): AntivirusNoDisponible, escanear(), validar_sin_virus(), Migration, AntivirusTests
+Nodes (15): _portal_responsivo.html (comportamiento JS del portal), proyectos.views.preparar_zip (ZIP vía celery-worker), _descargas.html — Barra de descargas de documentos, _fila_documento.html — Fila de documento de obra, _portal_responsivo.html (comportamiento responsivo de paneles), contarSeleccion(), Descargar todo (ZIP) con sondeo de estado, Descargar seleccionados por separado (+7 more)
 
-### Community 24 - "Tests de seguridad y antispam"
-Cohesion: 0.18
-Nodes (4): AntispamContactoTests, datos_contacto(), InyeccionYXSSTests, ts()
+### Community 30 - "Control de obra (fases sin recargar)"
+Cohesion: 0.16
+Nodes (13): proyecto_control.html, URL proyectos:etapa, _boton_etapa.html — Botón de cambio de estado de fase/subfase, url proyectos:etapa, Diagrama de fases y subfases (flujo con avance), Formulario Portafolio Web (publicar/quitar), url proyectos:portafolio, aplicarVista() (+5 more)
 
-### Community 25 - "Dashboard y curaduría de noticias"
-Cohesion: 0.15
-Nodes (5): dashboard(), actualizado(), todas(), ActualizacionAutomaticaTests, curar_noticia()
-
-### Community 26 - "SuperAdmin de demostración"
-Cohesion: 0.19
-Nodes (7): cambiar_vista(), contexto(), cuenta(), cuenta_principal(), _marcar_sesion(), nombres(), sesion_superadmin()
-
-### Community 27 - "Migraciones iniciales"
+### Community 31 - "Migraciones iniciales de proyectos"
 Cohesion: 0.12
 Nodes (7): Migration, Migration, Migration, Migration, Migration, Migration, Migration
 
-### Community 28 - "Peticiones y borrado de chats"
-Cohesion: 0.15
-Nodes (4): Peticion, Meta, purgar_chats(), BorradoChatsTests
+### Community 34 - "Tests de noticias"
+Cohesion: 0.20
+Nodes (3): descargar_falso(), descargar(), NoticiasTests
 
-### Community 29 - "Dependencias (requirements)"
-Cohesion: 0.13
-Nodes (15): argon2-cffi 25.1.0 (password hashing), Celery 5.6.3, Django 5.2.17, django-environ 0.14.0, Django REST Framework 3.18.2, gunicorn 26.2.0, Pillow 13.0.0, psycopg2-binary 2.9.12 (PostgreSQL) (+7 more)
-
-### Community 30 - "AppConfigs"
-Cohesion: 0.13
-Nodes (4): AsistenteConfig, ProyectosConfig, UsuariosConfig, WebConfig
-
-### Community 31 - "Tests base (TestCase)"
-Cohesion: 0.13
-Nodes (6): LimpiarMarkdownTests, BitacoraTests, ClienteSinSubidaTests, TestCase, CabecerasTests, SeguridadApiYProxyTests
-
-### Community 32 - "Formularios de cuentas"
+### Community 35 - "Documentos y peticiones en paneles"
 Cohesion: 0.17
-Nodes (6): ClienteEditarForm, Meta, EdicionCuentaMixin, NuevaPasswordMixin, PersonalEditarForm, Meta
+Nodes (14): DIAS_CHAT (eliminación automática de chats inactivos), Modelo Documento de obra, Modelo Petición (consulta/chat cliente-Sinergi), URL proyectos:estado_peticion, URL proyectos:nueva_peticion, URL proyectos:peticiones_no_leidas, _estado_peticion.html — Selector de estado de petición, url proyectos:estado_peticion (+6 more)
 
-### Community 36 - "Panel admin y tablas de cuentas"
-Cohesion: 0.16
-Nodes (10): Etiquetas data-label para .tabla-responsive, Asignar cliente a solicitud (nuevo o existente), Archivados, Auditoria Documental, Curaduria de Noticias, Empresas Mandantes, Gestion de Usuarios, Registro de Actividad (+2 more)
+### Community 36 - "Archivados en el panel admin"
+Cohesion: 0.15
+Nodes (14): Archivado con eliminación programada, URL proyectos:archivo (restaurar/eliminar), _archivados.html — Tabla de archivados (proyectos/solicitudes), url proyectos:archivo (restaurar/eliminar), .tabla-responsive (filas como tarjetas con data-label), usuario_admin.html (Panel de Administración), Vista 9: Registro de Actividad, Vista 8: Archivados (+6 more)
 
-### Community 37 - "Migraciones de esquema"
+### Community 37 - "Construcción de avisos por correo"
+Cohesion: 0.19
+Nodes (6): aviso_avance(), aviso_cuenta(), aviso_mensaje(), _enlace(), enviar(), _nombre()
+
+### Community 38 - "Migraciones de usuarios"
 Cohesion: 0.17
 Nodes (5): Migration, Migration, Migration, Migration, Migration
 
-### Community 38 - "Solicitudes de proyecto"
-Cohesion: 0.17
-Nodes (4): SolicitudPortalForm, Meta, SolicitudProyecto, Meta
-
-### Community 39 - "Plantillas internas (base_usuarios)"
-Cohesion: 0.22
-Nodes (3): _campos_form.html (render generico de campos de form), Bloqueo temporal por intentos fallidos de login, Alternar vista Lista/Diagrama
-
-### Community 40 - "Chat de petición (JS)"
-Cohesion: 0.33
-Nodes (10): abrirMenu, cargar, cerrarMenus, construir, editar, eliminarParaMi, eliminarParaTodos, enviar (+2 more)
-
-### Community 41 - "Cliente LLM (Groq)"
-Cohesion: 0.23
-Nodes (4): completar(), limpiar_markdown(), LLMError, LLMNoConfigurado
-
-### Community 42 - "Noticias Ley Chile y SEC"
-Cohesion: 0.23
-Nodes (6): actualizar(), leyes_relevantes(), noticias_rss(), noticias_sec(), _oracion(), _texto_html()
-
-### Community 43 - "Bandeja de peticiones"
+### Community 39 - "Señales de notificaciones"
 Cohesion: 0.18
-Nodes (6): PeticionBorrada, Meta, _bandeja(), con_no_leidas(), peticiones_no_leidas(), sin_borradas()
+Nodes (4): _avance_registrado(), programar(), clave_avance(), aviso_avance()
 
-### Community 44 - "Páginas públicas (inicio/servicios)"
+### Community 40 - "Admin de Django: proyectos"
+Cohesion: 0.15
+Nodes (6): DocumentoInline, MensajeInline, PeticionAdmin, SolicitudProyectoAdmin, ActualizacionProyecto, Meta
+
+### Community 42 - "Dos factores (TOTP)"
 Cohesion: 0.23
-Nodes (11): Sinergi technical specialties (Eléctrica, Incendio/PCI, HVAC, Sanitaria, Seguridad electrónica), pagina_inicio.html (home page), Full-screen specialties carousel (ESPECIALIDADES, goTo, loop autoplay), Clients marquee (MARQUEE list), Animated hero counters (data-contar, total_proyectos), Rotating hero phrases slider (7s, verFrase), Hero with animated meshing Sinergi logo gears (SVG), Interactive SVG coordination plan (elec/pci/hvac/san/seg layers) (+3 more)
+Nodes (3): nuevo_secreto(), paso_valido(), qr_svg()
 
-### Community 45 - "Contexto de plantillas y NoticiaOculta"
+### Community 45 - "Dependencias (requirements)"
+Cohesion: 0.17
+Nodes (11): argon2-cffi 25.1.0 (password hashing), Celery 5.6.3, Django 5.2.17, django-environ 0.14.0, Django REST Framework 3.18.2, gunicorn 26.2.0, Pillow 13.0.0, psycopg2-binary 2.9.12 (PostgreSQL) (+3 more)
+
+### Community 46 - "Chat de peticiones (JS)"
+Cohesion: 0.39
+Nodes (11): peticion_detalle.html (chat de petición), abrirMenu() menú ⋯, cargar() mensajes en vivo, cerrarMenus(), construir() burbuja de mensaje, editar() mensaje, eliminarParaMi(), eliminarParaTodos() (+3 more)
+
+### Community 47 - "Modelos de noticias"
+Cohesion: 0.17
+Nodes (3): NoticiaOculta, Meta, curar_noticia()
+
+### Community 48 - "Base de tests y limpieza Markdown"
+Cohesion: 0.18
+Nodes (3): LimpiarMarkdownTests, TestCase, CabecerasTests
+
+### Community 50 - "Tests de bitácora"
+Cohesion: 0.18
+Nodes (3): BitacoraTests, ClienteSinSubidaTests, empresa()
+
+### Community 55 - "Encolado de avisos"
 Cohesion: 0.20
-Nodes (4): ajustes(), _version_css(), NoticiaOculta, Meta
+Nodes (4): avisar_cuenta(), avisar_mensaje(), _cuenta_creada(), _encolar()
 
-### Community 46 - "Asistente IA y ayuda pública"
-Cohesion: 0.20
-Nodes (11): Groq LLM API, Alta de cuenta por enlace de activacion (sin registro abierto), _asistente_cliente.html (burbuja asistente IA), abrir(), burbuja(), iniciar(), preguntar(), url asistente:chat_cliente (/api/chat/cliente/) (+3 more)
-
-### Community 47 - "Plantillas de proyecto y fases"
+### Community 59 - "Editar y eliminar mensajes"
 Cohesion: 0.24
-Nodes (10): Fase / Subfase (estados PENDIENTE, EN_CURSO, COMPLETADA), Proyecto (modelo), Proyecto.actualizaciones (registro de avance), _archivados.html (tabla de archivados), url proyectos:archivo (restaurar/eliminar), _bitacora.html (bitacora de avance, ultimas 5), _diagrama_fases.html (diagrama de fases y subfases), _ficha_proyecto.html (ficha de la obra) (+2 more)
+Nodes (5): editar_mensaje(), eliminar_mensaje(), _mensaje_visible(), _no_modificable(), _respuesta()
 
-### Community 50 - "Ventana sobrepuesta (vistas)"
-Cohesion: 0.27
-Nodes (8): fase_form(), _siguiente_orden(), solicitar_proyecto(), subfase_form(), _volver_control(), _abre_en_ventana(), ventana_interna(), envoltura()
-
-### Community 51 - "Layout público y contacto"
-Cohesion: 0.22
-Nodes (8): base_paginas.html (public site layout), Shared footer (contact data, site map), Mobile menu (positioned under shrinking header, closes on Esc/outside click), Portal login modal (#portal-dialog), Site header and main navigation (data-page active state), pagina_contacto.html (Contacto page), 3-step attention process (contact, technical evaluation, account activation), Scrollspy for header nav (data-spy)
-
-### Community 52 - "Parciales de peticiones y modales"
-Cohesion: 0.20
-Nodes (6): _estado_peticion.html (selector estado de peticion, solo personal), url proyectos:estado_peticion, _modal_observar.html (modal solicitar correccion de documento), _modal_portafolio.html (publicar proyecto en portafolio web), url proyectos:portafolio, url proyectos:nueva_peticion
-
-### Community 53 - "Formularios de fases"
-Cohesion: 0.25
-Nodes (5): EtapaForm, FaseForm, Meta, SubfaseForm, Meta
-
-### Community 55 - "Ventana sobrepuesta (plantillas)"
+### Community 62 - "Ficha, bitácora e hitos de obra"
 Cohesion: 0.31
-Nodes (5): postMessage sinergi:cerrar-ventana y campo _ventana=1, Polling badge peticiones no leidas (30 s), URL proyectos:peticiones_no_leidas, abrir() ventana iframe, refrescarBandeja()
+Nodes (9): Modelo Proyecto (obra), Proyecto.actualizaciones (historial de avance), _bitacora.html — Bitácora de avance del proyecto, _ficha_proyecto.html — Ficha de la obra, _hitos_proyecto.html — Hitos/fases del proyecto (solo lectura), Vista 2: Mis Proyectos, filterProjects(), Formulario Marcar Proyecto como Finalizado (+1 more)
 
-### Community 57 - "Usuario único entre tablas"
+### Community 63 - "Formulario de documentos"
 Cohesion: 0.22
-Nodes (4): DatosPerfilForm, Meta, UsuarioUnicoMixin, nombre_usuario_ocupado()
+Nodes (3): DocumentoForm, Meta, validar_archivo()
 
-### Community 62 - "Formularios de alta de cuentas"
-Cohesion: 0.25
-Nodes (4): ClienteCrearForm, Meta, PersonalCrearForm, Meta
+### Community 70 - "Modelo Fase"
+Cohesion: 0.29
+Nodes (3): FaseInline, Fase, Meta
 
-### Community 69 - "Respaldos automáticos"
+### Community 71 - "Modelo Subfase"
+Cohesion: 0.29
+Nodes (3): SubfaseInline, Subfase, Meta
+
+### Community 75 - "Script de respaldos"
 Cohesion: 0.52
 Nodes (6): generar(), log(), PGPASSWORD, respaldar(), semanal(), respaldo.sh script
 
-### Community 70 - "Catálogo de proyectos y TDD"
+### Community 77 - "Aviso de petición nueva"
 Cohesion: 0.33
-Nodes (7): Technical Due Diligence (TDD) service, Projects / TDD tabs (renderProjList), esc() HTML escaping of panel-written text (XSS guard), Historical PROYECTOS + TDD catalog data, portafolio json_script (finished projects published from panel), renderProjects(), TDD findings categorized by urgency (Inmediato, Mediano, Largo plazo/CAPEX)
+Nodes (3): aviso_peticion(), _peticion_creada(), aviso_peticion()
 
-### Community 71 - "Contexto del chatbot"
-Cohesion: 0.60
-Nodes (4): _bloque_proyecto(), construir_system_prompt(), _fecha(), proyectos_del_cliente()
-
-### Community 73 - "Portafolio web"
-Cohesion: 0.33
-Nodes (3): PortafolioForm, Meta, portafolio_proyecto()
-
-### Community 77 - "Revisión de solicitudes (admin)"
-Cohesion: 0.40
-Nodes (5): asignar_cliente_solicitud(), gestionar_archivo(), rechazar_solicitud(), _solo_admin(), _volver_solicitudes()
-
-### Community 78 - "API de mensajes en vivo"
-Cohesion: 0.40
-Nodes (4): mensajes_peticion(), autor(), datos(), _mensajes_visibles()
-
-### Community 80 - "Paneles en vivo (polling)"
-Cohesion: 0.40
-Nodes (3): URL proyectos:firmas, refrescar() reemplazo data-vivo, revisar() polling de firmas
-
-### Community 90 - "Página Quiénes Somos"
-Cohesion: 0.50
-Nodes (4): pagina_nosotros.html (Quiénes Somos page), Company history (founded 2006, Sinergi Ingeniería Ltda.), Sinergi mission and vision, Institutional values (Respeto, Ética, Adaptabilidad, Sencillez)
-
-### Community 95 - "Grupo menor 95"
-Cohesion: 1.00
-Nodes (3): Email notice context (titulo, parrafos, detalle, boton, sitio), aviso.html (HTML email notice template), aviso.txt (plain-text email notice template)
-
-### Community 96 - "Grupo menor 96"
+### Community 100 - "Logo de Sinergi"
 Cohesion: 1.00
 Nodes (3): Sinergi Logo (sinergi-logo.png), Red/gray gear emblem (logo mark), SINERGI Engineering & Consultancy (brand)
 
 ## Knowledge Gaps
-- **55 isolated node(s):** `url proyectos:archivo (restaurar/eliminar)`, `_boton_etapa.html (boton accion de etapa)`, `url proyectos:etapa`, `_campos_form.html (render generico de campos de form)`, `url proyectos:estado_peticion` (+50 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 566 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **71 isolated node(s):** `url proyectos:etapa`, `Polling de no leidas cada 30s`, `url proyectos:peticiones_no_leidas`, `Archivado con restauracion (dias_archivo)`, `Mobile menu positioner (ResizeObserver)` (+66 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 828 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **109 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Proyecto` connect `Modelo Proyecto y avance` to `Tests de 2FA, perfil y separación`, `Avisos por correo (notificaciones)`, `Admin de proyectos, fases y mensajes`, `Vistas web, seguridad y asistente`, `Suites de tests por app`, `Modelos y formularios de proyectos`, `Registro de actividad y gestión`, `Modelo de usuarios, empresa y superadmin`, `Vistas de proyectos y control de obra`, `Tests de documentos y páginas por rol`, `Antivirus ClamAV`, `Tests editar/eliminar mensajes`, `Tests de seguridad y antispam`, `Dashboard y curaduría de noticias`, `Tests base (TestCase)`, `URLs y vistas de usuarios`, `Tests de peticiones`, `Tests de diagrama y perfiles`, `Tests del asistente IA`, `Archivado`, `Tests del estado en vivo`, `Tests de solicitudes`, `Tests SuperAdmin`, `Tests de archivado`, `Tests de control de obra`, `Contexto del chatbot`, `Comando crear_superadmin`, `Portafolio web`, `Tests ficha y bitácora`, `Tests de portafolio`, `Tests de ventana`, `Formulario de petición`, `Tests de solicitud portal`, `Portada y portafolio público`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
-- **Are the 40 inferred relationships involving `Cliente` (e.g. with `AsistenteClienteTests` and `PeticionForm`) actually correct?**
-  _`Cliente` has 40 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `url proyectos:archivo (restaurar/eliminar)`, `_boton_etapa.html (boton accion de etapa)`, `url proyectos:etapa` to the rest of the system?**
-  _55 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Tests de 2FA, perfil y separación` be split into smaller, more focused modules?**
-  _Cohesion score 0.05370101596516691 - nodes in this community are weakly interconnected._
-- **Why does `Cliente` connect `Tabla Cliente y backend de login` to `Tests de 2FA, perfil y separación`, `Avisos por correo (notificaciones)`, `Suites de tests por app`, `Mi perfil (foto, 2FA, correo)`, `Modelos y formularios de proyectos`, `Registro de actividad y gestión`, `Modelo de usuarios, empresa y superadmin`, `Vistas de proyectos y control de obra`, `Django Admin de usuarios`, `Tests de documentos y páginas por rol`, `Antivirus ClamAV`, `Tests editar/eliminar mensajes`, `Tests de seguridad y antispam`, `Dashboard y curaduría de noticias`, `SuperAdmin de demostración`, `Peticiones y borrado de chats`, `Tests base (TestCase)`, `Formularios de cuentas`, `URLs y vistas de usuarios`, `Tests de peticiones`, `Tests de diagrama y perfiles`, `Tests del asistente IA`, `Tests de curaduría`, `Tests del estado en vivo`, `Tests de solicitudes`, `Formularios de alta de cuentas`, `Validación RUT`, `Tests SuperAdmin`, `Tests de archivado`, `Tests de control de obra`, `Comando crear_superadmin`, `Tests ficha y bitácora`, `Tests de portafolio`, `Tests de ventana`, `Revisión de solicitudes (admin)`, `Formulario de petición`, `Tests de solicitud portal`, `Modelo Perfil`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Are the 37 inferred relationships involving `Proyecto` (e.g. with `proyectos_del_cliente()` and `AsistenteClienteTests`) actually correct?**
-  _`Proyecto` has 37 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Avisos por correo (notificaciones)` be split into smaller, more focused modules?**
-  _Cohesion score 0.06693877551020408 - nodes in this community are weakly interconnected._
+- **Why does `Cliente` connect `Modelos de usuarios y tests del chatbot` to `Vistas de proyectos`, `Perfil, seguridad y vistas de usuarios`, `Nombre completo del cliente`, `Rol del cliente`, `Nombre de pila del cliente`, `Formularios de fases y subfases`, `Permisos de módulo del cliente`, `Descarga de documentos en ZIP`, `Contexto del chatbot del cliente`, `Permisos del cliente`, `Orden de clientes en el admin`, `Rótulo del cliente`, `Formularios de cuentas`, `Cliente LLM (Groq)`, `Tests de autenticación`, `Registro de actividad (auditoría)`, `SuperAdmin de demostración`, `Tests de mensajes del chat`, `Tests de 2FA`, `Activación de cuentas por enlace`, `Antivirus ClamAV`, `Modelo Petición`, `Utilidades de autenticación de Django`, `Tests de avisos por correo`, `Tests de peticiones`, `Tests de perfil`, `Construcción de avisos por correo`, `Señales de notificaciones`, `Portafolio web`, `Purga de archivados`, `Tests de estado en vivo`, `Tests de bitácora`, `RUT de empresas`, `Curaduría de noticias`, `Comando crear_superadmin`, `Tests de rendimiento`, `Tests de control de obra`, `Tests de solicitudes`, `Tests del SuperAdmin`, `Tests de ficha y bitácora`, `Tests de diagrama y perfiles`, `Tests de ventana sobrepuesta`, `Tests de solicitud desde el portal`, `Login de clientes (backend)`, `Resumen 2x2 de inicio`, `Enlaces de activación`?**
+  _High betweenness centrality (0.140) - this node is a cross-community bridge._
+- **Are the 46 inferred relationships involving `Cliente` (e.g. with `AsistenteClienteTests` and `PeticionForm`) actually correct?**
+  _`Cliente` has 46 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `url proyectos:etapa`, `Polling de no leidas cada 30s`, `url proyectos:peticiones_no_leidas` to the rest of the system?**
+  _71 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Vistas de proyectos` be split into smaller, more focused modules?**
+  _Cohesion score 0.05311676909569798 - nodes in this community are weakly interconnected._
+- **Why does `Proyecto` connect `Modelo Proyecto` to `Vistas de proyectos`, `Modelos de usuarios y tests del chatbot`, `Perfil, seguridad y vistas de usuarios`, `Registro de actividad (auditoría)`, `Tests de 2FA`, `Formularios de fases y subfases`, `Descarga de documentos en ZIP`, `Contexto del chatbot del cliente`, `Tests de autenticación`, `SuperAdmin de demostración`, `Tests de mensajes del chat`, `Noticias guardadas y portada`, `Antivirus ClamAV`, `Tests de avisos por correo`, `Tests de peticiones`, `Construcción de avisos por correo`, `Señales de notificaciones`, `Admin de Django: proyectos`, `Modelo archivable`, `Portafolio web`, `Purga de archivados`, `Tests de estado en vivo`, `Tests de bitácora`, `Comando crear_superadmin`, `Tests de rendimiento`, `Tests de control de obra`, `Tests de solicitudes`, `Tests del SuperAdmin`, `Formulario de documentos`, `Tests de ficha y bitácora`, `Tests de diagrama y perfiles`, `Tests de ventana sobrepuesta`, `Tests de solicitud desde el portal`, `Formulario del portafolio`, `Resumen 2x2 de inicio`?**
+  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+- **Are the 40 inferred relationships involving `Proyecto` (e.g. with `proyectos_del_cliente()` and `AsistenteClienteTests`) actually correct?**
+  _`Proyecto` has 40 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Modelos de usuarios y tests del chatbot` be split into smaller, more focused modules?**
+  _Cohesion score 0.09062980030721966 - nodes in this community are weakly interconnected._

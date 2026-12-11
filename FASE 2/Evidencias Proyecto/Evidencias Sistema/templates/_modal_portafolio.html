@@ -19,7 +19,7 @@
       {% if proyecto.visible_en_portafolio %}
       <div class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded p-2.5 flex flex-wrap justify-between gap-2">
         <span>Publicado en la página web desde el {{ proyecto.portafolio_publicado_en|date:"d M Y" }}.</span>
-        <a href="{% url 'proyectos' %}" target="_blank" rel="noopener" class="font-semibold underline">Ver en la página web &rarr;</a>
+        <a href="{% url 'proyectos' %}" class="font-semibold underline">Ver en la página web &rarr;</a>
       </div>
       {% endif %}
 
@@ -55,15 +55,4 @@
     </form>
   </div>
 </div>
-
-{# Abre y cierra el menú con sus botones o al hacer clic fuera; se abre solo si la URL trae el ancla portafolio #}
-<script>
-  (() => {
-    const modal = document.getElementById('portafolio-modal');
-    document.querySelectorAll('[data-abrir-portafolio]').forEach(b => b.addEventListener('click', () => modal.classList.remove('hidden')));
-    document.querySelectorAll('[data-cerrar-portafolio]').forEach(b => b.addEventListener('click', () => modal.classList.add('hidden')));
-    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
-    // Los paneles enlazan a /control/#portafolio para abrir este menú directamente
-    if (location.hash === '#portafolio') modal.classList.remove('hidden');
-  })();
-</script>
+{# Abrir y cerrar este menú lo maneja el script de proyecto_control.html (sigue funcionando al refrescar sin recargar) #}

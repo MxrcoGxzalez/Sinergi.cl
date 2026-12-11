@@ -1,34 +1,43 @@
 {# Diagrama de fases y subfases (foto del estado actual). Requiere `proyecto` y `fases` (con subfases precargadas). #}
 <div class="diagrama">
   {# Caja inicial: el proyecto con su avance total y estado #}
-  <div class="diagrama-raiz">
-    <span class="font-mono text-[10px] text-slate-500">{{ proyecto.codigo }}{% if proyecto.empresa %} · {{ proyecto.empresa }}{% endif %}</span>
-    <strong class="block text-sm text-slate-900">{{ proyecto.nombre }}</strong>
-    <div class="diagrama-barra"><div style="width: {{ proyecto.porcentaje_avance }}%;"></div></div>
-    <span class="font-mono text-[11px] text-slate-600"><strong>{{ proyecto.porcentaje_avance }}%</strong> · {{ proyecto.estado }}</span>
+  <div class="diagrama-raiz" data-estado="{{ proyecto.estado }}">
+    <span class="diagrama-raiz-codigo">{{ proyecto.codigo }}{% if proyecto.empresa %} · {{ proyecto.empresa }}{% endif %}</span>
+    <strong class="diagrama-raiz-nombre">{{ proyecto.nombre }}</strong>
+    <div class="diagrama-avance">
+      <div class="diagrama-barra"><div style="width: {{ proyecto.porcentaje_avance }}%;"></div></div>
+      <span><strong>{{ proyecto.porcentaje_avance }}%</strong></span>
+    </div>
+    <span class="diagrama-raiz-estado">{{ proyecto.estado }}</span>
   </div>
 
-  {# Fases en orden, unidas por flechas, con fechas, avance y subfases #}
+  {# Fases en orden, unidas por flechas (sólidas cuando el trabajo ya llegó a esa fase), con fechas, avance y subfases #}
   {% if fases %}
   <div class="diagrama-conector" aria-hidden="true"></div>
   <ol class="diagrama-flujo">
     {% for fase in fases %}
-    {% if not forloop.first %}<li class="diagrama-flecha" aria-hidden="true"></li>{% endif %}
+    {% if not forloop.first %}<li class="diagrama-flecha" data-estado="{{ fase.estado }}" aria-hidden="true"></li>{% endif %}
     <li class="diagrama-fase" data-estado="{{ fase.estado }}">
-      <div class="flex justify-between items-center gap-2">
-        <span class="font-mono text-[10px] font-bold text-slate-500">FASE {{ forloop.counter }}</span>
-        <span class="etapa-estado" data-estado="{{ fase.estado }}">{{ fase.get_estado_display }}</span>
+      {# Número de la fase (✓ si está completada), nombre y estado #}
+      <div class="diagrama-fase-cabecera">
+        <span class="diagrama-num">{% if fase.estado == 'COMPLETADA' %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <div class="min-w-0">
+          <span class="diagrama-fase-etiqueta">Fase {{ forloop.counter }}</span>
+          <strong class="diagrama-fase-nombre">{{ fase.nombre }}</strong>
+        </div>
       </div>
-      <strong class="block text-slate-900 mt-1">{{ fase.nombre }}</strong>
+      <div><span class="etapa-estado" data-estado="{{ fase.estado }}">{{ fase.get_estado_display }}</span></div>
       {% if fase.fecha_inicio or fase.fecha_termino %}
-      <span class="block font-mono text-[10px] text-slate-400">{{ fase.fecha_inicio|date:"d M Y"|default:"—" }} → {{ fase.fecha_termino|date:"d M Y"|default:"—" }}</span>
+      <span class="diagrama-fechas">{{ fase.fecha_inicio|date:"d M Y"|default:"—" }} → {{ fase.fecha_termino|date:"d M Y"|default:"—" }}</span>
       {% endif %}
-      <div class="diagrama-barra"><div style="width: {{ fase.avance }}%;"></div></div>
-      <span class="font-mono text-[10px] text-slate-500">{{ fase.avance }}%</span>
+      <div class="diagrama-avance">
+        <div class="diagrama-barra"><div style="width: {{ fase.avance }}%;"></div></div>
+        <span>{{ fase.avance }}%</span>
+      </div>
       {% with subfases=fase.subfases.all %}{% if subfases %}
       <ul class="diagrama-subfases">
         {% for sub in subfases %}
-        <li class="subfase subfase-{{ sub.estado|lower }}"><span class="subfase-icono"></span>{{ sub.nombre }}</li>
+        <li class="subfase subfase-{{ sub.estado|lower }}"><span class="subfase-icono"></span><span>{{ sub.nombre }}</span></li>
         {% endfor %}
       </ul>
       {% endif %}{% endwith %}
@@ -41,7 +50,9 @@
   {% endif %}
 
   {# Leyenda de los estados de subfase #}
-  <div class="diagrama-leyenda subfase-pendiente"><span class="subfase-icono"></span>Pendiente</div>
-  <div class="diagrama-leyenda subfase-en_curso"><span class="subfase-icono"></span>En curso</div>
-  <div class="diagrama-leyenda subfase-completada"><span class="subfase-icono"></span>Completada</div>
+  <div class="diagrama-leyendas">
+    <span class="diagrama-leyenda subfase-pendiente"><span class="subfase-icono"></span>Pendiente</span>
+    <span class="diagrama-leyenda subfase-en_curso"><span class="subfase-icono"></span>En curso</span>
+    <span class="diagrama-leyenda subfase-completada"><span class="subfase-icono"></span>Completada</span>
+  </div>
 </div>

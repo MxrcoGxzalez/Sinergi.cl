@@ -4,6 +4,8 @@
 
 {% block content %}
 {# Control de obra: lo usan el empleado a cargo y el admin. El cliente ve el resultado en su portal. #}
+{# Zona que se reemplaza sin recargar tras cada cambio (ver script al final) #}
+<div id="control-obra">
 <div class="max-w-6xl mx-auto space-y-6">
 
   {# Encabezado: volver, datos del proyecto, estado y acciones #}
@@ -24,7 +26,7 @@
       <div class="flex flex-wrap gap-2">
         <span class="estado self-center" data-estado="{{ proyecto.estado }}">{{ proyecto.estado }}</span>
         <a href="{% url 'proyectos:editar' proyecto.id %}" class="text-xs bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold px-3 py-1.5 rounded shadow-sm">Editar Datos del Proyecto</a>
-        <a href="{% url 'proyectos:diagrama' proyecto.id %}" target="_blank" rel="noopener" class="text-xs bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold px-3 py-1.5 rounded shadow-sm">Abrir Diagrama (imprimible)</a>
+        <a href="{% url 'proyectos:diagrama' proyecto.id %}" class="text-xs bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold px-3 py-1.5 rounded shadow-sm">Abrir Diagrama (imprimible)</a>
         {% if proyecto.estado == 'Finalizado' %}
         <button type="button" data-abrir-portafolio class="text-xs {% if proyecto.en_portafolio %}bg-emerald-50 border border-emerald-300 text-emerald-800{% else %}bg-emerald-700 hover:bg-emerald-800 text-white{% endif %} font-semibold px-3 py-1.5 rounded shadow-sm">
           {% if proyecto.en_portafolio %}✓ En el portafolio web{% else %}Mostrar en portafolio{% endif %}
@@ -34,8 +36,8 @@
     </div>
   </div>
 
-  {# Mensajes de éxito o error #}
-  {% include '_mensajes.html' %}
+  {# Mensajes de éxito o error; tras un cambio sin recargar flotan arriba y se ocultan solos #}
+  <div id="control-mensajes">{% include '_mensajes.html' %}</div>
 
   {# Avance general #}
   <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
@@ -161,15 +163,72 @@
 </div>
 {# Menú para publicar el proyecto en el portafolio web, solo si está finalizado #}
 {% if proyecto.estado == 'Finalizado' %}{% include '_modal_portafolio.html' %}{% endif %}
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
+{# Cambios sin recargar: envía los formularios en segundo plano y reemplaza #control-obra con la página nueva #}
 <script>
-  // Alterna entre la lista editable y el diagrama
-  document.querySelectorAll('.vista-btn').forEach(btn => btn.addEventListener('click', () => {
-    document.querySelectorAll('.vista-btn').forEach(b => b.classList.toggle('vista-btn-activa', b === btn));
-    document.getElementById('vista-lista').classList.toggle('hidden', btn.dataset.vista !== 'lista');
-    document.getElementById('vista-diagrama').classList.toggle('hidden', btn.dataset.vista !== 'diagrama');
-  }));
+  (function () {
+    const zona = document.getElementById('control-obra');
+    let vista = 'lista', temporizador = null;
+
+    {# Muestra la lista editable o el diagrama según el botón elegido (se conserva al refrescar) #}
+    function aplicarVista() {
+      zona.querySelectorAll('.vista-btn').forEach(b => b.classList.toggle('vista-btn-activa', b.dataset.vista === vista));
+      document.getElementById('vista-lista').classList.toggle('hidden', vista !== 'lista');
+      document.getElementById('vista-diagrama').classList.toggle('hidden', vista !== 'diagrama');
+    }
+
+    {# Copia la zona de la página recibida; el aviso de guardado flota arriba y se oculta solo #}
+    async function mostrar(respuesta) {
+      const nueva = new DOMParser().parseFromString(await respuesta.text(), 'text/html').getElementById('control-obra');
+      if (!nueva) { location.reload(); return; }
+      zona.innerHTML = nueva.innerHTML;
+      aplicarVista();
+      const avisos = document.getElementById('control-mensajes');
+      if (avisos.children.length) {
+        avisos.classList.add('aviso-flotante');
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => avisos.classList.add('aviso-flotante-oculto'), 3500);
+      }
+    }
+
+    {# Pide de nuevo esta página y la muestra; si algo falla, recarga como antes #}
+    async function refrescar(peticion) {
+      try {
+        const r = await peticion;
+        if (r.ok && new URL(r.url).pathname === location.pathname) await mostrar(r);
+        else location.reload();
+      } catch (e) { location.reload(); }
+    }
+    {# La ventana sobrepuesta (_ventana.html) lo usa al guardar Editar o Agregar subfase #}
+    window.sinergiRefrescar = () => refrescar(fetch(location.pathname, {cache: 'no-store'}));
+
+    {# Botones Lista / Diagrama, y abrir o cerrar el menú del portafolio #}
+    document.addEventListener('click', e => {
+      const boton = e.target.closest('.vista-btn');
+      if (boton) { vista = boton.dataset.vista; aplicarVista(); return; }
+      const modal = document.getElementById('portafolio-modal');
+      if (!modal) return;
+      if (e.target.closest('[data-abrir-portafolio]')) modal.classList.remove('hidden');
+      else if (e.target.closest('[data-cerrar-portafolio]') || e.target === modal) modal.classList.add('hidden');
+    });
+    // Los paneles enlazan a /control/#portafolio para abrir el menú directamente
+    if (location.hash === '#portafolio' && document.getElementById('portafolio-modal')) {
+      document.getElementById('portafolio-modal').classList.remove('hidden');
+    }
+
+    {# Formularios de la página (estados, eliminar, nueva fase, portafolio): se envían sin recargar #}
+    zona.addEventListener('submit', e => {
+      if (e.defaultPrevented) return;  // el usuario canceló el "¿Eliminar...?"
+      e.preventDefault();
+      const form = e.target;
+      const datos = new FormData(form);
+      if (e.submitter && e.submitter.name) datos.append(e.submitter.name, e.submitter.value);
+      form.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      refrescar(fetch(form.action, {method: 'POST', body: datos}));
+    });
+  })();
 </script>
 {% endblock %}

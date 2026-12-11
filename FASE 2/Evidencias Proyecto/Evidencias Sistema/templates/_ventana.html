@@ -5,7 +5,8 @@
        Solo se pueden enmarcar las vistas con @ventana_interna (sinergi/seguridad.py); dentro de la ventana
        base_usuarios.html oculta la barra superior y el pie. La página puede fijar su forma con data-ventana-tipo.
      - Al guardar un formulario, la vista responde ventana_cerrar.html con el destino: la ventana se cierra y el
-       panel completo va ahí (recarga con el aviso de "guardado").
+       panel completo va ahí (recarga con el aviso de "guardado"); si es la misma página y define
+       window.sinergiRefrescar (control de obra), se actualiza sin recargar.
      - Si la ventana termina en una página que no se puede enmarcar (sesión vencida...), se cierra y recarga.
      - Al cerrarla sin guardar se actualiza la bandeja de peticiones (data-vivo="bandeja-peticiones") y su aviso. {% endcomment %}
 {# Estructura de la ventana: fondo oscuro, barra con título y botones, e iframe con la página #}
@@ -59,7 +60,9 @@
       document.body.style.overflow = '';
       marco.contentWindow.location.replace('about:blank');  // detiene lo que corra adentro (el chat)
       if (anteriorFoco) anteriorFoco.focus();
-      if (typeof despues === 'string') location.assign(despues);
+      // Destino = esta misma página y ella sabe refrescarse sola (control de obra): se actualiza sin recargar
+      if (typeof despues === 'string' && window.sinergiRefrescar && new URL(despues).pathname === location.pathname) window.sinergiRefrescar();
+      else if (typeof despues === 'string') location.assign(despues);
       else if (despues) location.reload();
       else refrescarBandeja();
     }

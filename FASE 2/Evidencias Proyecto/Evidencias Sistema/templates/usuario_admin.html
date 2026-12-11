@@ -83,7 +83,7 @@
       <div class="mt-auto pt-4 border-t border-slate-200 space-y-3">
         {% if user.is_superuser %}
         {# Django Admin: exclusivo del superusuario #}
-        <a href="{% url 'admin:index' %}" target="_blank" class="w-full block text-center border border-slate-300 py-2 rounded text-xs font-mono font-bold text-slate-800 hover:bg-slate-100 transition">
+        <a href="{% url 'admin:index' %}" class="w-full block text-center border border-slate-300 py-2 rounded text-xs font-mono font-bold text-slate-800 hover:bg-slate-100 transition">
           Base de Datos (Django Admin)
         </a>
         {% endif %}
