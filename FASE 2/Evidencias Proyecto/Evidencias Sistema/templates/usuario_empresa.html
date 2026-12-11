@@ -1,7 +1,7 @@
 {% extends 'base_panel.html' %}
 {% load static %}
 {# Panel de Ingeniería del empleado: obras asignadas, control documental y peticiones #}
-{% block title %}Sinergi — Panel de Empresa{% endblock %}
+{% block title %}Sinergi - Panel de Empresa{% endblock %}
 {# Barra superior con botón de menú móvil #}
 {% block header %}  {% include '_header_portal.html' with etiqueta='Panel de Ingeniería' menu=True %}
 {% endblock %}
@@ -247,17 +247,23 @@
               <input type="hidden" name="proyecto" value="{{ proyecto.id }}">
               <div class="text-center">
                 <div class="text-xs font-semibold text-slate-700">Cargar informe de avance, protocolo SEC o plano revisado</div>
-                <p class="text-[11px] text-slate-500">Se analiza con antivirus y queda disponible para el cliente. Formatos: .PDF, .DWG, .DOC(X), .XLS(X), .PNG, .JPG (Máx. 10 MB)</p>
+                <p class="text-[11px] text-slate-500">Se analiza con antivirus y queda disponible para el cliente. Formatos: .PDF, .DWG, .DOC(X), .XLS(X), .PNG, .JPG (máx. 10 MB cada uno). Puedes elegir varios a la vez.</p>
               </div>
-              <div class="flex flex-col md:flex-row gap-2">
-                <input type="text" name="nombre_archivo" required maxlength="150" placeholder="Nombre o rótulo del archivo (ej: Plano Eléctrico V2)" class="flex-1 min-w-0 text-xs border border-slate-300 rounded px-3 py-2 outline-none focus:border-sinergi-blue bg-white">
-                <input type="file" name="archivo" required class="min-w-0 max-w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800 cursor-pointer">
+              {# Selector de uno o varios archivos (se pueden ir sumando); cada uno se sube con su propio nombre #}
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <label class="inline-flex items-center justify-center gap-1.5 bg-white border border-slate-300 hover:border-slate-400 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded shadow-sm cursor-pointer focus-within:ring-2 focus-within:ring-sinergi-blue/40">
+                  <span aria-hidden="true">+</span> Elegir archivos
+                  <input type="file" name="archivo" multiple required accept=".pdf,.dwg,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" class="sr-only">
+                </label>
+                <span class="subida-resumen flex-1 text-xs text-slate-500" aria-live="polite">Ningún archivo elegido</span>
                 <button type="submit" class="inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded shadow-sm">
                   <img src="{% static 'loader.png' %}" alt="" width="16" height="16" class="subida-cargando hidden w-4 h-4 motion-safe:animate-spin">
-                  <span class="subida-texto">Subir entregable</span>
+                  <span class="subida-texto">Subir entregables</span>
                 </button>
               </div>
-              <p class="subida-estado hidden text-center text-[11px] text-slate-500" role="status">Subiendo y analizando el archivo con el antivirus… no cierres esta página.</p>
+              {# Archivos elegidos, con su tamaño y un botón para quitarlos antes de subir #}
+              <ul class="subida-lista space-y-1"></ul>
+              <p class="subida-estado hidden text-center text-[11px] text-slate-500" role="status">Subiendo y analizando los archivos con el antivirus… no cierres esta página.</p>
             </form>
           </div>
         </div>

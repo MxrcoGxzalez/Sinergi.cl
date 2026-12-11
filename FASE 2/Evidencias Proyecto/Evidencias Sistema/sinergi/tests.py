@@ -130,13 +130,31 @@ class DocumentosTests(TestCase):
         self.assertEqual(self.client.get('/media/../settings.py').status_code, 404)  # path traversal
 
     def test_empleado_sube_entregable(self):
+        """El documento toma el nombre de su archivo (sin extensión): no se escribe a mano."""
         self.client.force_login(self.emp)
         r = self.client.post(reverse('proyectos:subir_documento'), {
-            'proyecto': self.proyecto.id, 'nombre_archivo': 'Memoria',
-            'archivo': SimpleUploadedFile('memoria.pdf', b'%PDF-1.4 memoria'),
+            'proyecto': self.proyecto.id, 'archivo': SimpleUploadedFile('Memoria de cálculo.pdf', b'%PDF-1.4 memoria'),
         })
         self.assertEqual(r['Location'], f"{reverse('dashboard')}?tab=documentos")
-        self.assertTrue(Documento.objects.filter(nombre_archivo='Memoria', subido_por=self.emp).exists())
+        doc = Documento.objects.get(nombre_archivo='Memoria de cálculo', subido_por=self.emp)
+        self.assertEqual(doc.nombre_descarga, 'memoria-de-calculo.pdf')
+
+    def test_sube_varios_archivos_a_la_vez(self):
+        """Varios archivos en un envío: cada uno se valida solo; uno inválido no frena a los demás."""
+        self.client.force_login(self.emp)
+        r = self.client.post(reverse('proyectos:subir_documento'), {'proyecto': self.proyecto.id, 'archivo': [
+            SimpleUploadedFile('Plano A.pdf', b'%PDF-1.4 a'), SimpleUploadedFile('Foto obra.png', b'\x89PNG\r\n\x1a\n b'),
+            SimpleUploadedFile('virus.pdf', b'MZ\x90\x00 ejecutable')]}, follow=True)
+        nombres = set(Documento.objects.filter(proyecto=self.proyecto, subido_por=self.emp).values_list('nombre_archivo', flat=True))
+        self.assertTrue({'Plano A', 'Foto obra'} <= nombres)
+        self.assertNotIn('virus', nombres)
+        self.assertContains(r, '2 archivos subidos')
+        self.assertContains(r, 'virus.pdf: El contenido del archivo no corresponde a su extensión.')
+
+    def test_subir_sin_archivos_avisa(self):
+        self.client.force_login(self.emp)
+        r = self.client.post(reverse('proyectos:subir_documento'), {'proyecto': self.proyecto.id}, follow=True)
+        self.assertContains(r, 'Elige al menos un archivo para subir.')
 
     def test_archivo_disfrazado_rechazado(self):
         self.client.force_login(self.emp)

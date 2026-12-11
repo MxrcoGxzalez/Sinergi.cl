@@ -764,18 +764,32 @@ def firmas_proyectos(request):
 @login_required(login_url='login')
 @require_POST
 def subir_documento(request):
-    """Entregable de obra (empleado a cargo o admin). Queda disponible al cliente de inmediato."""
+    """Entregables de obra (empleado a cargo o admin), uno o varios a la vez. Cada archivo se valida y pasa
+    por el antivirus por separado y toma su propio nombre (sin extensión). Quedan disponibles al cliente de inmediato."""
     if request.user.role not in STAFF_SINERGI:
         raise PermissionDenied
-    form = DocumentoForm(request.POST, request.FILES, usuario=request.user)
-    if form.is_valid():
-        documento = form.save(commit=False)
-        documento.subido_por = request.user
-        documento.save()
-        RegistroActividad.anotar('SUBIR', f'{documento.nombre_archivo} ({documento.proyecto.codigo})', request=request)
-        messages.success(request, '¡Archivo subido y enviado al cliente correctamente!')
-    else:
-        messages.error(request, ' '.join(e for errores in form.errors.values() for e in errores))
+    archivos = request.FILES.getlist('archivo')
+    if not archivos:
+        messages.error(request, 'Elige al menos un archivo para subir.')
+        return a_pestana('documentos')
+    subidos, errores = 0, []
+    for archivo in archivos:
+        nombre = os.path.splitext(archivo.name)[0][:150] or 'documento'
+        form = DocumentoForm({'proyecto': request.POST.get('proyecto'), 'nombre_archivo': nombre}, {'archivo': archivo},
+                             usuario=request.user)
+        if form.is_valid():
+            documento = form.save(commit=False)
+            documento.subido_por = request.user
+            documento.save()
+            RegistroActividad.anotar('SUBIR', f'{documento.nombre_archivo} ({documento.proyecto.codigo})', request=request)
+            subidos += 1
+        else:
+            errores.append(f'{archivo.name}: ' + ' '.join(e for lista in form.errors.values() for e in lista))
+    if subidos:
+        messages.success(request, '¡Archivo subido y enviado al cliente correctamente!' if subidos == 1
+                         else f'¡{subidos} archivos subidos y enviados al cliente correctamente!')
+    for error in errores:
+        messages.error(request, error)
     return a_pestana('documentos')
 
 # ==================== DESCARGA PROTEGIDA DE DOCUMENTOS ====================

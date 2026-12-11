@@ -315,14 +315,6 @@
                   <path class="dr" pathLength="1" style="--d:3.32s" d="M106,98 h10 v9 h-10 z M116,100 l6,-2 v13 l-6,-2" stroke-width="1.8"/>
                   <path class="fi dash" style="--d:3.62s" d="M122,104 L198,198 M122,104 L216,138"/>
                 </g>
-                {# Rótulo del Plano #}
-                <g class="fi ln st" style="--d:3.6s">
-                  <path d="M340,596 H600 V634 H340 Z"/><path class="thin" d="M340,612 H600"/>
-                  <text x="350" y="608" class="tx bold">Plano de coordinación de especialidades</text>
-                  <text x="350" y="626" class="tx sm">Corte A–A, escala 1:100</text>
-                  <rect x="574" y="617" width="16" height="12" rx="2" fill="var(--brick)" fill-opacity=".9" stroke="none"/>
-                  <rect x="568" y="614" width="16" height="12" rx="2" fill="#4D4D4D" fill-opacity=".9" stroke="none"/>
-                </g>
               </svg>
 
               {# Leyenda interactiva #}
@@ -347,7 +339,7 @@
     {# 3. CARRUSEL A PANTALLA COMPLETA                                    #}
     {# ================================================================== #}
     <section id="especialidades" aria-roledescription="carrusel" aria-label="Especialidades de ingeniería"
-      class="relative h-[100svh] min-h-[660px] overflow-hidden bg-ink-900 text-white" style="--accent:#FF0000">
+      class="relative h-[100svh] min-h-[660px] overflow-hidden bg-ink-900 text-white" style="--accent:var(--c-elec)">
 
       {# Diapositivas del carrusel; las genera el script de la página #}
       <div id="slides" class="absolute inset-0" aria-live="off"></div>
@@ -635,35 +627,35 @@
        =================================================================== */
     {# Datos de cada especialidad del carrusel #}
     const ESPECIALIDADES = [
-      { key: 'elec', short: 'Eléctrica', name: 'Eléctrica y corrientes débiles', accent: '#FF0000',
+      { key: 'elec', short: 'Eléctrica', name: 'Eléctrica y corrientes débiles', accent: 'var(--c-elec)',
         desc: 'Proyectos de instalaciones eléctricas y de corrientes débiles, desarrollados según la norma de cada especialidad para lograr la aprobación de la SEC y de los demás entes competentes.',
         alcance: ['Instalaciones eléctricas de potencia', 'Corrientes débiles y control', 'Coordinación con las demás especialidades'],
         img: 'photo-1504307651254-35680f356dfd' },
-      { key: 'pci', short: 'Incendios', name: 'Protección contra incendios', accent: '#FF0000',
+      { key: 'pci', short: 'Incendios', name: 'Protección contra incendios', accent: 'var(--c-pci)',
         desc: 'Ingeniería de sistemas activos de detección y extinción de incendio, con la calidad necesaria para ser aprobada por compañías de seguros, Factory Mutual, la SEC u otro ente acreditado.',
         alcance: ['Detección y alarma temprana', 'Extinción automática y red húmeda', 'Estudios de cobertura'],
         img: 'photo-1581094794329-c8112a89af12' },
-      { key: 'hvac', short: 'Climatización', name: 'Climatización y ventilación', accent: '#FF0000',
+      { key: 'hvac', short: 'Climatización', name: 'Climatización y ventilación', accent: 'var(--c-hvac)',
         desc: 'Proyectos de HVAC: calefacción, ventilación y aire acondicionado para edificios de oficinas, centros médicos, laboratorios y plantas industriales.',
         alcance: ['Climatización de confort', 'Ventilación mecánica', 'Coordinación con arquitectura y demás especialidades'],
         img: 'photo-1621905251189-08b45d6a269e' },
-      { key: 'seg', short: 'Seguridad', name: 'Seguridad electrónica', accent: '#FF0000',
+      { key: 'seg', short: 'Seguridad', name: 'Seguridad electrónica', accent: 'var(--c-seg)',
         desc: 'Sistemas de CCTV, intrusión y control de acceso, con estudios de cobertura para definir dónde y cómo se instalan.',
         alcance: ['CCTV y cobertura perimetral', 'Intrusión y alarmas', 'Control de acceso y citofonía'],
         img: 'photo-1557597774-9d273605dfa9' },
-      { key: 'san', short: 'Sanitaria', name: 'Sanitaria y agua potable', accent: '#FF0000',
+      { key: 'san', short: 'Sanitaria', name: 'Sanitaria y agua potable', accent: 'var(--c-san)',
         desc: 'Redes de agua potable, alcantarillado, ventilación sanitaria y aguas lluvias, desarrolladas según la normativa que corresponde a cada proyecto.',
         alcance: ['Agua potable', 'Alcantarillado', 'Aguas lluvias y ventilación'],
         img: 'photo-1585704032915-c3400ca199e7' },
-      { key: 'civ', short: 'Civiles', name: 'Obras civiles', accent: '#FF0000',
+      { key: 'civ', short: 'Civiles', name: 'Obras civiles', accent: 'var(--c-civ)',
         desc: 'Ingeniería civil asociada a los proyectos de especialidades: salas técnicas, canalizaciones, fundaciones de equipos y soportes.',
         alcance: ['Salas técnicas', 'Canalizaciones y ductos', 'Fundaciones y soportes de equipos'],
-        img: 'photo-1541888946425-d0fbb186c5f9' },
-      { key: 'tel', short: 'Telecom', name: 'Telecomunicaciones', accent: '#FF0000',
+        img: 'photo-1489514354504-1653aa90e34e' },
+      { key: 'tel', short: 'Telecom', name: 'Telecomunicaciones', accent: 'var(--c-tel)',
         desc: 'Infraestructura de telecomunicaciones para edificios y salas de datos: canalizaciones, cableado estructurado y salas técnicas.',
         alcance: ['Cableado estructurado', 'Salas de datos', 'Canalizaciones y conectividad'],
         img: 'photo-1544197150-b99a580bb7a8' },
-      { key: 'bim', short: 'Diseño', name: 'Diseño y coordinación de ingeniería', accent: '#FF0000',
+      { key: 'bim', short: 'Diseño', name: 'Diseño y coordinación de ingeniería', accent: 'var(--c-bim)',
         desc: 'Coordinamos las ingenierías multidisciplinarias en etapas conceptual, básica y de detalle, y formulamos las bases técnicas para los procesos de licitación.',
         alcance: ['Ingeniería conceptual, básica y de detalle', 'Bases técnicas de licitación', 'Consultoría integral'],
         img: 'photo-1503387762-592deb58ef4e' }

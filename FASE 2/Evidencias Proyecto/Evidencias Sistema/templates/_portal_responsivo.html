@@ -73,6 +73,54 @@
     // Al volver con "atrás" el navegador puede restaurar la página con el botón aún bloqueado
     addEventListener('pageshow', (e) => { if (e.persisted && subidas.length) location.reload(); });
 
+    // Selector de varios archivos: cada elección se suma a las anteriores (sin repetir) y se listan con su
+    // tamaño y un botón para quitarlos. Lo elegido se devuelve al <input> con DataTransfer (nativo del navegador).
+    subidas.forEach((form) => {
+      const input = form.querySelector('input[type=file][multiple]');
+      const lista = form.querySelector('.subida-lista');
+      if (!input || !lista) return;
+      const resumen = form.querySelector('.subida-resumen');
+      let elegidos = [];
+      const tamano = (bytes) => bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+      {# Copia los elegidos al input y redibuja la lista y el resumen #}
+      const pintar = () => {
+        const dt = new DataTransfer();
+        elegidos.forEach((f) => dt.items.add(f));
+        input.files = dt.files;
+        resumen.textContent = elegidos.length === 0 ? 'Ningún archivo elegido'
+          : elegidos.length === 1 ? '1 archivo listo para subir' : `${elegidos.length} archivos listos para subir`;
+        lista.replaceChildren(...elegidos.map((f, i) => {
+          const fila = document.createElement('li');
+          fila.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded px-3 py-1.5 text-xs';
+          const nombre = document.createElement('span');
+          nombre.className = 'min-w-0 truncate text-slate-700';
+          nombre.textContent = f.name;
+          const peso = document.createElement('span');
+          const grande = f.size > 10 * 1048576;
+          peso.className = 'shrink-0 font-mono text-[10px] ' + (grande ? 'text-red-600 font-semibold' : 'text-slate-400');
+          peso.textContent = grande ? `${tamano(f.size)} · supera 10 MB` : tamano(f.size);
+          const quitar = document.createElement('button');
+          quitar.type = 'button';
+          quitar.className = 'shrink-0 text-slate-400 hover:text-red-600 text-base leading-none px-1';
+          quitar.textContent = '×';
+          quitar.title = `Quitar ${f.name}`;
+          quitar.setAttribute('aria-label', quitar.title);
+          quitar.addEventListener('click', () => { elegidos.splice(i, 1); pintar(); });
+          const datos = document.createElement('span');
+          datos.className = 'flex items-center gap-2 shrink-0';
+          datos.append(peso, quitar);
+          fila.append(nombre, datos);
+          return fila;
+        }));
+      };
+      input.addEventListener('change', () => {
+        for (const f of input.files) {
+          if (!elegidos.some((e) => e.name === f.name && e.size === f.size && e.lastModified === f.lastModified)) elegidos.push(f);
+        }
+        pintar();
+      });
+    });
+
     // Descargas de documentos (_descargas.html): seleccionados por separado y todo en un ZIP.
     // Eventos delegados en document: las listas se reemplazan solas con el estado en vivo (_en_vivo.html).
     {# Casillas de una obra y conteo de seleccionados en su barra de descargas #}

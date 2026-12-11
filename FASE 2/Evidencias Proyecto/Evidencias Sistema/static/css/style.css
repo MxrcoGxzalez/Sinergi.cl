@@ -16,6 +16,9 @@
   --c-hvac: #1B86B5;
   --c-san: #17946F;
   --c-seg: #6A55D6;
+  --c-civ: #A0673A;
+  --c-tel: #0F9FAE;
+  --c-bim: #C2407A;
 }
 
 /* El atributo hidden siempre oculta, aunque otra clase diga lo contrario */
